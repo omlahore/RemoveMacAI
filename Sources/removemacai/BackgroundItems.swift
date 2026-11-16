@@ -74,7 +74,7 @@ enum BackgroundItems {
     ("/Library/LaunchDaemons", true),
   ]
 
-  /// Every third-party agent and daemon, Apple's own left out.
+  /// Every third-party agent and daemon, Apple's own and Pro's left out.
   static func scan() -> [BackgroundItem] {
     var items: [BackgroundItem] = []
     for (folder, system) in folders {
@@ -82,7 +82,7 @@ enum BackgroundItems {
       for name in names.sorted() where name.hasSuffix(".plist") {
         let path = folder + "/" + name
         guard let dict = NSDictionary(contentsOfFile: path) as? [String: Any],
-          let label = dict["Label"] as? String, !label.hasPrefix("com.apple.")
+          let label = dict["Label"] as? String, !label.hasPrefix("com.apple."), !label.hasPrefix("io.github.omlahore.removemacai")
         else { continue }
         let arguments = dict["ProgramArguments"] as? [String] ?? []
         let program = dict["Program"] as? String ?? arguments.first ?? ""

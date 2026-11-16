@@ -32,6 +32,14 @@ let usage = """
     removemacai revert          undo everything RemoveMacAI changed
     removemacai app             open the RemoveMacAI app
 
+  Pro
+    removemacai pro [status]              whether Pro is on, and what it does
+    removemacai pro activate <key>        unlock Pro on this Mac (asks Polar once)
+    removemacai pro watch on|off          put settings back after macOS updates
+    removemacai pro clean on [<names>]|off
+                                          move files that rebuild themselves to the Trash every Sunday
+    removemacai pro deactivate            turn Pro off here, so the key works on another Mac
+
   """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -54,7 +62,7 @@ func unknownOption(in args: [String]) -> String? {
 }
 let knownCommands = [
   "status", "off", "on", "revert", "features", "tweaks", "apply", "undo",
-  "background", "clean", "export", "selftest", "app", "help", "version",
+  "background", "clean", "export", "pro", "selftest", "app", "help", "version",
 ]
 func commandDistance(_ a: String, _ b: String) -> Int {
   let a = Array(a), b = Array(b)
@@ -173,6 +181,9 @@ case "export":
   if let bad = unknownOption(in: args) { Term.fail("unknown option \(bad)") }
   guard let path = args.first else { Term.fail("name the file to write, for example: removemacai export RemoveMacAI.mobileconfig") }
   TweakCommands.export(path: path, ids: Array(args.dropFirst()), preset: preset, keepAI: keep, noAI: noAI, device: device)
+case "pro":
+  args.removeFirst()
+  exit(Pro.command(args) ? 0 : 1)
 case "selftest":
   exit(selfTest() ? 0 : 1)
 case "--version", "-v", "version":

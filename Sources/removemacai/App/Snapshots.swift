@@ -9,7 +9,7 @@
       let pages: [(String, Page)] =
         [("overview", .overview), ("intelligence", .intelligence)]
         + TweakGroup.allCases.map { ($0.rawValue, Page.group($0)) }
-        + [("background", .background), ("storage", .storage), ("changes", .changes)]
+        + [("background", .background), ("storage", .storage), ("changes", .changes), ("pro", .pro)]
       if let look = ProcessInfo.processInfo.environment["REMOVEMACAI_APPEARANCE"] {
         NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua)
       }

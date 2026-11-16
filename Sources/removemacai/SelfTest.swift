@@ -565,6 +565,35 @@ func selfTest() -> Bool {
     "other updates, the running version and an empty list don't count as a pending macOS update")
   check(PendingUpdate.slowedBy(Profile.Installed()) == nil, "no update warning without the profile")
 
+  check(Pro.activation(status: 200, json: ["id": "act", "license_key": ["status": "granted"]]) == .success("act")
+    && Pro.activation(status: 404, json: [:]) == .failure(.notFound)
+    && Pro.activation(status: 403, json: ["detail": "limit reached"]) == .failure(.refused("limit reached")),
+    "a Polar activation gives its id, and a missing or refused key says why")
+  if case .failure(.refused) = Pro.activation(status: 200, json: ["id": "act", "license_key": ["status": "revoked"]]) {
+    check(true, "a revoked license key doesn't unlock Pro")
+  } else {
+    check(false, "a revoked license key doesn't unlock Pro")
+  }
+  check(Pro.forSale || Pro.activate("anything") == .notForSale, "a key isn't sent anywhere while Pro isn't on sale")
+  if let local = Tweaks.all.first(where: { !$0.inProfile }), let profiled = Tweaks.all.first(where: { $0.inProfile }) {
+    let journaled: Set<String> = [local.id, profiled.id]
+    check(Pro.drifted(journaled: journaled, state: { _ in .notApplied }).map(\.id) == [local.id]
+      && Pro.drifted(journaled: journaled, state: { _ in .applied }).isEmpty
+      && Pro.drifted(journaled: [], state: { _ in .notApplied }).isEmpty,
+      "after an update only per-user settings RemoveMacAI changed are put back")
+  }
+  let loginAgent = Pro.agent(label: Pro.watchLabel, arguments: ["x"], weekly: false)
+  let weeklyAgent = Pro.agent(label: Pro.cleanLabel, arguments: ["x"], weekly: true)
+  check(loginAgent["RunAtLoad"] as? Bool == true && loginAgent["StartCalendarInterval"] == nil
+    && weeklyAgent["RunAtLoad"] == nil && weeklyAgent["StartCalendarInterval"] != nil,
+    "the update watch runs at login and the clean-up once a week")
+  let oldState = try? JSONDecoder().decode(Pro.State.self, from: Data(#"{"key":"k"}"#.utf8))
+  check(oldState?.key == "k" && oldState?.watch == false && oldState?.weeklyClean == [],
+    "a Pro state file missing newer fields still reads")
+  var rootOwned = StorageItem(id: "test", title: "test", detail: "")
+  rootOwned.paths = ["/usr"]
+  check(Pro.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
+
   print(failed == 0 ? Term.green("all checks passed") : Term.red("\(failed) failed"))
   return failed == 0
 }

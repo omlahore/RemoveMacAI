@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 enum Page: Hashable {
-  case overview, intelligence, group(TweakGroup), background, storage, changes
+  case overview, intelligence, group(TweakGroup), background, storage, changes, pro
 
   var title: String {
     switch self {
@@ -13,6 +13,7 @@ enum Page: Hashable {
     case .background: return "Background Items"
     case .storage: return "Storage"
     case .changes: return "Undo"
+    case .pro: return "RemoveMacAI Pro"
     }
   }
 
@@ -24,6 +25,7 @@ enum Page: Hashable {
     case .background: return "gearshape.2"
     case .storage: return "internaldrive"
     case .changes: return "arrow.uturn.backward"
+    case .pro: return "star.circle"
     }
   }
 }
@@ -94,7 +96,7 @@ final class AppModel {
   func setMoreTools(_ on: Bool) {
     showMoreTools = on
     UserDefaults.standard.set(on, forKey: Self.moreToolsKey)
-    if !on, let page, page != .overview, page != .intelligence, page != .changes { self.page = .overview }
+    if !on, let page, page != .overview, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
   }
 
   func openWelcome() {

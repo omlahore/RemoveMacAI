@@ -34,6 +34,7 @@ struct DetailView: View {
     case .background: BackgroundView()
     case .storage: StorageView()
     case .changes: ChangesView()
+    case .pro: ProView()
     }
   }
 }
@@ -64,9 +65,11 @@ struct Sidebar: View {
           row(.storage)
           row(.changes)
         }
+        row(.pro)
       } else {
         row(.intelligence, badge: model.aiPending ? Text("1") : nil)
         row(.changes)
+        row(.pro)
       }
     }
     .listStyle(.sidebar)
