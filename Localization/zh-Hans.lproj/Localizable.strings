@@ -445,4 +445,29 @@
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "关闭其功能并删除其模型。Mac 上的其他内容不会改变。";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS 阻止了对部分文件的访问。授予“完全磁盘访问权限”后，RemoveMacAI 或可移动这些文件。";
 "Open Full Disk Access Settings" = "打开“完全磁盘访问权限”设置";
+
+/* RemoveMacAI Pro and sponsoring */
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro 会让你的 Mac 保持你设置好的样子。macOS 更新后，它会恢复被更新重置的设置；每个星期日，它会把能自行重建的文件移到废纸篓。";
+"License" = "许可证";
+"License key" = "许可证密钥";
+"Activate" = "激活";
+"Get RemoveMacAI Pro" = "获取 RemoveMacAI Pro";
+"RemoveMacAI asks Polar about the key only when you press Activate." = "只有在你点按“激活”时，RemoveMacAI 才会向 Polar 查询密钥。";
+"RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro 尚未开售。";
+"Keep It That Way" = "保持现状";
+"Put settings back after macOS updates" = "macOS 更新后恢复设置";
+"Clean up every Sunday" = "每个星期日清理";
+"The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password." = "清理会把 Xcode 的编译数据和设备支持文件、iPhone 和 iPad 的更新文件以及旧的 macOS 安装器移到废纸篓。它从不要求输入密码。";
+"Deactivate on This Mac" = "在这台 Mac 上停用";
+"Polar doesn't know that license key. Check it and try again." = "Polar 无法识别该许可证密钥。请检查后再试。";
+"Polar answered with HTTP %lld." = "Polar 返回了 HTTP %lld。";
+"Polar's answer couldn't be read." = "无法读取 Polar 的回复。";
+"That license key is %@." = "该许可证密钥的状态为 %@。";
+"Polar didn't accept that license key." = "Polar 未接受该许可证密钥。";
+"Could not write %@." = "无法写入 %@。";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOS 更新重置了你的 %lld 项设置，RemoveMacAI 已将其恢复。";
+"Some didn't change. Open RemoveMacAI to see them." = "有些设置未能更改。打开 RemoveMacAI 查看。";
+"This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "此 macOS 有描述文件尚未涵盖的 Apple Intelligence 功能。打开 RemoveMacAI 将其关闭。";
+"Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "已将 %@ 能自行重建的文件移到废纸篓。清倒废纸篓即可释放空间。";
 "Sponsor RemoveMacAI" = "赞助 RemoveMacAI";
+"RemoveMacAI Pro" = "RemoveMacAI Pro";

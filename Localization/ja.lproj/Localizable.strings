@@ -447,4 +447,29 @@
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "機能をオフにしてモデルを削除します。Macのほかの部分は変わりません。";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOSが一部のファイルへのアクセスを制限しました。フルディスクアクセスを許可すると、RemoveMacAIで移動できる場合があります。";
 "Open Full Disk Access Settings" = "フルディスクアクセスの設定を開く";
+
+/* RemoveMacAI Pro and sponsoring */
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Proは、設定したとおりの状態でMacを保ちます。macOSのアップデート後には、アップデートでリセットされた設定を元に戻し、毎週日曜日には自動で再作成されるファイルをゴミ箱に移動します。";
+"License" = "ライセンス";
+"License key" = "ライセンスキー";
+"Activate" = "有効にする";
+"Get RemoveMacAI Pro" = "RemoveMacAI Proを入手";
+"RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAIがキーについてPolarに問い合わせるのは、「有効にする」を押したときだけです。";
+"RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Proはまだ販売されていません。";
+"Keep It That Way" = "この状態を保つ";
+"Put settings back after macOS updates" = "macOSのアップデート後に設定を元に戻す";
+"Clean up every Sunday" = "毎週日曜日にクリーンアップする";
+"The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password." = "クリーンアップでは、Xcodeのビルドデータとデバイスサポート、iPhoneとiPadのアップデート、古いmacOSインストーラをゴミ箱に移動します。パスワードを求めることはありません。";
+"Deactivate on This Mac" = "このMacで無効にする";
+"Polar doesn't know that license key. Check it and try again." = "Polarはそのライセンスキーを認識していません。確認してもう一度お試しください。";
+"Polar answered with HTTP %lld." = "PolarはHTTP %lldを返しました。";
+"Polar's answer couldn't be read." = "Polarの応答を読み取れませんでした。";
+"That license key is %@." = "そのライセンスキーの状態は%@です。";
+"Polar didn't accept that license key." = "Polarはそのライセンスキーを受け付けませんでした。";
+"Could not write %@." = "%@に書き込めませんでした。";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOSのアップデートで設定が%lld件リセットされたため、RemoveMacAIが元に戻しました。";
+"Some didn't change. Open RemoveMacAI to see them." = "一部は変更されませんでした。RemoveMacAIを開いて確認してください。";
+"This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "このmacOSには、プロファイルがまだ対象にしていないApple Intelligenceの機能があります。オフにするにはRemoveMacAIを開いてください。";
+"Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "自動で再作成されるファイル%@をゴミ箱に移動しました。空き容量を増やすにはゴミ箱を空にしてください。";
 "Sponsor RemoveMacAI" = "RemoveMacAIをスポンサーする";
+"RemoveMacAI Pro" = "RemoveMacAI Pro";

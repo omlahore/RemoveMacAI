@@ -448,4 +448,29 @@
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "اس کے فیچرز بند کرتا ہے اور اس کے ماڈلز حذف کرتا ہے۔ آپ کے Mac پر اور کچھ نہیں بدلتا۔";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS نے کچھ فائلیں پہنچ سے باہر رکھیں۔ Full Disk Access ملنے پر RemoveMacAI انہیں منتقل کر سکتا ہے۔";
 "Open Full Disk Access Settings" = "Full Disk Access کی سیٹنگز کھولیں";
+
+/* RemoveMacAI Pro and sponsoring */
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro آپ کے Mac کو ویسا ہی رکھتا ہے جیسا آپ نے اسے سیٹ کیا تھا۔ macOS اپڈیٹ کے بعد یہ وہ سیٹنگز واپس لگا دیتا ہے جو اپڈیٹ نے ری سیٹ کر دی تھیں، اور ہر اتوار ان فائلوں کو Trash میں ڈال دیتا ہے جو خود سے دوبارہ بن جاتی ہیں۔";
+"License" = "لائسنس";
+"License key" = "لائسنس کی";
+"Activate" = "فعال کریں";
+"Get RemoveMacAI Pro" = "RemoveMacAI Pro حاصل کریں";
+"RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI صرف اس وقت Polar سے کی کے بارے میں پوچھتا ہے جب آپ فعال کریں دباتے ہیں۔";
+"RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro ابھی فروخت کے لیے دستیاب نہیں۔";
+"Keep It That Way" = "ایسا ہی رکھیں";
+"Put settings back after macOS updates" = "macOS اپڈیٹس کے بعد سیٹنگز واپس لگائیں";
+"Clean up every Sunday" = "ہر اتوار صفائی کریں";
+"The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password." = "صفائی Xcode کا بلڈ ڈیٹا اور ڈیوائس سپورٹ، iPhone اور iPad کی اپڈیٹس، اور پرانے macOS انسٹالرز Trash میں ڈالتی ہے۔ یہ کبھی آپ کا پاس ورڈ نہیں مانگتی۔";
+"Deactivate on This Mac" = "اس Mac پر غیر فعال کریں";
+"Polar doesn't know that license key. Check it and try again." = "Polar اس لائسنس کی کو نہیں پہچانتا۔ اسے چیک کر کے دوبارہ کوشش کریں۔";
+"Polar answered with HTTP %lld." = "Polar نے HTTP %lld کے ساتھ جواب دیا۔";
+"Polar's answer couldn't be read." = "Polar کا جواب پڑھا نہیں جا سکا۔";
+"That license key is %@." = "اس لائسنس کی کی حالت %@ ہے۔";
+"Polar didn't accept that license key." = "Polar نے یہ لائسنس کی قبول نہیں کی۔";
+"Could not write %@." = "%@ نہیں لکھا جا سکا۔";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOS اپڈیٹ نے آپ کی %lld سیٹنگز ری سیٹ کر دیں، اور RemoveMacAI نے انہیں واپس لگا دیا۔";
+"Some didn't change. Open RemoveMacAI to see them." = "کچھ نہیں بدلیں۔ انہیں دیکھنے کے لیے RemoveMacAI کھولیں۔";
+"This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "اس macOS میں Apple Intelligence کے ایسے فیچرز ہیں جو پروفائل ابھی کور نہیں کرتا۔ انہیں بند کرنے کے لیے RemoveMacAI کھولیں۔";
+"Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "خود سے دوبارہ بننے والی %@ فائلیں Trash میں ڈال دی گئیں۔ جگہ خالی کرنے کے لیے Trash خالی کریں۔";
 "Sponsor RemoveMacAI" = "RemoveMacAI کو اسپانسر کریں";
+"RemoveMacAI Pro" = "RemoveMacAI Pro";

@@ -448,4 +448,29 @@
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Schaltet die Funktionen aus und löscht die Modelle. Sonst ändert sich nichts auf deinem Mac.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS hat einige Dateien gesperrt. Mit Festplattenvollzugriff kann RemoveMacAI sie bewegen.";
 "Open Full Disk Access Settings" = "Einstellungen für Festplattenvollzugriff öffnen";
+
+/* RemoveMacAI Pro and sponsoring */
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro hält deinen Mac so, wie du ihn eingerichtet hast. Nach einem macOS-Update stellt es die Einstellungen wieder her, die das Update zurückgesetzt hat, und jeden Sonntag legt es Dateien, die sich selbst neu aufbauen, in den Papierkorb.";
+"License" = "Lizenz";
+"License key" = "Lizenzschlüssel";
+"Activate" = "Aktivieren";
+"Get RemoveMacAI Pro" = "RemoveMacAI Pro holen";
+"RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI fragt Polar nur dann nach dem Schlüssel, wenn du auf „Aktivieren“ klickst.";
+"RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro ist noch nicht erhältlich.";
+"Keep It That Way" = "So soll es bleiben";
+"Put settings back after macOS updates" = "Einstellungen nach macOS-Updates wiederherstellen";
+"Clean up every Sunday" = "Jeden Sonntag aufräumen";
+"The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password." = "Das Aufräumen legt Xcode-Build-Daten und Gerätesupport, iPhone- und iPad-Updates sowie alte macOS-Installer in den Papierkorb. Es fragt nie nach deinem Passwort.";
+"Deactivate on This Mac" = "Auf diesem Mac deaktivieren";
+"Polar doesn't know that license key. Check it and try again." = "Polar kennt diesen Lizenzschlüssel nicht. Prüfe ihn und versuche es erneut.";
+"Polar answered with HTTP %lld." = "Polar hat mit HTTP %lld geantwortet.";
+"Polar's answer couldn't be read." = "Die Antwort von Polar konnte nicht gelesen werden.";
+"That license key is %@." = "Dieser Lizenzschlüssel ist %@.";
+"Polar didn't accept that license key." = "Polar hat diesen Lizenzschlüssel nicht akzeptiert.";
+"Could not write %@." = "%@ konnte nicht geschrieben werden.";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "Das macOS-Update hat %lld deiner Einstellungen zurückgesetzt, und RemoveMacAI hat sie wiederhergestellt.";
+"Some didn't change. Open RemoveMacAI to see them." = "Einige haben sich nicht geändert. Öffne RemoveMacAI, um sie zu sehen.";
+"This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "Dieses macOS hat Apple Intelligence-Funktionen, die das Profil noch nicht abdeckt. Öffne RemoveMacAI, um sie auszuschalten.";
+"Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "%@ an Dateien, die sich selbst neu aufbauen, in den Papierkorb gelegt. Leere den Papierkorb, um den Platz freizugeben.";
 "Sponsor RemoveMacAI" = "RemoveMacAI unterstützen";
+"RemoveMacAI Pro" = "RemoveMacAI Pro";

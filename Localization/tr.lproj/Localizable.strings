@@ -447,4 +447,29 @@
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Özelliklerini kapatır ve modellerini siler. Mac'inizde başka hiçbir şey değişmez.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS bazı dosyalara erişimi engelledi. Tam Disk Erişimi, RemoveMacAI'ın bunları taşımasını sağlayabilir.";
 "Open Full Disk Access Settings" = "Tam Disk Erişimi Ayarlarını Aç";
+
+/* RemoveMacAI Pro and sponsoring */
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro, Mac'inizi kurduğunuz gibi tutar. Bir macOS güncellemesinden sonra güncellemenin sıfırladığı ayarları geri getirir ve her pazar kendiliğinden yeniden oluşan dosyaları Çöp Sepeti'ne taşır.";
+"License" = "Lisans";
+"License key" = "Lisans anahtarı";
+"Activate" = "Etkinleştir";
+"Get RemoveMacAI Pro" = "RemoveMacAI Pro'yu Edinin";
+"RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI, anahtarı Polar'a yalnızca Etkinleştir'e bastığınızda sorar.";
+"RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro henüz satışta değil.";
+"Keep It That Way" = "Böyle Kalsın";
+"Put settings back after macOS updates" = "macOS güncellemelerinden sonra ayarları geri getir";
+"Clean up every Sunday" = "Her pazar temizle";
+"The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password." = "Temizlik; Xcode derleme verilerini ve aygıt desteğini, iPhone ve iPad güncellemelerini ve eski macOS yükleyicilerini Çöp Sepeti'ne taşır. Parolanızı hiçbir zaman sormaz.";
+"Deactivate on This Mac" = "Bu Mac'te Devre Dışı Bırak";
+"Polar doesn't know that license key. Check it and try again." = "Polar bu lisans anahtarını tanımıyor. Anahtarı denetleyip yeniden deneyin.";
+"Polar answered with HTTP %lld." = "Polar HTTP %lld ile yanıt verdi.";
+"Polar's answer couldn't be read." = "Polar'ın yanıtı okunamadı.";
+"That license key is %@." = "Bu lisans anahtarının durumu: %@.";
+"Polar didn't accept that license key." = "Polar bu lisans anahtarını kabul etmedi.";
+"Could not write %@." = "%@ yazılamadı.";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOS güncellemesi ayarlarınızdan %lld tanesini sıfırladı ve RemoveMacAI onları geri getirdi.";
+"Some didn't change. Open RemoveMacAI to see them." = "Bazıları değişmedi. Görmek için RemoveMacAI'ı açın.";
+"This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "Bu macOS'te profilin henüz kapsamadığı Apple Intelligence özellikleri var. Kapatmak için RemoveMacAI'ı açın.";
+"Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "Kendiliğinden yeniden oluşan %@ dosya Çöp Sepeti'ne taşındı. Alanı boşaltmak için Çöp Sepeti'ni boşaltın.";
 "Sponsor RemoveMacAI" = "RemoveMacAI'a Sponsor Ol";
+"RemoveMacAI Pro" = "RemoveMacAI Pro";
