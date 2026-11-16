@@ -146,7 +146,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a closed local port so macOS doesn't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… in the app.
+System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… in the app, and to Polar once when you activate a Pro key.
 
 ## What it doesn't do
 
@@ -214,6 +214,23 @@ Made with [contrib.rocks](https://contrib.rocks).
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omlahore/RemoveMacAI/stars/stars-dark.svg" />
   <img alt="RemoveMacAI GitHub stars over time" src="https://raw.githubusercontent.com/omlahore/RemoveMacAI/stars/stars-light.svg" />
 </picture>
+
+## RemoveMacAI Pro
+
+Everything above stays free. Pro is for keeping a Mac the way you set it up:
+
+- After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
+- Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
+
+Pro is $15 a year. Activate it on the RemoveMacAI Pro page in the app, or with the command line:
+
+```
+removemacai pro activate <key>
+removemacai pro watch on
+removemacai pro clean on
+```
+
+The key is checked with Polar once, when you activate it. After that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
 
 ## Support
 
