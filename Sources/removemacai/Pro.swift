@@ -8,8 +8,8 @@ import Foundation
 enum Pro {
   /// The Polar organization that sells Pro. Empty until the store is set up,
   /// and then the app and the command line say Pro isn't on sale yet.
-  static let organizationID = ""
-  static let buyURL = URL(string: "https://github.com/omlahore/RemoveMacAI#removemacai-pro")!
+  static let organizationID = "91229996-8b07-47a8-ba67-cef130e3e649"
+  static let buyURL = URL(string: "https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd")!
   static var forSale: Bool { !organizationID.isEmpty }
 
   /// Storage items a weekly clean-up may move. All of them rebuild or download
