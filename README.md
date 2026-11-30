@@ -27,6 +27,23 @@ Built on [pared](https://github.com/4evy/pared) by 4evy, who did the hard work f
 
 RemoveMacAI is free, and I make it on my own. If it helped you, you can [sponsor it on GitHub](https://github.com/sponsors/omlahore).
 
+## RemoveMacAI Pro
+
+Everything above stays free. Pro is for keeping a Mac the way you set it up:
+
+- After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
+- Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
+
+Pro is $15 a year, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
+
+```
+removemacai pro activate <key>
+removemacai pro watch on
+removemacai pro clean on
+```
+
+The key is checked with Polar once, when you activate it. After that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
+
 ## Install
 
 ### The app
@@ -214,23 +231,6 @@ Made with [contrib.rocks](https://contrib.rocks).
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omlahore/RemoveMacAI/stars/stars-dark.svg" />
   <img alt="RemoveMacAI GitHub stars over time" src="https://raw.githubusercontent.com/omlahore/RemoveMacAI/stars/stars-light.svg" />
 </picture>
-
-## RemoveMacAI Pro
-
-Everything above stays free. Pro is for keeping a Mac the way you set it up:
-
-- After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
-- Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
-
-Pro is $15 a year, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
-
-```
-removemacai pro activate <key>
-removemacai pro watch on
-removemacai pro clean on
-```
-
-The key is checked with Polar once, when you activate it. After that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
 
 ## Support
 
