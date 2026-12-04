@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- After a finished run or a clean-up, the command line says what Pro does and links to it, in place of the sponsor line. Nothing is printed once Pro is on.
+
 ## 1.3.0
 
 - RemoveMacAI Pro. After a macOS update it puts back the per-user settings the update reset and says when the profile needs approving again, and every Sunday it moves files that rebuild themselves to the Trash. It runs from two launch agents in `~/Library/LaunchAgents`, which Background Items leaves out of its list. The key is checked with Polar only when you activate it. Pro is $15 a year from https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd, and everything that was free stays free.

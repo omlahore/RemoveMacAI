@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.3.0"
+let version = "1.3.1"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
@@ -175,7 +175,7 @@ enum Commands {
     print()
     if removalComplete {
       print(Term.green("Done.") + " " + offSummary)
-      print(Term.dim("I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
+      proLine()
     } else {
       print(Term.yellow("Incomplete.") + " " + offSummary + " The profile remains installed; model removal is incomplete.")
     }
@@ -236,6 +236,13 @@ enum Commands {
     for feature in Catalog.availableFeatures where keep.contains(feature.id) && Settings.state(feature) == .off {
       print(Term.yellow("!") + " \(feature.title) is kept, but it is switched off. Turn it on in System Settings.")
     }
+  }
+
+  static func proLine() {
+    if Pro.unlocked { return }
+    print(Term.dim(Pro.forSale
+      ? "Pro puts these settings back after every macOS update and cleans up weekly. $15 a year: \(Pro.buyURL.absoluteString)"
+      : "I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
   }
 
   static func warnPendingUpdate() {
