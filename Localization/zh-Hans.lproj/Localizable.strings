@@ -471,3 +471,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "已将 %@ 能自行重建的文件移到废纸篓。清倒废纸篓即可释放空间。";
 "Sponsor RemoveMacAI" = "赞助 RemoveMacAI";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro 会在每次 macOS 更新后恢复这些设置，并在每个星期日清理一次。";
+"See RemoveMacAI Pro" = "查看 RemoveMacAI Pro";

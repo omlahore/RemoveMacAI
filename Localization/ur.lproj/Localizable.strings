@@ -474,3 +474,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "خود سے دوبارہ بننے والی %@ فائلیں Trash میں ڈال دی گئیں۔ جگہ خالی کرنے کے لیے Trash خالی کریں۔";
 "Sponsor RemoveMacAI" = "RemoveMacAI کو اسپانسر کریں";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro ہر macOS اپڈیٹ کے بعد یہ سیٹنگز واپس لگا دیتا ہے اور ہر اتوار صفائی کرتا ہے۔";
+"See RemoveMacAI Pro" = "RemoveMacAI Pro دیکھیں";

@@ -3,6 +3,7 @@
 ## 1.3.2
 
 - After a finished run or a clean-up, the command line shows the sponsor line again, under the Pro line. Pro now also comes as a one-time $24 key next to $15 a year. Pro users still see neither line.
+- When a run finishes in the app, it says what Pro does and has a button that opens the Pro page. Pro users don't see it.
 
 ## 1.3.1
 

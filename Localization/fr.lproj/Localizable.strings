@@ -474,3 +474,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "%@ de fichiers qui se reconstruisent d'eux-mêmes ont été placés dans la corbeille. Videz la corbeille pour libérer l'espace.";
 "Sponsor RemoveMacAI" = "Soutenir RemoveMacAI";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro remet ces réglages après chaque mise à jour de macOS et fait le ménage chaque dimanche.";
+"See RemoveMacAI Pro" = "Voir RemoveMacAI Pro";

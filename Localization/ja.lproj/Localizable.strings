@@ -473,3 +473,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "自動で再作成されるファイル%@をゴミ箱に移動しました。空き容量を増やすにはゴミ箱を空にしてください。";
 "Sponsor RemoveMacAI" = "RemoveMacAIをスポンサーする";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Proは macOS のアップデートのたびにこれらの設定を元に戻し、毎週日曜日に片付けます。";
+"See RemoveMacAI Pro" = "RemoveMacAI Proを見る";

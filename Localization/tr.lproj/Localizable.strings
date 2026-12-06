@@ -473,3 +473,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "Kendiliğinden yeniden oluşan %@ dosya Çöp Sepeti'ne taşındı. Alanı boşaltmak için Çöp Sepeti'ni boşaltın.";
 "Sponsor RemoveMacAI" = "RemoveMacAI'a Sponsor Ol";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro, her macOS güncellemesinden sonra bu ayarları geri getirir ve her pazar temizlik yapar.";
+"See RemoveMacAI Pro" = "RemoveMacAI Pro'yu gör";

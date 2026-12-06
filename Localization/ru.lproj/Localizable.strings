@@ -474,3 +474,5 @@
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "В Корзину перемещено %@ файлов, которые создаются заново сами. Очистите Корзину, чтобы освободить место.";
 "Sponsor RemoveMacAI" = "Поддержать RemoveMacAI";
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
+"Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro возвращает эти настройки после каждого обновления macOS и наводит порядок каждое воскресенье.";
+"See RemoveMacAI Pro" = "Подробнее о RemoveMacAI Pro";

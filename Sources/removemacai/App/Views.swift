@@ -433,6 +433,18 @@ struct FinishedView: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.5)))
       }
+      if problems.isEmpty && Pro.forSale && !Pro.unlocked {
+        VStack(spacing: 6) {
+          Text("Pro puts these settings back after every macOS update and cleans up every Sunday.")
+            .multilineTextAlignment(.center).frame(maxWidth: 420)
+            .fixedSize(horizontal: false, vertical: true)
+          Button("See RemoveMacAI Pro") {
+            model.dismissRun()
+            model.page = .pro
+          }
+          .buttonStyle(.link)
+        }
+      }
       if problems.isEmpty {
         VStack(spacing: 6) {
           Text("I make RemoveMacAI by myself in my spare time. If it was useful to you, you can sponsor it on GitHub.")
