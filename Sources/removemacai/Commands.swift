@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.3.1"
+let version = "1.3.2"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
@@ -240,9 +240,10 @@ enum Commands {
 
   static func proLine() {
     if Pro.unlocked { return }
-    print(Term.dim(Pro.forSale
-      ? "Pro puts these settings back after every macOS update and cleans up weekly. $15 a year: \(Pro.buyURL.absoluteString)"
-      : "I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
+    if Pro.forSale {
+      print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly. $15 a year or $24 once: \(Pro.buyURL.absoluteString)"))
+    }
+    print(Term.dim("I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
   }
 
   static func warnPendingUpdate() {

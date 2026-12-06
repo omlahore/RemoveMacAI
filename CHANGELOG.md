@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- After a finished run or a clean-up, the command line shows the sponsor line again, under the Pro line. Pro now also comes as a one-time $24 key next to $15 a year. Pro users still see neither line.
+
 ## 1.3.1
 
 - After a finished run or a clean-up, the command line says what Pro does and links to it, in place of the sponsor line. Nothing is printed once Pro is on.
