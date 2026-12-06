@@ -97,7 +97,13 @@ enum Commands {
     let offSummary = keep.isEmpty ? "Apple Intelligence is off." : "The selected features are off."
 
     if profileReady && modelsBefore == 0 {
-      print(Term.green(offSummary) + " No models remain in the sets selected for removal.")
+      let leftover = sets.filter { Models.present($0) }.compactMap { Catalog.modelSet($0)?.title }
+      if leftover.isEmpty {
+        print(Term.green(offSummary) + " No models remain in the sets selected for removal.")
+      } else {
+        print(Term.green(offSummary) + " Apple's asset service lists no models in the sets selected for removal, but files are still in the folder for "
+          + leftover.joined(separator: ", ") + ". macOS protects that folder, so only macOS can remove them.")
+      }
       if !sets.isEmpty {
         print(Term.dim("macOS removes deleted model files itself, so System Settings can count them for a while."))
       }
