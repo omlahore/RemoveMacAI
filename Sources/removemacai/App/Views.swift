@@ -15,6 +15,17 @@ struct ContentView: View {
           if model.pendingCount > 0 { PendingBar() }
         }
     }
+    .alert("The macOS update reset \(model.updateReset.count) of your settings",
+           isPresented: Binding(get: { !model.updateReset.isEmpty }, set: { if !$0 { model.updateReset = [] } })) {
+      Button("Put Them Back") { model.putBackUpdateReset() }
+      if Pro.forSale {
+        Button("See RemoveMacAI Pro") { model.page = .pro }
+      }
+      Button("Not Now", role: .cancel) {}
+    } message: {
+      Text("RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update.")
+    }
+    .task { model.checkUpdateReset() }
     .sheet(isPresented: $model.showingWelcome) { WelcomeSheet() }
     .sheet(isPresented: $model.reviewing) { ReviewSheet() }
     .sheet(isPresented: Binding(get: { model.run != nil }, set: { if !$0 { model.dismissRun() } })) {

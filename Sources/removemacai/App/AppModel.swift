@@ -85,6 +85,8 @@ final class AppModel {
 
   static weak var shared: AppModel?
 
+  var updateReset: [Tweak] = []
+
   init() {
     reload(resetChoices: true)
     AppModel.shared = self
@@ -224,6 +226,14 @@ final class AppModel {
   func switchedOn(in group: TweakGroup) -> (on: Int, total: Int) {
     let tweaks = Tweaks.all.filter { $0.group == group && state($0) != .unsupported && state($0) != .managed }
     return (tweaks.filter { wanted.contains($0.id) }.count, tweaks.count)
+  }
+
+  func checkUpdateReset() { updateReset = Pro.resetByUpdate(state: state) }
+
+  func putBackUpdateReset() {
+    updateReset.forEach { toggle($0, true) }
+    updateReset = []
+    DispatchQueue.main.async { self.reviewing = true }
   }
 
   func discard() { reload(resetChoices: true) }

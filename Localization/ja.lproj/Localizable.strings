@@ -475,3 +475,6 @@
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
 "Pro puts these settings back after every macOS update and cleans up every Sunday." = "Proは macOS のアップデートのたびにこれらの設定を元に戻し、毎週日曜日に片付けます。";
 "See RemoveMacAI Pro" = "RemoveMacAI Proを見る";
+"The macOS update reset %lld of your settings" = "macOSのアップデートで設定が%lld件リセットされました";
+"Put Them Back" = "元に戻す";
+"RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAIで今すぐ元に戻せます。Proなら、macOSのアップデートのたびに自動で元に戻します。";

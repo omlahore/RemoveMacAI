@@ -582,6 +582,28 @@ func selfTest() -> Bool {
       && Pro.drifted(journaled: [], state: { _ in .notApplied }).isEmpty,
       "after an update only per-user settings RemoveMacAI changed are put back")
   }
+  if getuid() != 0, let local = Tweaks.all.first(where: { !$0.inProfile }) {
+    let realFolder = Engine.folder
+    Engine.folder = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)")
+    defer {
+      try? FileManager.default.removeItem(at: Engine.folder)
+      Engine.folder = realFolder
+    }
+    var journal = Engine.Journal()
+    journal.entries["k"] = .init(tweak: local.id, date: Date(), previous: .pref(nil))
+    Engine.save(journal)
+    let firstLook = Pro.resetByUpdate(state: { _ in .notApplied })
+    let sameBuild = Pro.resetByUpdate(state: { _ in .notApplied })
+    var state = Pro.load()
+    state.lastBuild = "older"
+    Pro.save(state)
+    let updated = Pro.resetByUpdate(state: { _ in .notApplied }).map(\.id)
+    state.lastBuild = "older"
+    state.key = "k"
+    Pro.save(state)
+    check(firstLook.isEmpty && sameBuild.isEmpty && updated == [local.id] && Pro.resetByUpdate(state: { _ in .notApplied }).isEmpty,
+      "without Pro, settings a macOS update reset are pointed out once per update")
+  }
   let loginAgent = Pro.agent(label: Pro.watchLabel, arguments: ["x"], weekly: false)
   let weeklyAgent = Pro.agent(label: Pro.cleanLabel, arguments: ["x"], weekly: true)
   check(loginAgent["RunAtLoad"] as? Bool == true && loginAgent["StartCalendarInterval"] == nil

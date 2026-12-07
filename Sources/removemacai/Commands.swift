@@ -37,6 +37,12 @@ enum Commands {
     }
     print()
     warnPendingUpdate()
+    let reset = Pro.resetByUpdate(state: Snapshot().state)
+    if !reset.isEmpty {
+      print(Term.yellow("!") + " The macOS update reset \(reset.count) of your settings. Put them back with: removemacai apply "
+        + reset.map(\.id).joined(separator: " "))
+      if Pro.forSale { print(Term.dim("  Pro puts them back by itself after every macOS update: \(Pro.buyURL.absoluteString)")) }
+    }
     if isOff() {
       print(Term.green("Apple Intelligence is off.") + Term.dim(" Undo with: \(undo)"))
     } else {

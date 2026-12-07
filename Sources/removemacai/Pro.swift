@@ -198,6 +198,16 @@ enum Pro {
     Tweaks.all.filter { journaled.contains($0.id) && !$0.inProfile && [TweakState.notApplied, .partial].contains(state($0)) }
   }
 
+  /// Without Pro, the settings a macOS update reset, once per update.
+  static func resetByUpdate(state tweakState: (Tweak) -> TweakState) -> [Tweak] {
+    var state = load()
+    guard getuid() != 0, state.key == nil, state.lastBuild != build else { return [] }
+    let first = state.lastBuild == nil
+    state.lastBuild = build
+    save(state)
+    return first ? [] : drifted(journaled: Set(Engine.loadJournal().entries.values.map(\.tweak)), state: tweakState)
+  }
+
   /// Runs at login. After a macOS update, puts back the settings it reset and
   /// says when the profile needs approving again.
   static func check() {
