@@ -28,6 +28,12 @@ struct ProView: View {
             Text("RemoveMacAI Pro isn't on sale yet.").foregroundStyle(.secondary)
           }
         }
+        Section {
+          Text("I make RemoveMacAI by myself in my spare time. If it was useful to you, you can sponsor it on GitHub.")
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+          Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
+        }
       } else {
         Section("Keep It That Way") {
           Toggle("Put settings back after macOS updates", isOn: Binding(
