@@ -241,7 +241,7 @@ enum Commands {
   static func proLine() {
     if Pro.unlocked { return }
     if Pro.forSale {
-      print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly. $15 a year or $24 once: \(Pro.buyURL.absoluteString)"))
+      print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly: \(Pro.buyURL.absoluteString)"))
     }
     print(Term.dim("I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
   }
