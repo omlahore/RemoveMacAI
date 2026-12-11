@@ -479,3 +479,9 @@
 "The macOS update reset %lld of your settings" = "macOS 업데이트로 설정 %lld개가 초기화되었습니다";
 "Put Them Back" = "되돌리기";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAI가 지금 되돌릴 수 있습니다. Pro는 macOS 업데이트 후마다 자동으로 되돌립니다.";
+"Confirm Your Subscription" = "구독 확인";
+"Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on." = "Pro가 일시 중지되었습니다. 월간 키는 한 달에 한 번 확인되며, RemoveMacAI는 이를 통해 구독이 유지되는지 알 수 있습니다.";
+"Confirm" = "확인";
+"RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI는 확인을 누를 때만 Polar에 키를 문의합니다.";
+"Confirm again by" = "다음 확인 기한";
+"The subscription for this key has ended, so Pro is off on this Mac." = "이 키의 구독이 종료되어 이 Mac에서 Pro가 꺼졌습니다.";

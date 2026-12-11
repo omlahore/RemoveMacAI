@@ -565,10 +565,34 @@ func selfTest() -> Bool {
     "other updates, the running version and an empty list don't count as a pending macOS update")
   check(PendingUpdate.slowedBy(Profile.Installed()) == nil, "no update warning without the profile")
 
-  check(Pro.activation(status: 200, json: ["id": "act", "license_key": ["status": "granted"]]) == .success("act")
-    && Pro.activation(status: 404, json: [:]) == .failure(.notFound)
-    && Pro.activation(status: 403, json: ["detail": "limit reached"]) == .failure(.refused("limit reached")),
+  func activated(_ status: Int, _ json: [String: Any]) -> String {
+    switch Pro.activation(status: status, json: json) {
+    case .success(let (id, monthly)): return id + (monthly ? " monthly" : "")
+    case .failure(let error): return "\(error)"
+    }
+  }
+  check(activated(200, ["id": "act", "license_key": ["status": "granted"]]) == "act"
+    && activated(404, [:]) == "\(Pro.LicenseError.notFound)"
+    && activated(403, ["detail": "limit reached"]) == "\(Pro.LicenseError.refused("limit reached"))",
     "a Polar activation gives its id, and a missing or refused key says why")
+  check(activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": Pro.monthlyBenefitID]]) == "act monthly"
+    && activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": "other"]]) == "act",
+    "a monthly key is told apart from yearly and lifetime keys")
+  var monthly = Pro.State()
+  monthly.key = "k"
+  monthly.confirmBy = Date(timeIntervalSince1970: 1000)
+  var lifetime = Pro.State()
+  lifetime.key = "k"
+  check(monthly.on(at: Date(timeIntervalSince1970: 999)) && !monthly.on(at: Date(timeIntervalSince1970: 1000))
+    && monthly.paused(at: Date(timeIntervalSince1970: 1000)) && lifetime.on() && !lifetime.paused() && !Pro.State().on(),
+    "a monthly key pauses Pro after its confirm date, and other keys never pause")
+  if case .success = Pro.confirmation(status: 200, json: ["status": "granted"]),
+     case .failure(.ended) = Pro.confirmation(status: 200, json: ["status": "revoked"]),
+     case .failure(.ended) = Pro.confirmation(status: 404, json: [:]) {
+    check(true, "confirming a monthly key keeps Pro on, and an ended subscription turns it off")
+  } else {
+    check(false, "confirming a monthly key keeps Pro on, and an ended subscription turns it off")
+  }
   if case .failure(.refused) = Pro.activation(status: 200, json: ["id": "act", "license_key": ["status": "revoked"]]) {
     check(true, "a revoked license key doesn't unlock Pro")
   } else {

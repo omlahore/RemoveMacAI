@@ -479,3 +479,9 @@
 "The macOS update reset %lld of your settings" = "La mise à jour de macOS a réinitialisé %lld de vos réglages";
 "Put Them Back" = "Les rétablir";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAI peut les rétablir maintenant. Pro le fait tout seul après chaque mise à jour de macOS.";
+"Confirm Your Subscription" = "Confirmer votre abonnement";
+"Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on." = "Pro est en pause. Les clés mensuelles sont confirmées une fois par mois pour que RemoveMacAI sache que l’abonnement est toujours actif.";
+"Confirm" = "Confirmer";
+"RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI interroge Polar sur la clé uniquement lorsque vous cliquez sur Confirmer.";
+"Confirm again by" = "À confirmer de nouveau avant le";
+"The subscription for this key has ended, so Pro is off on this Mac." = "L’abonnement de cette clé a pris fin, Pro est donc désactivé sur ce Mac.";

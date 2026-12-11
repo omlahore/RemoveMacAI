@@ -34,6 +34,16 @@ struct ProView: View {
             .fixedSize(horizontal: false, vertical: true)
           Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
         }
+      } else if state.paused() {
+        Section("Confirm Your Subscription") {
+          Text("Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on.")
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+          Button("Confirm") { confirm() }
+            .disabled(busy)
+          Text("RemoveMacAI asks Polar about the key only when you press Confirm.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
       } else {
         Section("Keep It That Way") {
           Toggle("Put settings back after macOS updates", isOn: Binding(
@@ -47,6 +57,9 @@ struct ProView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         Section {
+          if let date = state.confirmBy {
+            LabeledContent("Confirm again by", value: date.formatted(date: .abbreviated, time: .omitted))
+          }
           Button("Deactivate on This Mac") {
             busy = true
             Task.detached {
@@ -70,6 +83,14 @@ struct ProView: View {
     let entered = key
     Task.detached {
       let error = Pro.activate(entered)
+      await MainActor.run { finish(error?.localizedDescription) }
+    }
+  }
+
+  func confirm() {
+    busy = true
+    Task.detached {
+      let error = Pro.confirm()
       await MainActor.run { finish(error?.localizedDescription) }
     }
   }

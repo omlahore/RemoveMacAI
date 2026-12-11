@@ -478,3 +478,9 @@
 "The macOS update reset %lld of your settings" = "macOSのアップデートで設定が%lld件リセットされました";
 "Put Them Back" = "元に戻す";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAIで今すぐ元に戻せます。Proなら、macOSのアップデートのたびに自動で元に戻します。";
+"Confirm Your Subscription" = "サブスクリプションを確認";
+"Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on." = "Pro は一時停止中です。月額キーは月に一度確認され、RemoveMacAI はサブスクリプションが有効なことを確かめます。";
+"Confirm" = "確認";
+"RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI がキーについて Polar に問い合わせるのは、「確認」を押したときだけです。";
+"Confirm again by" = "次の確認期限";
+"The subscription for this key has ended, so Pro is off on this Mac." = "このキーのサブスクリプションは終了したため、この Mac では Pro がオフになりました。";

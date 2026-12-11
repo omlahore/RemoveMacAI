@@ -476,3 +476,9 @@
 "The macOS update reset %lld of your settings" = "macOS 更新重置了你的 %lld 项设置";
 "Put Them Back" = "恢复设置";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAI 现在就可以恢复它们。Pro 会在每次 macOS 更新后自动恢复。";
+"Confirm Your Subscription" = "确认订阅";
+"Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on." = "Pro 已暂停。月度密钥每月确认一次，这样 RemoveMacAI 才知道订阅仍然有效。";
+"Confirm" = "确认";
+"RemoveMacAI asks Polar about the key only when you press Confirm." = "只有在你点按“确认”时，RemoveMacAI 才会向 Polar 查询密钥。";
+"Confirm again by" = "下次确认截止";
+"The subscription for this key has ended, so Pro is off on this Mac." = "此密钥的订阅已结束，因此 Pro 已在这台 Mac 上关闭。";

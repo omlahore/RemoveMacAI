@@ -479,3 +479,9 @@
 "The macOS update reset %lld of your settings" = "macOS اپڈیٹ نے آپ کی %lld سیٹنگز ری سیٹ کر دیں";
 "Put Them Back" = "واپس لگائیں";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAI انہیں ابھی واپس لگا سکتا ہے۔ Pro ہر macOS اپڈیٹ کے بعد یہ خود کرتا ہے۔";
+"Confirm Your Subscription" = "اپنی سبسکرپشن کی تصدیق کریں";
+"Pro is paused. Monthly keys are confirmed once a month, so RemoveMacAI can tell the subscription is still on." = "Pro رکا ہوا ہے۔ ماہانہ کلیدوں کی تصدیق مہینے میں ایک بار ہوتی ہے تاکہ RemoveMacAI جان سکے کہ سبسکرپشن ابھی جاری ہے۔";
+"Confirm" = "تصدیق کریں";
+"RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI کلید کے بارے میں Polar سے صرف تب پوچھتا ہے جب آپ تصدیق کریں دباتے ہیں۔";
+"Confirm again by" = "اس تاریخ تک دوبارہ تصدیق کریں";
+"The subscription for this key has ended, so Pro is off on this Mac." = "اس کلید کی سبسکرپشن ختم ہو گئی ہے، اس لیے اس Mac پر Pro بند ہے۔";
