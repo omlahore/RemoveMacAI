@@ -34,7 +34,7 @@ Everything above stays free. Pro is for keeping a Mac the way you set it up:
 - After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
 - Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
 
-Pro is $29 a year or $59 once for up to three Macs, or $99 a year for a team of up to ten Macs, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
+Pro is $2.99 a month, $19 a year or $39 once for up to three Macs, or $99 a year for a team of up to ten Macs, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
 
 ```
 removemacai pro activate <key>
@@ -42,7 +42,7 @@ removemacai pro watch on
 removemacai pro clean on
 ```
 
-The key is checked with Polar once, when you activate it. After that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
+The key is checked with Polar once, when you activate it. A monthly key also asks you to press Confirm once a month, which checks it again. Apart from that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
 
 ## Install
 
@@ -163,7 +163,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a closed local port so macOS doesn't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… in the app, and to Polar once when you activate a Pro key.
+System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… in the app, and to Polar when you activate a Pro key or confirm a monthly one.
 
 ## What it doesn't do
 
