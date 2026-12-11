@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3
+
+- RemoveMacAI Pro now also comes monthly, for $2.99. A monthly key asks you to press Confirm once a month, in the app or with `removemacai pro confirm`, and that is the only time it checks with Polar. Until you confirm, Pro pauses. When the subscription has ended, Pro turns off. Yearly and one-time keys work as before.
+- Pro is $2.99 a month, $19 a year or $39 once for up to three Macs, or $99 a year for a team of up to ten Macs. Keys bought at earlier prices keep working.
+- After a macOS update, the app says how many of your settings the update reset and offers to put them back, and `removemacai status` says the same. It happens once per update and makes no network request.
+- The Pro page has a line about sponsoring on GitHub, under the license box.
+
 ## 1.3.2
 
 - After a finished run or a clean-up, the command line shows the sponsor line again, under the Pro line. Pro now also comes as a one-time $24 key next to $15 a year. Pro users still see neither line.
