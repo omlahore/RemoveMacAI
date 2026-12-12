@@ -3,7 +3,7 @@
 ## 1.3.4
 
 - A macOS update no longer looks stuck for about 2 hours while macOS retries the models the profile blocks (#109). The profile now points those downloads at a folder that doesn't exist on Apple's own download server, which refuses them right away. It used to point them at a closed port on your Mac, which macOS kept retrying.
-- If your profile is from 1.3.3 or earlier, the app and `removemacai status` ask you to install the new one before you update macOS. Restart after approving it.
+- If your profile is from 1.3.3 or earlier, the app and `removemacai status` ask you to install the new one at least 3 hours before you update macOS. A download that already started keeps retrying the old address until it times out, even after a restart.
 - `removemacai off` no longer says no models remain when a model folder still holds files. It names the folder and says only macOS can remove them (#45).
 - The Simplified Chinese app uses the names macOS uses in Chinese, such as 描述文件, 访达 and 程序坞, and there is a Chinese README.
 

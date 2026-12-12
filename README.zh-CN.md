@@ -50,7 +50,7 @@ brew install omlahore/tap/removemacai
 描述文件在更新后仍然有效。如果更新重置了其他设置，RemoveMacAI 会显示哪些设置没有应用，你可以重新应用。
 
 **macOS 更新下载到一半停住了。**
-RemoveMacAI 1.3.3 及更早版本安装的描述文件会导致这个问题：macOS 会反复重试被阻止的模型，在 Mac 保持唤醒的情况下大约持续 2 小时，之后才会安装更新（[#109](https://github.com/omlahore/RemoveMacAI/issues/109)）。请先更新到最新版本，安装新的描述文件，重新启动 Mac，然后再更新 macOS。
+RemoveMacAI 1.3.3 及更早版本安装的描述文件会导致这个问题：macOS 会反复重试被阻止的模型，在 Mac 保持唤醒的情况下大约持续 2 小时，之后才会安装更新（[#109](https://github.com/omlahore/RemoveMacAI/issues/109)）。请先更新到最新版本，并在更新 macOS 前至少 3 小时安装新的描述文件。已经开始的下载会继续重试旧地址，直到超时，重新启动也不会中断它。
 
 **删除模型后，“储存空间”里仍然显示 Apple Intelligence。**
 macOS 会按自己的安排删除这些文件，所以“储存空间”可能在一段时间内仍把它们计算在内。

@@ -438,7 +438,7 @@
 "Show More Tools" = "显示更多工具";
 "Hide More Tools" = "隐藏更多工具";
 "Install the new profile before you update macOS" = "更新 macOS 前，请先安装新的描述文件";
-"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "这台 Mac 上的描述文件来自旧版 RemoveMacAI。使用它时，macOS 更新可能会看起来卡住约 2 小时。请安装新的描述文件，重新启动 Mac，然后再更新。";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "这台 Mac 上的描述文件来自旧版 RemoveMacAI。使用它时，macOS 更新可能会看起来卡住约 2 小时。请在更新前至少 3 小时安装新的描述文件。";
 "Install the New Profile…" = "安装新的描述文件…";
 "Read more on GitHub" = "在 GitHub 上了解更多";
 "Turn Off Apple Intelligence…" = "关闭 Apple Intelligence…";

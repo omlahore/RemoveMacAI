@@ -441,7 +441,7 @@
 "Show More Tools" = "Показать другие инструменты";
 "Hide More Tools" = "Скрыть другие инструменты";
 "Install the new profile before you update macOS" = "Установите новый профиль перед обновлением macOS";
-"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "Профиль на этом Mac создан старой версией RemoveMacAI. С ним обновление macOS может выглядеть зависшим около 2 часов. Установите новый, перезагрузите Mac и затем обновляйтесь.";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "Профиль на этом Mac создан старой версией RemoveMacAI. С ним обновление macOS может выглядеть зависшим около 2 часов. Установите новый не менее чем за 3 часа до обновления.";
 "Install the New Profile…" = "Установить новый профиль…";
 "Read more on GitHub" = "Подробнее на GitHub";
 "Turn Off Apple Intelligence…" = "Выключить Apple Intelligence…";

@@ -263,7 +263,7 @@ enum Commands {
     guard profile.retries else { return }
     let keep = profile.kept.isEmpty ? "" : " --keep " + profile.kept.sorted().joined(separator: ",")
     print(Term.yellow("!") + " The profile on this Mac is from an older RemoveMacAI. With it, a macOS update can look stuck for about 2 hours while macOS retries the blocked models.")
-    print(Term.dim("  Before you update macOS: removemacai off\(keep), approve the new profile, then restart."))
+    print(Term.dim("  Run removemacai off\(keep) and approve the new profile at least 3 hours before you update macOS."))
     print()
   }
 

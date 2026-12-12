@@ -100,7 +100,7 @@ struct OldProfileNotice: View {
     VStack(alignment: .leading, spacing: 10) {
       Label("Install the new profile before you update macOS", systemImage: "exclamationmark.triangle")
         .font(.headline)
-      Text("The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update.")
+      Text("The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update.")
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
       HStack(spacing: 14) {

@@ -441,7 +441,7 @@
 "Show More Tools" = "Mostrar Mais Ferramentas";
 "Hide More Tools" = "Ocultar Mais Ferramentas";
 "Install the new profile before you update macOS" = "Instale o novo perfil antes de atualizar o macOS";
-"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "O perfil neste Mac é de uma versão antiga do RemoveMacAI. Com ele, uma atualização do macOS pode parecer travada por cerca de 2 horas. Instale o novo, reinicie o Mac e depois atualize.";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "O perfil neste Mac é de uma versão antiga do RemoveMacAI. Com ele, uma atualização do macOS pode parecer travada por cerca de 2 horas. Instale o novo pelo menos 3 horas antes de atualizar.";
 "Install the New Profile…" = "Instalar o novo perfil…";
 "Read more on GitHub" = "Leia mais no GitHub";
 "Turn Off Apple Intelligence…" = "Desativar o Apple Intelligence…";

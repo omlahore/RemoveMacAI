@@ -440,7 +440,7 @@
 "Show More Tools" = "その他のツールを表示";
 "Hide More Tools" = "その他のツールを非表示";
 "Install the new profile before you update macOS" = "macOSをアップデートする前に新しいプロファイルをインストールしてください";
-"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "このMacのプロファイルは古いバージョンのRemoveMacAIのものです。このままだと、macOSのアップデートが約2時間止まって見えることがあります。新しいプロファイルをインストールし、Macを再起動してからアップデートしてください。";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "このMacのプロファイルは古いバージョンのRemoveMacAIのものです。このままだと、macOSのアップデートが約2時間止まって見えることがあります。アップデートの3時間以上前に、新しいプロファイルをインストールしてください。";
 "Install the New Profile…" = "新しいプロファイルをインストール…";
 "Read more on GitHub" = "GitHubで詳しく読む";
 "Turn Off Apple Intelligence…" = "Apple Intelligenceをオフにする…";
