@@ -34,7 +34,7 @@ Everything above stays free. Pro is for keeping a Mac the way you set it up:
 - After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
 - Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
 
-Pro is $2.99 a month, $19 a year or $39 once for up to three Macs, or $99 a year for a team of up to ten Macs, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
+Pro is $39 once, $19 a year or $2.99 a month for up to three Macs, or $99 a year for a team of up to ten Macs, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
 
 ```
 removemacai pro activate <key>
