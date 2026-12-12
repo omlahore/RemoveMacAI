@@ -48,7 +48,6 @@ final class AppModel {
   var modelsAvailable = true
   var loadingModels = true
   var journal = Engine.loadJournal()
-  var slowedUpdate: String?
 
   // What the person wants.
   var wanted: Set<String> = []
@@ -123,7 +122,6 @@ final class AppModel {
     snapshot = Snapshot()
     states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, snapshot.state($0)) })
     journal = Engine.loadJournal()
-    slowedUpdate = PendingUpdate.slowedBy(snapshot.profile)
     if resetChoices {
       wanted = Set(states.filter { $0.value == .applied }.map(\.key))
       touched = []
@@ -237,6 +235,10 @@ final class AppModel {
   }
 
   func discard() { reload(resetChoices: true) }
+
+  func installNewProfile() {
+    if pendingCount == 0 { apply() } else { reviewing = true }
+  }
 
   func plan() -> Plan { Plan.make(wanted: wanted, ai: targetAI, undo: touched, snapshot: snapshot) }
 

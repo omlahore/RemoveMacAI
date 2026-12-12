@@ -11,6 +11,8 @@
 
 # RemoveMacAI
 
+English | [简体中文](README.zh-CN.md)
+
 Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens, and every change can be undone.
 
 <p align="center">
@@ -160,7 +162,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 
 - **Locked settings** (Apple Intelligence and the tweaks marked with a lock) go in one configuration profile that you approve in System Settings, because macOS requires that. Removing the profile undoes all of them.
 - **Other settings** are written the way `defaults write` writes them. RemoveMacAI first records each setting's previous value in `~/Library/Application Support/RemoveMacAI/journal.json`, and undo puts back exactly that value.
-- **Models** are removed through Apple's asset service, and the profile points their downloads at a closed local port so macOS doesn't fetch them again.
+- **Models** are removed through Apple's asset service, and the profile points their downloads at a folder that doesn't exist on Apple's own download server, so macOS can't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
 System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… in the app, and to Polar when you activate a Pro key or confirm a monthly one.
@@ -182,7 +184,7 @@ Open a photo in Photos, choose **Edit**, then **Tools > Clean Up**. Photos Clean
 The profile persists across updates. If an update resets one of the other settings, RemoveMacAI shows it as not applied and you can apply it again.
 
 **A macOS update stops partway through its download.**
-Software Update finishes the update itself, then tries to fetch the Apple Intelligence models the profile blocks and keeps retrying them ([#109](https://github.com/omlahore/RemoveMacAI/issues/109)). After about 2 hours with the Mac awake it gives up on them and installs the update, with the profile still on. Sleep pauses that timer. To skip the wait, run `removemacai on`, restart, update, then run `removemacai off`. The restart matters, because the stuck download keeps retrying the old address until then. macOS can start fetching the models again while the profile is off, and `removemacai off` deletes whatever it got.
+A profile made by RemoveMacAI 1.3.3 or earlier can cause this: macOS keeps retrying the Apple Intelligence models it blocks for about 2 hours with the Mac awake, then installs the update ([#109](https://github.com/omlahore/RemoveMacAI/issues/109)). To avoid the wait, get the latest version, run `removemacai off` and approve the new profile, then restart and update. If you keep some features on, add the same `--keep` as before. The restart matters, because a download that is already stuck keeps retrying the old address until then.
 
 **Storage settings still lists Apple Intelligence after the models were deleted.**
 Apple's asset service releases the models right away, but macOS deletes the files on its own schedule. Until then, System Settings > General > Storage keeps counting them under Apple Intelligence.

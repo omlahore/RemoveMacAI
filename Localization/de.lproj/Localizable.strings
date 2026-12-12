@@ -43,7 +43,7 @@
 "Waiting for you to remove it…" = "Warten, bis du es entfernst…";
 "Waiting for you to install it…" = "Warten, bis du es installierst…";
 "What's in this profile?" = "Was steht in diesem Profil?";
-"It turns off the Apple Intelligence features you chose, points the model downloads at a closed address on your own Mac so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else." = "Es schaltet die Apple-Intelligence-Funktionen aus, die du gewählt hast, lenkt die Modell-Downloads auf eine geschlossene Adresse auf deinem eigenen Mac, damit macOS sie nicht erneut holen kann, und hält die mit einem Schloss markierten Einstellungen fest. Sonst nichts.";
+"It turns off the Apple Intelligence features you chose, points the model downloads at a folder on Apple's server that doesn't exist, so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else." = "Es schaltet die Apple-Intelligence-Funktionen aus, die du gewählt hast, lenkt die Modell-Downloads auf einen Ordner auf Apples Server, den es nicht gibt, damit macOS sie nicht erneut holen kann, und hält die mit einem Schloss markierten Einstellungen fest. Sonst nichts.";
 "Show the Profile File" = "Profildatei anzeigen";
 "Something went wrong" = "Etwas ist schiefgelaufen";
 "Show System Settings" = "Systemeinstellungen anzeigen";
@@ -440,8 +440,9 @@
 "Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "Analysen und Werbung stoppen, Pop-ups reduzieren, Finder- und Dock-Einstellungen ändern, Hintergrundobjekte anderer Apps ausschalten und Speicherplatz zurückholen. Nichts davon brauchst du, um Apple Intelligence zu entfernen.";
 "Show More Tools" = "Weitere Werkzeuge einblenden";
 "Hide More Tools" = "Weitere Werkzeuge ausblenden";
-"%@ may look stuck while it downloads" = "%@ kann beim Laden hängend wirken";
-"Software Update keeps retrying the models RemoveMacAI blocks. After about 2 hours with your Mac awake, it carries on by itself. To skip the wait, turn Apple Intelligence back on here, restart, update, then turn it off again." = "Softwareupdate versucht immer wieder, die von RemoveMacAI blockierten Modelle zu laden. Nach etwa 2 Stunden mit wachem Mac läuft es von selbst weiter. Wenn du nicht warten willst, schalte Apple Intelligence hier wieder ein, starte neu, aktualisiere und schalte es dann wieder aus.";
+"Install the new profile before you update macOS" = "Installiere das neue Profil, bevor du macOS aktualisierst";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "Das Profil auf diesem Mac stammt aus einer älteren Version von RemoveMacAI. Damit kann ein macOS-Update etwa 2 Stunden lang festzuhängen scheinen. Installiere das neue, starte den Mac neu und aktualisiere dann.";
+"Install the New Profile…" = "Neues Profil installieren …";
 "Read more on GitHub" = "Mehr dazu auf GitHub";
 "Turn Off Apple Intelligence…" = "Apple Intelligence ausschalten…";
 "Just Apple Intelligence" = "Nur Apple Intelligence";

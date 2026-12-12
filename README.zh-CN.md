@@ -1,0 +1,76 @@
+# RemoveMacAI
+
+[English](README.md) | 简体中文
+
+关闭 Mac 上的 Apple Intelligence，并删除它下载的模型。每项更改在执行前都会先列给你看，之后也都可以撤销。应用免费、开源，界面支持简体中文。
+
+<p align="center">
+  <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="下载 Mac 版" width="236" height="56"></a>
+</p>
+
+## 安装
+
+### 应用
+
+从[最新版本](https://github.com/omlahore/RemoveMacAI/releases/latest)下载 `RemoveMacAI.zip`，解压后把 RemoveMacAI 拖到“应用程序”。应用没有经过 Apple 公证，第一次打开时 macOS 会提示无法验证。打开“系统设置” › “隐私与安全”，向下滚动，点击“仍要打开”。
+
+也可以在“终端”里运行下面这行，它会下载最新版本、核对 SHA-256 校验和并打开应用。如果你的网络连不上 raw.githubusercontent.com，请改用上面的 zip。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app
+```
+
+### 命令行
+
+```sh
+brew install omlahore/tap/removemacai
+```
+
+## 使用
+
+打开应用，点击“关闭 Apple Intelligence…”，查看更改列表，然后点击“应用”。macOS 会要求你在“系统设置” › “通用” › “设备管理”中安装一个描述文件，这一步只能由你自己点击。
+
+想保留某项功能（例如写作工具或 Siri），在 Apple Intelligence 页面把它打开即可。保留的功能会保留它需要的模型，因此腾出的空间会少一些。
+
+侧边栏的“显示更多工具”里还有：关闭分析数据和个性化广告、减少弹窗、调整访达和程序坞、关闭其他应用的后台项目、清理磁盘空间。
+
+常用命令：
+
+| 命令 | 作用 |
+|---|---|
+| `removemacai` | 显示 Apple Intelligence 的状态，然后将其关闭 |
+| `removemacai status` | 显示每项功能的状态和模型大小 |
+| `removemacai off --keep writing-tools` | 关闭 Apple Intelligence，但保留写作工具 |
+| `removemacai on` | 重新打开 Apple Intelligence |
+| `removemacai revert` | 撤销 RemoveMacAI 所做的全部更改 |
+
+## 常见问题
+
+**macOS 更新后会恢复原样吗？**
+描述文件在更新后仍然有效。如果更新重置了其他设置，RemoveMacAI 会显示哪些设置没有应用，你可以重新应用。
+
+**macOS 更新下载到一半停住了。**
+RemoveMacAI 1.3.3 及更早版本安装的描述文件会导致这个问题：macOS 会反复重试被阻止的模型，在 Mac 保持唤醒的情况下大约持续 2 小时，之后才会安装更新（[#109](https://github.com/omlahore/RemoveMacAI/issues/109)）。请先更新到最新版本，安装新的描述文件，重新启动 Mac，然后再更新 macOS。
+
+**删除模型后，“储存空间”里仍然显示 Apple Intelligence。**
+macOS 会按自己的安排删除这些文件，所以“储存空间”可能在一段时间内仍把它们计算在内。
+
+**听写还能用吗？**
+可以。听写是单独的设置，它的语音模型不会被删除。
+
+**RemoveMacAI 会联网吗？**
+它不收集任何数据。只有在你点击“检查更新…”时才会连接 GitHub，在你激活 Pro 密钥或确认月度密钥时才会连接 Polar。
+
+## RemoveMacAI Pro
+
+以上功能全部免费。Pro 会在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 $39，或每年 $19，或每月 $2.99，最多用于三台 Mac。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd)
+
+## 系统要求
+
+搭载 Apple 芯片的 Mac，macOS 26 或 27。
+
+## 卸载
+
+在应用中点击“全部撤销”，或运行 `removemacai revert`，然后删除应用，或运行 `brew uninstall removemacai`。
+
+更多内容（完整功能列表、MDM 部署、iPhone 和 iPad 描述文件、工作原理）请看[英文说明](README.md)。遇到问题可以在 [Issues](https://github.com/omlahore/RemoveMacAI/issues) 里用中文反馈。

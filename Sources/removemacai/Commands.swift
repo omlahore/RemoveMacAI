@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.3.3"
+let version = "1.3.4"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
@@ -36,7 +36,7 @@ enum Commands {
       print(Term.dim("  macOS removes deleted model files itself, so System Settings can count them for a while."))
     }
     print()
-    warnPendingUpdate()
+    warnOldProfile()
     let reset = Pro.resetByUpdate(state: Snapshot().state)
     if !reset.isEmpty {
       print(Term.yellow("!") + " The macOS update reset \(reset.count) of your settings. Put them back with: removemacai apply "
@@ -108,7 +108,7 @@ enum Commands {
         print(Term.dim("macOS removes deleted model files itself, so System Settings can count them for a while."))
       }
       warnKeptButOff(keep)
-      warnPendingUpdate()
+      warnOldProfile()
       print(Term.dim("Check it with: removemacai status    Undo with: \(undo)"))
       return true
     }
@@ -192,7 +192,7 @@ enum Commands {
       print(Term.yellow("Incomplete.") + " " + offSummary + " The profile remains installed; model removal is incomplete.")
     }
     warnKeptButOff(keep)
-    warnPendingUpdate()
+    warnOldProfile()
     print(Term.dim("Check it with: removemacai status    Undo with: \(undo)"))
     return removalComplete
   }
@@ -258,10 +258,12 @@ enum Commands {
     print(Term.dim("I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
   }
 
-  static func warnPendingUpdate() {
-    guard let update = PendingUpdate.slowedBy(Profile.installed()) else { return }
-    print(Term.yellow("!") + " \(update) is ready to install. Its download can stop for about 2 hours of awake time while macOS retries the blocked models, then it carries on by itself.")
-    print(Term.dim("  To skip the wait: removemacai on, restart, update, then removemacai off."))
+  static func warnOldProfile() {
+    let profile = Profile.installed()
+    guard profile.retries else { return }
+    let keep = profile.kept.isEmpty ? "" : " --keep " + profile.kept.sorted().joined(separator: ",")
+    print(Term.yellow("!") + " The profile on this Mac is from an older RemoveMacAI. With it, a macOS update can look stuck for about 2 hours while macOS retries the blocked models.")
+    print(Term.dim("  Before you update macOS: removemacai off\(keep), approve the new profile, then restart."))
     print()
   }
 

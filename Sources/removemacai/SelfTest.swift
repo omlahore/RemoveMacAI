@@ -212,7 +212,7 @@ func selfTest() -> Bool {
     let blocks = payloads.first { ($0["PayloadIdentifier"] as? String)?.hasSuffix(".com.apple.MobileAsset") == true }!
     let content = (blocks["PayloadContent"] as! [String: Any])["com.apple.MobileAsset"] as! [String: Any]
     let settings = ((content["Forced"] as! [[String: Any]])[0]["mcx_preference_settings"]) as! [String: String]
-    check(settings.count == Catalog.availableModelSets.count && settings.values.allSatisfy { $0.hasPrefix("https://127.0.0.1:9/") },
+    check(settings.count == Catalog.availableModelSets.count && settings.values.allSatisfy { $0 == Profile.blockedURL && !$0.hasPrefix(Profile.retriedURL) },
       "the profile blocks downloads for every removed set")
     let uuids = payloads.compactMap { $0["PayloadUUID"] as? String } + [plist["PayloadUUID"] as! String]
     check(Set(uuids).count == uuids.count && Profile.uuid("a") == Profile.uuid("a"),
@@ -228,6 +228,13 @@ func selfTest() -> Bool {
       && !Profile.Installed(on: true, ai: true).stale
       && Profile.Installed(on: true, ai: true, features: []).contents?.ai == nil,
       "a profile made before macOS gained features is installed again")
+    let old = Profile.Installed(on: true, ai: true, kept: ["siri"], tweaks: ["analytics"], features: all, retries: true)
+    var oldSnapshot = Snapshot()
+    oldSnapshot.profile = old
+    let renewed = Plan.make(wanted: ["analytics"], ai: ["siri"], snapshot: oldSnapshot) { $0.id == "analytics" ? .applied : .notApplied }
+    check(old.contents == Profile.Contents(ai: nil, tweaks: ["analytics"])
+      && renewed.profile == Profile.Contents(ai: ["siri"], tweaks: ["analytics"]) && renewed.apply.isEmpty && renewed.revert.isEmpty,
+      "a profile with the old download block is replaced, and keeps its choices")
 
     let keep = try PropertyListSerialization.propertyList(from: Profile.data(Profile.Contents(ai: ["writing-tools"], tweaks: [])), format: nil)
       as! [String: Any]
@@ -554,16 +561,6 @@ func selfTest() -> Bool {
     check(model.pendingTweaks.map(\.tweak.id) == [partialTweak.id] && model.pendingTweaks.first?.apply == false,
       "switching a partly applied tweak on and off undoes it")
   }
-
-  let macUpdate: [String: Any] = ["Display Name": "macOS 27.2", "Display Version": "27.2"]
-  let toolsUpdate: [String: Any] = ["Display Name": "Command Line Tools for Xcode 27.2", "Display Version": "27.2"]
-  check(PendingUpdate.name(in: ["RecommendedUpdates": [toolsUpdate, macUpdate]], running: "27.0") == "macOS 27.2",
-    "a pending macOS update is found among other updates")
-  check(PendingUpdate.name(in: ["RecommendedUpdates": [toolsUpdate]], running: "27.0") == nil
-    && PendingUpdate.name(in: ["RecommendedUpdates": [macUpdate]], running: "27.2") == nil
-    && PendingUpdate.name(in: [:], running: "27.0") == nil,
-    "other updates, the running version and an empty list don't count as a pending macOS update")
-  check(PendingUpdate.slowedBy(Profile.Installed()) == nil, "no update warning without the profile")
 
   func activated(_ status: Int, _ json: [String: Any]) -> String {
     switch Pro.activation(status: status, json: json) {

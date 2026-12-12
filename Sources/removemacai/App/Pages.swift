@@ -9,7 +9,7 @@ struct OverviewView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
         StatusHero()
-        if let update = model.slowedUpdate { UpdateNotice(name: update) }
+        if model.snapshot.profile.retries { OldProfileNotice() }
         if model.showMoreTools { tools } else { moreTools }
         SafetyCard { model.openWelcome() }
           .padding(16)
@@ -92,19 +92,23 @@ struct OverviewView: View {
   }
 }
 
-/// A macOS update is waiting, and its download will stop on the models the profile blocks.
-struct UpdateNotice: View {
-  let name: String
+/// The profile has the old download block, which holds up macOS updates.
+struct OldProfileNotice: View {
+  @Environment(AppModel.self) private var model
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Label("\(name) may look stuck while it downloads", systemImage: "exclamationmark.triangle")
+    VStack(alignment: .leading, spacing: 10) {
+      Label("Install the new profile before you update macOS", systemImage: "exclamationmark.triangle")
         .font(.headline)
-      Text("Software Update keeps retrying the models RemoveMacAI blocks. After about 2 hours with your Mac awake, it carries on by itself. To skip the wait, turn Apple Intelligence back on here, restart, update, then turn it off again.")
+      Text("The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update.")
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
-      Link("Read more on GitHub", destination: URL(string: "https://github.com/omlahore/RemoveMacAI/issues/109")!)
-        .font(.callout)
+      HStack(spacing: 14) {
+        Button("Install the New Profile…") { model.installNewProfile() }
+          .buttonStyle(.borderedProminent)
+        Link("Read more on GitHub", destination: URL(string: "https://github.com/omlahore/RemoveMacAI/issues/109")!)
+          .font(.callout)
+      }
     }
     .padding(16)
     .frame(maxWidth: .infinity, alignment: .leading)

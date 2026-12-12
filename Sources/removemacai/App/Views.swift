@@ -365,7 +365,7 @@ struct ApproveProfileView: View {
       if !remove {
         DisclosureGroup("What's in this profile?", isExpanded: $showContents) {
           VStack(alignment: .leading, spacing: 8) {
-            Text("It turns off the Apple Intelligence features you chose, points the model downloads at a closed address on your own Mac so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else.")
+            Text("It turns off the Apple Intelligence features you chose, points the model downloads at a folder on Apple's server that doesn't exist, so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else.")
               .fixedSize(horizontal: false, vertical: true)
             Button("Show the Profile File") { NSWorkspace.shared.activateFileViewerSelecting([Profile.file]) }
               .buttonStyle(.link)

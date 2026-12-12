@@ -42,7 +42,7 @@
 "Waiting for you to remove it…" = "آپ کے اسے ہٹانے کا انتظار ہے…";
 "Waiting for you to install it…" = "آپ کے اسے انسٹال کرنے کا انتظار ہے…";
 "What's in this profile?" = "اس پروفائل میں کیا ہے؟";
-"It turns off the Apple Intelligence features you chose, points the model downloads at a closed address on your own Mac so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else." = "یہ آپ کے چنے ہوئے Apple Intelligence فیچرز بند کرتا ہے، ماڈل ڈاؤن لوڈز کو آپ کے اپنے Mac پر ایک بند پتے کی طرف موڑ دیتا ہے تاکہ macOS انہیں دوبارہ نہ لا سکے، اور تالے والی سیٹنگز کو برقرار رکھتا ہے۔ اس کے علاوہ کچھ نہیں۔";
+"It turns off the Apple Intelligence features you chose, points the model downloads at a folder on Apple's server that doesn't exist, so macOS can't fetch them again, and holds the settings marked with a lock. Nothing else." = "یہ آپ کے چنے ہوئے Apple Intelligence فیچرز بند کرتا ہے، ماڈل ڈاؤن لوڈز کو Apple کے سرور پر ایک ایسے فولڈر کی طرف جو موجود ہی نہیں موڑ دیتا ہے تاکہ macOS انہیں دوبارہ نہ لا سکے، اور تالے والی سیٹنگز کو برقرار رکھتا ہے۔ اس کے علاوہ کچھ نہیں۔";
 "Show the Profile File" = "پروفائل فائل دکھائیں";
 "Something went wrong" = "کچھ غلط ہو گیا";
 "Show System Settings" = "System Settings دکھائیں";
@@ -440,8 +440,9 @@
 "Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "اینالیٹکس اور اشتہارات روکیں، پاپ اپس کم کریں، Finder اور Dock کی سیٹنگز بدلیں، دوسری ایپس کے بیک گراؤنڈ آئٹمز بند کریں اور ڈسک کی جگہ واپس حاصل کریں۔ Apple Intelligence ہٹانے کے لیے ان میں سے کچھ بھی ضروری نہیں۔";
 "Show More Tools" = "مزید ٹولز دکھائیں";
 "Hide More Tools" = "مزید ٹولز چھپائیں";
-"%@ may look stuck while it downloads" = "%@ ڈاؤن لوڈ کے دوران رکا ہوا لگ سکتا ہے";
-"Software Update keeps retrying the models RemoveMacAI blocks. After about 2 hours with your Mac awake, it carries on by itself. To skip the wait, turn Apple Intelligence back on here, restart, update, then turn it off again." = "Software Update ان ماڈلز کو بار بار ڈاؤن لوڈ کرنے کی کوشش کرتا ہے جنہیں RemoveMacAI روکتا ہے۔ Mac کے تقریباً 2 گھنٹے جاگتے رہنے کے بعد یہ خود آگے بڑھ جاتا ہے۔ انتظار سے بچنے کے لیے یہاں Apple Intelligence دوبارہ آن کریں، ری اسٹارٹ کریں، اپڈیٹ کریں اور پھر اسے دوبارہ بند کریں۔";
+"Install the new profile before you update macOS" = "macOS اپ ڈیٹ کرنے سے پہلے نیا پروفائل انسٹال کریں";
+"The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one, restart your Mac, then update." = "اس Mac کا پروفائل RemoveMacAI کے پرانے ورژن کا ہے۔ اس کے ساتھ macOS اپ ڈیٹ تقریباً 2 گھنٹے تک رکا ہوا لگ سکتا ہے۔ نیا پروفائل انسٹال کریں، Mac کو ری اسٹارٹ کریں، پھر اپ ڈیٹ کریں۔";
+"Install the New Profile…" = "نیا پروفائل انسٹال کریں…";
 "Read more on GitHub" = "GitHub پر مزید پڑھیں";
 "Turn Off Apple Intelligence…" = "Apple Intelligence بند کریں…";
 "Just Apple Intelligence" = "صرف Apple Intelligence";

@@ -1,9 +1,14 @@
 # Changelog
 
+## 1.3.4
+
+- A macOS update no longer looks stuck for about 2 hours while macOS retries the models the profile blocks (#109). The profile now points those downloads at a folder that doesn't exist on Apple's own download server, which refuses them right away. It used to point them at a closed port on your Mac, which macOS kept retrying.
+- If your profile is from 1.3.3 or earlier, the app and `removemacai status` ask you to install the new one before you update macOS. Restart after approving it.
+- `removemacai off` no longer says no models remain when a model folder still holds files. It names the folder and says only macOS can remove them (#45).
+- The Simplified Chinese app uses the names macOS uses in Chinese, such as 描述文件, 访达 and 程序坞, and there is a Chinese README.
+
 ## 1.3.3
 
-- New Privacy tweak, Stop the personal knowledge graph (`knowledge-graph`). It disables `intelligenceplatformd` and `knowledgeconstructiond`, which build a local database of the people, places and things in your life (#122). macOS won't let anything unload them while System Integrity Protection is on, so RemoveMacAI stops the running copy instead, and the disabled agent stays stopped. Undo turns both back on. With Pro, a macOS update that turns them back on is followed by RemoveMacAI turning them off again.
-- `removemacai off` no longer says no models remain when a model folder still holds files. It names the folder and says only macOS can remove them (#45).
 - RemoveMacAI Pro now also comes monthly, for $2.99. A monthly key asks you to press Confirm once a month, in the app or with `removemacai pro confirm`, and that is the only time it checks with Polar. Until you confirm, Pro pauses. When the subscription has ended, Pro turns off. Yearly and one-time keys work as before.
 - Pro is $2.99 a month, $19 a year or $39 once for up to three Macs, or $99 a year for a team of up to ten Macs. Keys bought at earlier prices keep working.
 - After a macOS update, the app says how many of your settings the update reset and offers to put them back, and `removemacai status` says the same. It happens once per update and makes no network request.

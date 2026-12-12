@@ -10,11 +10,14 @@ enum Profile {
   static let file = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent("Downloads/RemoveMacAI.mobileconfig")
 
-  // Point the asset service at a closed local port for each removed set, so a
-  // download fails instead of refilling the disk (technique from pared).
+  // Point the asset service at a folder that doesn't exist for each removed
+  // set, so a download fails instead of refilling the disk (technique from
+  // pared). It is on Apple's own download server, because macOS gives up at once
+  // when a server refuses a file, but retries a closed port for hours (#109).
   static let downloadDomain = "com.apple.MobileAsset"
   static let downloadKeyPrefix = "DownloadServerBaseURLOverride-"
-  static let blockedURL = "https://127.0.0.1:9/removemacai-blocked/"
+  static let blockedURL = "https://updates.cdn-apple.com/removemacai-blocked/"
+  static let retriedURL = "https://127.0.0.1:9/"
 
   static func downloadKey(_ set: ModelSet) -> String { downloadKeyPrefix + set.assetType }
 
@@ -113,6 +116,8 @@ enum Profile {
     var tweaks: Set<String> = []
     /// The features the profile was made for. Older profiles don't record them.
     var features: Set<String>? = nil
+    /// Made before 1.3.4, with a download block that Software Update retries.
+    var retries = false
 
     /// Made on an older macOS that lacked some of this one's features, so it
     /// leaves them on and has to be installed again.
@@ -121,7 +126,7 @@ enum Profile {
       return !Set(Catalog.availableFeatures.map(\.id)).isSubset(of: features)
     }
 
-    var contents: Contents? { on ? Contents(ai: ai && !stale ? kept : nil, tweaks: tweaks) : nil }
+    var contents: Contents? { on ? Contents(ai: ai && !stale && !retries ? kept : nil, tweaks: tweaks) : nil }
   }
 
   /// Whether our profile is in force, and what it holds.
@@ -135,7 +140,11 @@ enum Profile {
     }
     let ai = CFPreferencesCopyAppValue("ai" as CFString, domain) as? Bool ?? true
     let features = CFPreferencesCopyAppValue("features" as CFString, domain) == nil ? nil : list("features")
-    return Installed(on: true, ai: ai, kept: list("kept"), tweaks: list("tweaks"), features: features)
+    CFPreferencesAppSynchronize(downloadDomain as CFString)
+    let retries = Catalog.modelSets.contains {
+      (CFPreferencesCopyAppValue(downloadKey($0) as CFString, downloadDomain as CFString) as? String)?.hasPrefix(retriedURL) == true
+    }
+    return Installed(on: true, ai: ai, kept: list("kept"), tweaks: list("tweaks"), features: features, retries: retries)
   }
 
   /// Writes the profile and opens it, so System Settings shows it for approval.
