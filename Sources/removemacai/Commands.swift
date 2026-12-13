@@ -12,7 +12,8 @@ enum Commands {
 
   static func header() {
     let os = ProcessInfo.processInfo.operatingSystemVersion
-    print(Term.bold("RemoveMacAI") + Term.dim(" \(version)  ·  macOS \(os.majorVersion).\(os.minorVersion)"))
+    let patch = os.patchVersion > 0 ? ".\(os.patchVersion)" : ""
+    print(Term.bold("RemoveMacAI") + Term.dim(" \(version)  ·  macOS \(os.majorVersion).\(os.minorVersion)\(patch)"))
     print()
   }
 
