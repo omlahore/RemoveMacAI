@@ -455,6 +455,8 @@
 "License key" = "Lisans anahtarı";
 "Activate" = "Etkinleştir";
 "Get RemoveMacAI Pro" = "RemoveMacAI Pro'yu Edinin";
+"This Mac has %@ of those files right now." = "Bu Mac'te şu anda bu dosyalardan %@ var.";
+"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "Tek seferlik 39 $, yılda 19 $ veya ayda 2,99 $, en fazla üç Mac için";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI, anahtarı Polar'a yalnızca Etkinleştir'e bastığınızda sorar.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro henüz satışta değil.";
 "Keep It That Way" = "Böyle Kalsın";

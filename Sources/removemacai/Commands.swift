@@ -42,7 +42,7 @@ enum Commands {
     if !reset.isEmpty {
       print(Term.yellow("!") + " The macOS update reset \(reset.count) of your settings. Put them back with: removemacai apply "
         + reset.map(\.id).joined(separator: " "))
-      if Pro.forSale { print(Term.dim("  Pro puts them back by itself after every macOS update: \(Pro.buyURL.absoluteString)")) }
+      if Pro.forSale { print(Term.dim("  Pro puts them back by itself after every macOS update: \(Pro.buyURL(from: "cli-update").absoluteString)")) }
     }
     if isOff() {
       print(Term.green("Apple Intelligence is off.") + Term.dim(" Undo with: \(undo)"))
@@ -270,7 +270,7 @@ enum Commands {
     if Pro.unlocked { return }
     appLine()
     if Pro.forSale {
-      print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly: \(Pro.buyURL.absoluteString)"))
+      print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly: \(Pro.buyURL(from: "cli-finished").absoluteString)"))
     }
     print(Term.dim("I make RemoveMacAI by myself. If it was useful, you can sponsor it: https://github.com/sponsors/omlahore"))
   }

@@ -10,7 +10,10 @@ enum Pro {
   /// The Polar organization that sells Pro. Empty until the store is set up,
   /// and then the app and the command line say Pro isn't on sale yet.
   static let organizationID = "91229996-8b07-47a8-ba67-cef130e3e649"
-  static let buyURL = URL(string: "https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd")!
+  /// The checkout link, tagged with the place it was opened from.
+  static func buyURL(from source: String) -> URL {
+    URL(string: "https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=\(source)")!
+  }
   static var forSale: Bool { !organizationID.isEmpty }
 
   /// Keys from the monthly plan. Polar revokes them when the subscription
@@ -289,14 +292,19 @@ enum Pro {
     return item
   }
 
+  /// What the weekly clean-up would move right now. Slow; call it off the main thread.
+  static func sweepable(_ ids: [String]) -> [StorageItem] {
+    Storage.scan()
+      .filter { ids.contains($0.id) && cleanable.contains($0.id) && !$0.permanent }
+      .map(ownPaths)
+      .filter { !$0.paths.isEmpty }
+  }
+
   /// Runs every Sunday: moves the chosen items to the Trash.
   static func sweep() {
     let state = load()
     guard state.on(), !state.weeklyClean.isEmpty else { return }
-    let items = Storage.scan()
-      .filter { state.weeklyClean.contains($0.id) && cleanable.contains($0.id) && !$0.permanent }
-      .map(ownPaths)
-      .filter { !$0.paths.isEmpty }
+    let items = sweepable(state.weeklyClean)
     guard !items.isEmpty else { return }
     let result = Storage.clean(items)
     let moved = items.reduce(Int64(0)) { $0 + $1.bytes } - result.protectedBytes
@@ -366,7 +374,7 @@ enum Pro {
     guard state.key != nil else {
       print("RemoveMacAI Pro is off.")
       print("Pro puts back the settings a macOS update resets, and moves files that rebuild themselves to the Trash every week.")
-      print(forSale ? "Get a key at \(buyURL.absoluteString), then run: removemacai pro activate <key>" : "It isn't on sale yet.")
+      print(forSale ? "Pro is $39 once, $19 a year or $2.99 a month for up to three Macs. Get a key at \(buyURL(from: "cli-status").absoluteString), then run: removemacai pro activate <key>" : "It isn't on sale yet.")
       return
     }
     if state.paused() {

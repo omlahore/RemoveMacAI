@@ -456,6 +456,8 @@
 "License key" = "라이선스 키";
 "Activate" = "활성화";
 "Get RemoveMacAI Pro" = "RemoveMacAI Pro 구입";
+"This Mac has %@ of those files right now." = "현재 이 Mac에는 이러한 파일이 %@ 있습니다.";
+"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "한 번 결제 $39, 연 $19 또는 월 $2.99, Mac 최대 3대";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI는 활성화를 누를 때만 Polar에 키를 확인합니다.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro는 아직 판매되지 않습니다.";
 "Keep It That Way" = "이대로 유지";

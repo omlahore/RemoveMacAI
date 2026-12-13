@@ -453,6 +453,8 @@
 "License key" = "许可证密钥";
 "Activate" = "激活";
 "Get RemoveMacAI Pro" = "获取 RemoveMacAI Pro";
+"This Mac has %@ of those files right now." = "这台 Mac 上现在有 %@ 这类文件。";
+"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "一次性购买 $39，或每年 $19、每月 $2.99，最多可用于三台 Mac";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "只有在你点按“激活”时，RemoveMacAI 才会向 Polar 查询密钥。";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro 尚未开售。";
 "Keep It That Way" = "保持现状";

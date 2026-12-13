@@ -5,6 +5,7 @@ struct ProView: View {
   @State private var key = ""
   @State private var busy = false
   @State private var problem: String?
+  @State private var cleanable: Int64 = 0
 
   var body: some View {
     Form {
@@ -12,6 +13,18 @@ struct ProView: View {
         Text("Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash.")
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
+        if state.key == nil && Pro.forSale {
+          if cleanable >= 500_000_000 {
+            Text("This Mac has \(Term.size(cleanable)) of those files right now.").bold()
+          }
+          HStack {
+            Text("$39 once, $19 a year or $2.99 a month, for up to three Macs")
+              .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Link("Get RemoveMacAI Pro", destination: Pro.buyURL(from: "app"))
+              .buttonStyle(.borderedProminent)
+          }
+        }
       }
       if state.key == nil {
         Section("License") {
@@ -21,7 +34,6 @@ struct ProView: View {
               Button("Activate") { activate() }
                 .disabled(key.trimmed.isEmpty || busy)
             }
-            Link("Get RemoveMacAI Pro", destination: Pro.buyURL)
             Text("RemoveMacAI asks Polar about the key only when you press Activate.")
               .font(.caption).foregroundStyle(.secondary)
           } else {
@@ -76,6 +88,10 @@ struct ProView: View {
     }
     .formStyle(.grouped)
     .navigationTitle("RemoveMacAI Pro")
+    .task {
+      guard state.key == nil, Pro.forSale else { return }
+      cleanable = await Task.detached { Pro.sweepable(Pro.cleanable).reduce(0) { $0 + $1.bytes } }.value
+    }
   }
 
   func activate() {

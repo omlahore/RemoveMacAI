@@ -456,6 +456,8 @@
 "License key" = "लाइसेंस की";
 "Activate" = "चालू करें";
 "Get RemoveMacAI Pro" = "RemoveMacAI Pro लें";
+"This Mac has %@ of those files right now." = "इस Mac पर अभी ऐसी %@ फ़ाइलें हैं।";
+"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "एक बार $39, सालाना $19 या मासिक $2.99, अधिकतम तीन Mac के लिए";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI, Polar से की के बारे में तभी पूछता है जब आप चालू करें दबाते हैं।";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro अभी बिक्री के लिए उपलब्ध नहीं है।";
 "Keep It That Way" = "ऐसा ही रखें";
