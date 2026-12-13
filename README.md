@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screens/overview-dark.webp">
-    <img src="docs/screens/overview-light.webp" alt="The RemoveMacAI app" width="840">
+    <img src="docs/screens/app-light.webp" alt="The RemoveMacAI app" width="840">
   </picture>
 </p>
 
@@ -79,7 +79,7 @@ The app and the command line are the same program and share the same undo histor
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screens/privacy-dark.webp">
-    <img src="docs/screens/privacy-light.webp" alt="Privacy settings in RemoveMacAI" width="840">
+    <img src="docs/screens/settings-light.webp" alt="Privacy settings in RemoveMacAI" width="840">
   </picture>
 </p>
 
@@ -102,7 +102,7 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screens/review-dark.webp">
-    <img src="docs/screens/review-light.webp" alt="Reviewing changes before they are applied" width="600">
+    <img src="docs/screens/changes-light.webp" alt="Reviewing changes before they are applied" width="600">
   </picture>
 </p>
 
