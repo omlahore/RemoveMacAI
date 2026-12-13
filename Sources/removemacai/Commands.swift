@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.3.4"
+let version = "1.3.5"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
