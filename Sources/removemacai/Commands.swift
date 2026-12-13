@@ -251,8 +251,24 @@ enum Commands {
     }
   }
 
+  /// The one-line installer leaves nothing behind, so nothing on the Mac can
+  /// say what a macOS update switched back on.
+  static func appLine() {
+    let env = ProcessInfo.processInfo.environment["REMOVEMACAI_UNDO"]
+    let apps = ["/Applications", NSHomeDirectory() + "/Applications"]
+    guard let install = appInstall(undo: env), !apps.contains(where: { FileManager.default.fileExists(atPath: $0 + "/RemoveMacAI.app") }) else { return }
+    print("A macOS update can switch some of this back on. The free app shows you what came back when you open it:")
+    print("  " + install)
+  }
+
+  static func appInstall(undo: String?) -> String? {
+    guard let undo, undo.hasSuffix(" -s revert") else { return nil }
+    return undo.dropLast("revert".count) + "app"
+  }
+
   static func proLine() {
     if Pro.unlocked { return }
+    appLine()
     if Pro.forSale {
       print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly: \(Pro.buyURL.absoluteString)"))
     }
