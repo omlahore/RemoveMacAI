@@ -6,6 +6,7 @@ import SwiftUI
 struct OverviewView: View {
   @Environment(AppModel.self) private var model
   @State private var graph: GraphInfo?
+  @State private var graphLoads = 0
 
   /// Apple Intelligence is off and nothing is left to do, so it gets one line, not the big card.
   var quietStatus: Bool { model.currentAI?.isEmpty == true && model.leftoverBytes == 0 && !model.loadingModels }
@@ -32,15 +33,17 @@ struct OverviewView: View {
       .frame(maxWidth: .infinity)
     }
     .navigationTitle("Overview")
-    .task(id: model.appliedCount) { await loadGraph() }
+    .task(id: model.graphRefresh) { await loadGraph() }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       Task { await loadGraph() }
     }
   }
 
   func loadGraph() async {
+    graphLoads += 1
+    let load = graphLoads
     let info = await GraphInfo.load()
-    if info != graph { graph = info }
+    if load == graphLoads && info != graph { graph = info }
   }
 
   var moreTools: some View {
@@ -261,15 +264,35 @@ struct QuietStatus: View {
   @Environment(AppModel.self) private var model
 
   var body: some View {
-    HStack(spacing: 8) {
-      Circle().fill(Color.green).frame(width: 8, height: 8).accessibilityHidden(true)
-      Text("Apple Intelligence is off").font(.callout.weight(.medium))
-      Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
-        .lineLimit(1)
-      Spacer(minLength: 8)
-      Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(.link)
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        dot
+        Text("Apple Intelligence is off").font(.callout.weight(.medium))
+        Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
+          .fixedSize()
+        Spacer(minLength: 8)
+        change
+      }
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        dot
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Apple Intelligence is off").font(.callout.weight(.medium))
+          Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer(minLength: 8)
+        change
+      }
     }
     .padding(.horizontal, 4)
+  }
+
+  var dot: some View {
+    Circle().fill(Color.green).frame(width: 8, height: 8).accessibilityHidden(true)
+  }
+
+  var change: some View {
+    Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(.link).fixedSize()
   }
 }
 

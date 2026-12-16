@@ -212,6 +212,8 @@ final class AppModel {
   }
 
   var appliedCount: Int { states.values.filter { $0 == .applied }.count }
+  /// Changes when the knowledge graph views should count again.
+  var graphRefresh: [String] { [String(appliedCount), String(describing: states[KnowledgeGraph.key]), String(run == nil)] }
   var availableCount: Int { Tweaks.all.filter { let s = state($0); return s != .unsupported && s != .managed }.count }
 
   /// Tweaks whose wanted state differs from the Mac.

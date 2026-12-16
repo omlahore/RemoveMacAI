@@ -538,9 +538,7 @@
 "To count it, RemoveMacAI needs Full Disk Access" = "Zum Zählen braucht RemoveMacAI Festplattenvollzugriff";
 "Open Full Disk Access Settings." = "Öffne die Einstellungen für Festplattenvollzugriff.";
 "Turn on RemoveMacAI." = "Schalte RemoveMacAI ein.";
-"Come back here. Counting takes about a second." = "Komm hierher zurück. Das Zählen dauert etwa eine Sekunde.";
 "Free. The count never leaves your Mac." = "Kostenlos. Die Zählung verlässt deinen Mac nie.";
-"macOS will warn that the app could read all your files. It only opens ~/Library/IntelligencePlatform." = "macOS warnt, dass die App alle deine Dateien lesen könnte. Sie öffnet nur ~/Library/IntelligencePlatform.";
 "$39 once. Pro deletes all of it and checks again every time you log in." = "39 $ einmalig. Pro löscht alles und prüft bei jeder Anmeldung erneut.";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Dein Mac hat %@ Personen und %@ Unterhaltungen protokolliert. Das löscht sie und verhindert, dass die Liste wieder wächst.";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri und Spotlight schlagen Personen und Orte schlechter vor. Mit Widerrufen kann macOS wieder protokollieren.";
@@ -548,7 +546,6 @@
 "Paste your license key" = "Lizenzschlüssel einfügen";
 "I build RemoveMacAI on my own." = "Ich entwickle RemoveMacAI allein.";
 "Pro puts back what macOS updates undo." = "Pro stellt wieder her, was macOS-Updates rückgängig machen.";
-"A macOS update can turn analytics and Siri suggestions back on without telling you. Pro checks after every update and restart, and fixes it without asking for your password." = "Ein macOS-Update kann Analysen und Siri-Vorschläge ohne Hinweis wieder einschalten. Pro prüft nach jedem Update und Neustart und behebt das, ohne nach deinem Passwort zu fragen.";
 "Stops the knowledge graph" = "Stoppt den Wissensgraphen";
 "Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "Löscht die Personen, Unterhaltungen und Orte, die macOS protokolliert hat, und prüft bei jeder Anmeldung erneut.";
 "New in 1.4" = "Neu in 1.4";
@@ -565,3 +562,7 @@
 "Every plan covers up to three Macs." = "Jeder Plan gilt für bis zu drei Macs.";
 "Buy RemoveMacAI Pro" = "RemoveMacAI Pro kaufen";
 "Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year." = "Macs für ein Team einrichten? Pro Team deckt 10 Macs für 99 $ pro Jahr ab.";
+"The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again." = "Der persönliche Wissensgraph ist gestoppt und leer. macOS kann ihn nach einem Neustart wieder einschalten, und nur Pro stoppt ihn erneut.";
+"If macOS asks, choose Quit & Reopen, then come back here." = "Wenn macOS fragt, wähle „Beenden & erneut öffnen“ und komm dann hierher zurück.";
+"macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS warnt, dass die App alle deine Dateien lesen könnte. Sie liest nur die Dateien des Wissensgraphen.";
+"Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "Den persönlichen Wissensgraphen zu stoppen ist Teil von Pro, weil macOS ihn bei jedem Neustart wieder einschaltet und Pro ihn wieder stoppt. Pro gibt es unter %@";
