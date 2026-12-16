@@ -13,12 +13,13 @@ struct Snapshot {
   var profile = Profile.installed()
   var disabledServices = Engine.disabledServices()
   var dockApps = Engine.dockApps()
+  var knowledgeGraph: TweakState?
 
   func state(_ tweak: Tweak) -> TweakState {
     guard tweak.supported else { return .unsupported }
     if tweak.changes.contains(where: { managedElsewhere($0, tweak) }) { return .managed }
     if tweak.changes == [.musicLaunches] { return MusicLaunch.state(disabled: disabledServices) }
-    if tweak.changes == [.knowledgeGraph] { return KnowledgeGraph.state() }
+    if tweak.changes == [.knowledgeGraph] { return knowledgeGraph ?? KnowledgeGraph.state() }
     let done = tweak.changes.filter(applied).count
     return done == tweak.changes.count ? .applied : done == 0 ? .notApplied : .partial
   }
@@ -41,7 +42,7 @@ struct Snapshot {
     case .showLibrary:
       return !Engine.libraryHidden()
     case .knowledgeGraph:
-      return KnowledgeGraph.state() == .applied
+      return (knowledgeGraph ?? KnowledgeGraph.state()) == .applied
     }
   }
 

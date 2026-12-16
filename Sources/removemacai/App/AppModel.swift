@@ -123,9 +123,9 @@ final class AppModel {
   var states: [String: TweakState] = [:]
 
   func reload(resetChoices: Bool) {
-    snapshot = Snapshot()
-    states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, snapshot.state($0)) })
     journal = Engine.loadJournal()
+    snapshot = Snapshot(knowledgeGraph: states[KnowledgeGraph.key] ?? .notApplied)
+    states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, snapshot.state($0)) })
     if resetChoices {
       wanted = Set(states.filter { $0.value == .applied }.map(\.key))
       touched = []
@@ -134,6 +134,25 @@ final class AppModel {
     }
     loadBackground()
     loadModels()
+    loadKnowledgeGraph()
+  }
+
+  private var graphReads = 0
+
+  func loadKnowledgeGraph() {
+    guard let tweak = Tweaks.tweak(KnowledgeGraph.key), tweak.supported else { return }
+    let journaled = journal.entries[KnowledgeGraph.key] != nil
+    graphReads += 1
+    let read = graphReads
+    Task {
+      let state = await Task.detached { KnowledgeGraph.state(journaled: journaled) }.value
+      guard read == graphReads else { return }
+      snapshot.knowledgeGraph = state
+      states[tweak.id] = state
+      if !touched.contains(tweak.id) {
+        if state == .applied { wanted.insert(tweak.id) } else { wanted.remove(tweak.id) }
+      }
+    }
   }
 
   func loadModels() {
