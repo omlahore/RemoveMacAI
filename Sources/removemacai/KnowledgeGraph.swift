@@ -42,10 +42,27 @@ enum KnowledgeGraph {
 
   enum Access { case ok, denied, missing }
 
+  private static var probe: (path: String, fd: Int32, inode: ino_t)?
+  private static let probeLock = NSLock()
+
   static func access() -> Access {
-    let fd = open(folder + "/views.db", O_RDWR)
-    if fd >= 0 { close(fd); return .ok }
-    return errno == ENOENT ? .missing : .denied
+    probeLock.lock()
+    defer { probeLock.unlock() }
+    let path = folder + "/views.db"
+    var now = stat()
+    let exists = stat(path, &now) == 0
+    if let p = probe, p.path == path, exists, now.st_ino == p.inode { return .ok }
+    if let p = probe {
+      close(p.fd)
+      probe = nil
+    }
+    var fd = open(path, O_RDWR)
+    if fd < 0 && errno == EACCES { fd = open(path, O_RDONLY) }
+    guard fd >= 0 else { return errno == ENOENT ? .missing : .denied }
+    var opened = stat()
+    fstat(fd, &opened)
+    probe = (path, fd, opened.st_ino)
+    return .ok
   }
 
   // MARK: scan
@@ -116,7 +133,6 @@ enum KnowledgeGraph {
       let keyvalue = try Database(folder + "/keyvalue.db", write: false)
       let faceGuard = try keyvalue.int("SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name = '\(keyvalueGuard)'")
       let on = try views.int("SELECT count(*) FROM viewState WHERE enabledStatus = 0 AND viewOrderedId IN (\(personal))")
-      let off = try views.int("SELECT count(*) FROM viewState WHERE enabledStatus = 1 AND viewOrderedId IN (\(personal))")
       let guards = try views.int("SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE '\(guardName)%'")
       let blocked = Set(try graph.strings("SELECT tbl_name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'removemacai_%'"))
       // macOS recreates its working tables on each run, which drops their
@@ -125,10 +141,20 @@ enum KnowledgeGraph {
         try !blocked.contains($0) && graph.int("SELECT count(*) FROM \"\($0)\"") > 0
       }
       if on == 0 && guards == 2 && faceGuard == 1 && open.isEmpty { return try peopleLeft() == 0 ? .applied : .partial }
-      return off == 0 && guards == 0 && faceGuard == 0 && blocked.isEmpty ? .notApplied : .partial
+      return guards == 0 && faceGuard == 0 && blocked.isEmpty ? .notApplied : .partial
     } catch {
       return journaled ? .partial : .notApplied
     }
+  }
+
+  static func marked() -> Bool {
+    let views = try? Database(folder + "/views.db", write: false)
+    let graph = try? Database(folder + "/graph.db", write: false)
+    let keyvalue = try? Database(folder + "/keyvalue.db", write: false)
+    let count = { (db: Database?, sql: String) in (try? db?.int(sql)) ?? 0 }
+    return count(views, "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE '\(guardName)%'") > 0
+      || count(graph, "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'removemacai_%'") > 0
+      || count(keyvalue, "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name = '\(keyvalueGuard)'") > 0
   }
 
   static func peopleLeft() throws -> Int {
@@ -185,6 +211,7 @@ enum KnowledgeGraph {
     case .denied: return [needsAccess]
     case .ok: break
     }
+    guard marked() else { return [] }
     do {
       stopServices()
       try FileManager.default.removeItem(atPath: folder)

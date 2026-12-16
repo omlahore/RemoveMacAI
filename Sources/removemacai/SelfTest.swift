@@ -704,6 +704,14 @@ func selfTest() -> Bool {
       check(scan?.people == 2 && scan?.interactions == 4 && scan?.facts == 3
         && scan?.apps.map(\.count) == [2, 1] && scan?.apps.first?.name.lowercased().contains("whatsapp") == true,
         "the scan counts the people, interactions and facts macOS collected, and the apps they came from")
+      try views.run("UPDATE viewState SET enabledStatus = 1 WHERE viewOrderedId = 0")
+      let natural = KnowledgeGraph.state(journaled: false)
+      let untouched = KnowledgeGraph.revert()
+      check(natural == .notApplied && untouched.isEmpty && FileManager.default.fileExists(atPath: root + "/views.db"),
+        "a view macOS keeps off by itself isn't counted as stopped, and undo leaves that graph alone")
+      try views.run("UPDATE viewState SET enabledStatus = 0 WHERE viewOrderedId = 0")
+      check(try KnowledgeGraph.access() == .ok && KnowledgeGraph.access() == .ok && (try views.int("SELECT count(*) FROM viewState")) == 3,
+        "checking access twice keeps working without closing the database")
       let before = KnowledgeGraph.state(journaled: false)
       let problems = KnowledgeGraph.apply()
       let after = KnowledgeGraph.state(journaled: true)
