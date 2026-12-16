@@ -604,14 +604,18 @@ func selfTest() -> Bool {
     check(false, "a revoked license key doesn't unlock Pro")
   }
   check(Pro.forSale || Pro.activate("anything") == .notForSale, "a key isn't sent anywhere while Pro isn't on sale")
-  if let local = Tweaks.all.first(where: { !$0.inProfile }), let profiled = Tweaks.all.first(where: { $0.inProfile }) {
+  if let local = Tweaks.all.first(where: { !$0.inProfile && $0.changes != [.knowledgeGraph] }), let profiled = Tweaks.all.first(where: { $0.inProfile }) {
     let journaled: Set<String> = [local.id, profiled.id]
     check(Pro.drifted(journaled: journaled, state: { _ in .notApplied }).map(\.id) == [local.id]
       && Pro.drifted(journaled: journaled, state: { _ in .applied }).isEmpty
       && Pro.drifted(journaled: [], state: { _ in .notApplied }).isEmpty,
       "after an update only per-user settings RemoveMacAI changed are put back")
   }
-  if getuid() != 0, let local = Tweaks.all.first(where: { !$0.inProfile }) {
+  if let graph = Tweaks.tweak(KnowledgeGraph.key), !Pro.unlocked {
+    check(Pro.drifted(journaled: [graph.id], state: { _ in .notApplied }).isEmpty,
+      "without Pro the knowledge graph isn't offered back after an update")
+  }
+  if getuid() != 0, let local = Tweaks.all.first(where: { !$0.inProfile && $0.changes != [.knowledgeGraph] }) {
     let realFolder = Engine.folder
     Engine.folder = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)")
     defer {

@@ -238,7 +238,7 @@ enum Pro {
     state.lastBuild = on ? build : nil
     save(state)
     if on { return install(watchLabel, arguments: ["pro", "check"], weekly: false) }
-    remove(watchLabel)
+    if Engine.loadJournal().entries[KnowledgeGraph.key] == nil { remove(watchLabel) }
     return nil
   }
 
@@ -264,7 +264,7 @@ enum Pro {
     Tweaks.all.filter {
       journaled.contains($0.id) && !$0.inProfile && [TweakState.notApplied, .partial].contains(state($0))
         // Without Full Disk Access its state is unknown, not reset.
-        && !($0.changes == [.knowledgeGraph] && KnowledgeGraph.access() == .denied)
+        && !($0.changes == [.knowledgeGraph] && (!unlocked || KnowledgeGraph.access() == .denied))
     }
   }
 
@@ -293,7 +293,7 @@ enum Pro {
     var failed = false
     for attempt in 0..<tries {
       if attempt > 0 { pause(60) }
-      if KnowledgeGraph.state(journaled: true) != .applied { failed = !KnowledgeGraph.apply().isEmpty }
+      failed = KnowledgeGraph.state(journaled: true) != .applied && !KnowledgeGraph.apply().isEmpty
     }
     if failed { notify(String(localized: "The personal knowledge graph is back on. Open RemoveMacAI to turn it off again.")) }
   }

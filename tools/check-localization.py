@@ -86,6 +86,17 @@ for path in files:
             continue
         missing.append(f"{path}:{code.count(chr(10), 0, start) + 1}: {text!r}")
 
+# Messages built with String(localized:) anywhere else reach the window too.
+for path in sorted(glob.glob("Sources/removemacai/*.swift")):
+    if path.split("/")[-1] in ENGINE:
+        continue
+    code = open(path, encoding="utf-8").read()
+    for start, text in literals(code):
+        if not code[:start].rstrip().endswith("String(localized:"):
+            continue
+        if text not in keys and text.replace("%@", "%lld") not in keys:
+            missing.append(f"{path}:{code.count(chr(10), 0, start) + 1}: {text!r}")
+
 for m in missing:
     print(m)
 print(f"{lang}: {len(keys)} entries, {len(missing)} strings without a translation")
