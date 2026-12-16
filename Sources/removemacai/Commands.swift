@@ -56,7 +56,7 @@ enum Commands {
   /// this Mac has no knowledge graph.
   @discardableResult
   static func printKnowledgeGraph() -> Bool {
-    guard KnowledgeGraph.access() != .missing else { return false }
+    guard Tweaks.tweak(KnowledgeGraph.key)?.supported == true, KnowledgeGraph.access() != .missing else { return false }
     print(Term.bold("Personal knowledge graph"))
     guard let scan = KnowledgeGraph.scan() else {
       print(Term.dim("  RemoveMacAI needs Full Disk Access to count what macOS has collected about you."))

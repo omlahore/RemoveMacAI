@@ -302,8 +302,8 @@ enum Engine {
           problems.append(String(localized: "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at \(Pro.buyURL(from: "cli-knowledge-graph").absoluteString)"))
           continue
         }
-        let reachable = KnowledgeGraph.access() == .ok
         problems += KnowledgeGraph.apply()
+        let reachable = KnowledgeGraph.access() == .ok
         if getuid() != 0 && !FileManager.default.fileExists(atPath: Pro.agentPath(Pro.watchLabel)) {
           if let failure = Pro.install(Pro.watchLabel, arguments: ["pro", "check"], weekly: false) { problems.append(failure) }
         }
