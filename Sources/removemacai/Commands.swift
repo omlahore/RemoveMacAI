@@ -37,6 +37,7 @@ enum Commands {
       print(Term.dim("  macOS removes deleted model files itself, so System Settings can count them for a while."))
     }
     print()
+    if printKnowledgeGraph() { print() }
     warnOldProfile()
     let reset = Pro.resetByUpdate(state: Snapshot().state)
     if !reset.isEmpty {
@@ -49,6 +50,40 @@ enum Commands {
     } else {
       print("Turn it off with: " + Term.bold("removemacai"))
     }
+  }
+
+  /// What macOS has collected about the person, and how to stop it. False when
+  /// this Mac has no knowledge graph.
+  @discardableResult
+  static func printKnowledgeGraph() -> Bool {
+    guard KnowledgeGraph.access() != .missing else { return false }
+    print(Term.bold("Personal knowledge graph"))
+    guard let scan = KnowledgeGraph.scan() else {
+      print(Term.dim("  RemoveMacAI needs Full Disk Access to count what macOS has collected about you."))
+      return true
+    }
+    if KnowledgeGraph.state() == .applied {
+      print("  " + Term.green("stopped") + Term.dim(" (macOS has nothing in it)"))
+      return true
+    }
+    if scan.isEmpty {
+      print(Term.dim("  empty for now"))
+      return true
+    }
+    let n = { (v: Int) in v.formatted() }
+    print("  " + Term.pad("People", 40) + Term.yellow(n(scan.people)))
+    print("  " + Term.pad("Messages, calls and other interactions", 40) + Term.yellow(n(scan.interactions)))
+    for app in scan.apps {
+      print("  " + Term.dim(Term.pad("  from \(app.name)", 40) + n(app.count)))
+    }
+    print("  " + Term.pad("Facts about people, places and events", 40) + Term.yellow(n(scan.facts)))
+    print(Term.dim("  macOS builds this even with Apple Intelligence off, and has no setting to stop it."))
+    if Pro.unlocked {
+      print(Term.dim("  Stop it with: removemacai apply knowledge-graph"))
+    } else if Pro.forSale {
+      print(Term.dim("  Pro stops it and keeps it stopped after every restart: \(Pro.buyURL(from: "cli-knowledge-graph-scan").absoluteString)"))
+    }
+    return true
   }
 
   @discardableResult
@@ -269,6 +304,10 @@ enum Commands {
   static func proLine() {
     if Pro.unlocked { return }
     appLine()
+    if Pro.forSale && isatty(STDOUT_FILENO) == 0 {
+      print("Setting up several Macs? RemoveMacAI Pro Team keeps up to 10 of them set up for $99 a year: \(Pro.buyURL(from: "cli-unattended").absoluteString)")
+      return
+    }
     if Pro.forSale {
       print(Term.dim("Pro puts these settings back after every macOS update and cleans up weekly: \(Pro.buyURL(from: "cli-finished").absoluteString)"))
     }

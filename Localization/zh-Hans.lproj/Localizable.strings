@@ -56,6 +56,7 @@
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Apple Intelligence 移除功能基于 4evy 的 [pared](https://github.com/4evy/pared)。";
 "Overview" = "概览";
 "Apple Intelligence is off" = "Apple Intelligence 已关闭";
+"Apple Intelligence is partly off" = "Apple Intelligence 已部分关闭";
 "Apple Intelligence is on" = "Apple Intelligence 已开启";
 "%@ of models out of %@ of storage" = "模型 %@，共 %@ 存储空间";
 "Delete the Leftover Models…" = "删除残留模型…";
@@ -71,6 +72,7 @@
 "Apple's asset service didn't answer, so the sizes are unknown." = "Apple 的资源服务没有响应，因此大小未知。";
 "Total" = "总计";
 "Apple Intelligence is off, but these models are still on disk." = "Apple Intelligence 已关闭，但这些模型仍在磁盘上。";
+"The features you kept don't need %@ of these models." = "保留的功能不需要其中 %@ 的模型。";
 "Delete Models" = "删除模型";
 "Models on disk" = "磁盘上的模型";
 "Managed by another profile on this Mac." = "由这台 Mac 上的另一个描述文件管理。";
@@ -183,6 +185,9 @@
 "A preset adds to what's already applied and changes nothing until you review it." = "预设会追加到已应用的设置上，并且在你查看之前不会更改任何内容。";
 "Checking how much space its models take…" = "正在检查其模型占用多少空间…";
 "%@ of models are still on disk. macOS won't download more." = "磁盘上仍有 %@ 的模型。macOS 不会再下载更多。";
+"Features kept on: %lld." = "保持开启的功能：%lld 项。";
+"Features kept on: %lld. They need %@ of models, and the other %@ can go." = "保持开启的功能：%1$lld 项。它们需要 %2$@ 的模型，其余 %3$@ 可以删除。";
+"The features you kept need %@ of models." = "保留的功能需要 %@ 的模型。";
 "1 feature is kept on. Everything else is off and its models are gone." = "1 项功能保持开启。其余全部关闭，模型已删除。";
 "Its models are gone and macOS won't download them again." = "模型已删除，macOS 不会再下载它们。";
 "Its models take %@ on this Mac, whether you use them or not." = "无论你是否使用，其模型在这台 Mac 上都占用 %@。";
@@ -375,11 +380,11 @@
 "Your Mac stays protected" = "你的 Mac 保持受保护";
 "System Integrity Protection stays on. Nothing inside /System is touched." = "“系统完整性保护”保持开启。/System 内的任何内容都不会被改动。";
 "Nothing leaves your Mac" = "没有任何内容离开你的 Mac";
-"No account, no analytics, no network requests. The code is public on GitHub." = "无需账户、无分析数据、无网络请求。代码在 GitHub 上公开。";
+"No account, no analytics. The code is public on GitHub." = "无需账户、无分析数据。代码在 GitHub 上公开。";
 "You review every change before it happens" = "你会在每项更改发生前进行查看";
 "Undo puts everything back" = "“撤销”会恢复一切";
 "System Integrity Protection stays on" = "“系统完整性保护”保持开启";
-"No network requests, no analytics" = "无网络请求、无分析数据";
+"No account, no analytics" = "无需账户、无分析数据";
 "Wi-Fi" = "Wi-Fi";
 "Bluetooth" = "蓝牙";
 "Network" = "网络";
@@ -485,3 +490,13 @@
 "RemoveMacAI asks Polar about the key only when you press Confirm." = "只有在你点按“确认”时，RemoveMacAI 才会向 Polar 查询密钥。";
 "Confirm again by" = "下次确认截止";
 "The subscription for this key has ended, so Pro is off on this Mac." = "此密钥的订阅已结束，因此 Pro 已在这台 Mac 上关闭。";
+"Stop the personal knowledge graph" = "停止个人知识图谱";
+"Stops macOS building its database of the people, places and messages in your life, and empties the one it has." = "阻止 macOS 为你生活中的人物、地点和信息建立数据库，并清空已有的数据库。";
+"Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "需要“完全磁盘访问权限”。Siri 和聚焦对人物和地点的建议可能会变差。App 和 Siri 仍会在这台 Mac 上保留各自的活动记录。撤销后，macOS 可以重新建立数据库。";
+"RemoveMacAI needs Full Disk Access to change this. Turn it on in System Settings > Privacy & Security, then try again." = "RemoveMacAI 需要“完全磁盘访问权限”才能更改此项。请在“系统设置”>“隐私与安全性”中打开，然后重试。";
+"RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security." = "RemoveMacAI 无法检查个人知识图谱。请在“系统设置”>“隐私与安全性”中重新授予“完全磁盘访问权限”。";
+"The personal knowledge graph is back on. Open RemoveMacAI to turn it off again." = "个人知识图谱又打开了。请打开 RemoveMacAI 将其关闭。";
+"macOS hasn't built a personal knowledge graph on this Mac." = "macOS 尚未在这台 Mac 上建立个人知识图谱。";
+"Check for updates every week" = "每周检查更新";
+"It asks GitHub for the latest version number and sends nothing about your Mac." = "只向 GitHub 查询最新版本号，不会发送任何关于这台 Mac 的信息。";
+"RemoveMacAI %@ is available. Open the app and choose Check for Updates." = "RemoveMacAI %@ 已发布。请打开 App 并检查更新。";

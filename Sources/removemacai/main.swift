@@ -118,6 +118,7 @@ if args.isEmpty && Bundle.main.bundleURL.pathExtension == "app" || args.first ==
 }
 
 guard args.first == "selftest" || supportedOS else { Term.fail("RemoveMacAI needs macOS 15.1 or newer") }
+if args.first != "selftest" { Pro.repairAgents() }
 
 switch args.first {
 case "status":
@@ -181,6 +182,9 @@ case "export":
   if let bad = unknownOption(in: args) { Term.fail("unknown option \(bad)") }
   guard let path = args.first else { Term.fail("name the file to write, for example: removemacai export RemoveMacAI.mobileconfig") }
   TweakCommands.export(path: path, ids: Array(args.dropFirst()), preset: preset, keepAI: keep, noAI: noAI, device: device)
+case "updates":
+  Updates.weeklyCheck()
+
 case "pro":
   args.removeFirst()
   exit(Pro.command(args) ? 0 : 1)

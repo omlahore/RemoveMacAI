@@ -18,6 +18,7 @@ struct Snapshot {
     guard tweak.supported else { return .unsupported }
     if tweak.changes.contains(where: { managedElsewhere($0, tweak) }) { return .managed }
     if tweak.changes == [.musicLaunches] { return MusicLaunch.state(disabled: disabledServices) }
+    if tweak.changes == [.knowledgeGraph] { return KnowledgeGraph.state() }
     let done = tweak.changes.filter(applied).count
     return done == tweak.changes.count ? .applied : done == 0 ? .notApplied : .partial
   }
@@ -39,6 +40,8 @@ struct Snapshot {
       return dockApps.isDisjoint(with: ids)
     case .showLibrary:
       return !Engine.libraryHidden()
+    case .knowledgeGraph:
+      return KnowledgeGraph.state() == .applied
     }
   }
 
@@ -293,6 +296,19 @@ enum Engine {
           journal.entries[key] = .init(tweak: tweak.id, date: Date(), previous: .hidden(libraryHidden()))
         }
         if !setLibraryHidden(false) { problems.append("could not show ~/Library") }
+      case .knowledgeGraph:
+        // macOS turns it back on at every restart, so only Pro, which puts it back at login, offers it.
+        guard Pro.unlocked else {
+          problems.append(String(localized: "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at \(Pro.buyURL(from: "cli-knowledge-graph").absoluteString)"))
+          continue
+        }
+        let reachable = KnowledgeGraph.access() == .ok
+        problems += KnowledgeGraph.apply()
+        if getuid() != 0 && !FileManager.default.fileExists(atPath: Pro.agentPath(Pro.watchLabel)) {
+          if let failure = Pro.install(Pro.watchLabel, arguments: ["pro", "check"], weekly: false) { problems.append(failure) }
+        }
+        // Stored as a service so versions before 1.4 can still read the journal.
+        if reachable && journal.entries[key] == nil { journal.entries[key] = .init(tweak: tweak.id, date: Date(), previous: .service(disabled: false)) }
       }
     }
     return problems
@@ -335,6 +351,10 @@ enum Engine {
         var hidden = true
         if case .hidden(let was)? = entry?.previous { hidden = was }
         if !setLibraryHidden(hidden) { problems.append("could not hide ~/Library") }
+      case .knowledgeGraph:
+        let failed = KnowledgeGraph.revert()
+        problems += failed
+        if !failed.isEmpty { continue } // A failed restore keeps its journal entry for retry.
       }
       journal.entries[key] = nil
     }

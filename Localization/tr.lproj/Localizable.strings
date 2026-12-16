@@ -60,6 +60,7 @@
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Apple Intelligence'ı kaldırma özelliği, 4evy'nin [pared](https://github.com/4evy/pared) projesi üzerine kuruludur.";
 "Overview" = "Genel Bakış";
 "Apple Intelligence is off" = "Apple Intelligence kapalı";
+"Apple Intelligence is partly off" = "Apple Intelligence kısmen kapalı";
 "Apple Intelligence is on" = "Apple Intelligence açık";
 "%@ of models out of %@ of storage" = "Modeller, %2$@ depolama alanının %1$@ kadarını kaplıyor";
 "Delete the Leftover Models…" = "Kalan Modelleri Sil…";
@@ -75,6 +76,7 @@
 "Apple's asset service didn't answer, so the sizes are unknown." = "Apple'ın varlık hizmeti yanıt vermedi, bu yüzden boyutlar bilinmiyor.";
 "Total" = "Toplam";
 "Apple Intelligence is off, but these models are still on disk." = "Apple Intelligence kapalı ama bu modeller hâlâ diskte.";
+"The features you kept don't need %@ of these models." = "Açık tuttuğun özellikler için bu modellerin %@ kadarı gerekmiyor.";
 "Delete Models" = "Modelleri Sil";
 "Models on disk" = "Diskteki modeller";
 "Managed by another profile on this Mac." = "Bu Mac'teki başka bir profil tarafından yönetiliyor.";
@@ -187,6 +189,9 @@
 "A preset adds to what's already applied and changes nothing until you review it." = "Hazır bir ayar, zaten uygulanmış olanlara eklenir ve siz gözden geçirene kadar hiçbir şeyi değiştirmez.";
 "Checking how much space its models take…" = "Modellerinin ne kadar yer kapladığı denetleniyor…";
 "%@ of models are still on disk. macOS won't download more." = "Modellerin %@ kadarı hâlâ diskte. macOS daha fazlasını indirmeyecek.";
+"Features kept on: %lld." = "Açık tutulan özellikler: %lld.";
+"Features kept on: %lld. They need %@ of models, and the other %@ can go." = "Açık tutulan özellikler: %1$lld. Bunlar için %2$@ model gerekiyor, kalan %3$@ silinebilir.";
+"The features you kept need %@ of models." = "Açık tuttuğun özellikler için %@ model gerekiyor.";
 "1 feature is kept on. Everything else is off and its models are gone." = "1 özellik açık tutuluyor. Geri kalan her şey kapalı ve modelleri silindi.";
 "Its models are gone and macOS won't download them again." = "Modelleri silindi ve macOS onları yeniden indirmeyecek.";
 "Its models take %@ on this Mac, whether you use them or not." = "Modelleri, kullansanız da kullanmasanız da bu Mac'te %@ yer kaplıyor.";
@@ -379,11 +384,11 @@
 "Your Mac stays protected" = "Mac'iniz korunmaya devam eder";
 "System Integrity Protection stays on. Nothing inside /System is touched." = "Sistem Bütünlüğü Koruması açık kalır. /System içindeki hiçbir şeye dokunulmaz.";
 "Nothing leaves your Mac" = "Hiçbir şey Mac'inizden çıkmaz";
-"No account, no analytics, no network requests. The code is public on GitHub." = "Hesap yok, analiz yok, ağ isteği yok. Kod GitHub'da herkese açık.";
+"No account, no analytics. The code is public on GitHub." = "Hesap yok, analiz yok. Kod GitHub'da herkese açık.";
 "You review every change before it happens" = "Her değişikliği gerçekleşmeden önce gözden geçirirsiniz";
 "Undo puts everything back" = "Geri Al her şeyi eski haline getirir";
 "System Integrity Protection stays on" = "Sistem Bütünlüğü Koruması açık kalır";
-"No network requests, no analytics" = "Ağ isteği yok, analiz yok";
+"No account, no analytics" = "Hesap yok, analiz yok";
 "Wi-Fi" = "Wi-Fi";
 "Bluetooth" = "Bluetooth";
 "Network" = "Ağ";
@@ -487,3 +492,13 @@
 "RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI anahtarı Polar'a yalnızca Onayla'ya bastığınızda sorar.";
 "Confirm again by" = "Sonraki onay tarihi";
 "The subscription for this key has ended, so Pro is off on this Mac." = "Bu anahtarın aboneliği sona erdi, bu yüzden Pro bu Mac'te kapalı.";
+"Stop the personal knowledge graph" = "Kişisel bilgi grafiğini durdur";
+"Stops macOS building its database of the people, places and messages in your life, and empties the one it has." = "macOS'un hayatınızdaki kişiler, yerler ve mesajlarla ilgili veritabanını oluşturmasını durdurur ve mevcut olanı boşaltır.";
+"Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "Tam Disk Erişimi gerekir. Siri ve Spotlight kişileri ve yerleri daha kötü önerebilir. Uygulamalar ve Siri, Mac'inizde kendi etkinlik günlüklerini tutmaya devam eder. Geri aldığınızda macOS veritabanını yeniden oluşturabilir.";
+"RemoveMacAI needs Full Disk Access to change this. Turn it on in System Settings > Privacy & Security, then try again." = "RemoveMacAI'ın bunu değiştirmesi için Tam Disk Erişimi gerekir. Sistem Ayarları > Gizlilik ve Güvenlik bölümünde açıp yeniden deneyin.";
+"RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security." = "RemoveMacAI kişisel bilgi grafiğini denetleyemiyor. Sistem Ayarları > Gizlilik ve Güvenlik bölümünde yeniden Tam Disk Erişimi verin.";
+"The personal knowledge graph is back on. Open RemoveMacAI to turn it off again." = "Kişisel bilgi grafiği yeniden açık. Kapatmak için RemoveMacAI'ı açın.";
+"macOS hasn't built a personal knowledge graph on this Mac." = "macOS bu Mac'te kişisel bir bilgi grafiği oluşturmadı.";
+"Check for updates every week" = "Güncellemeleri her hafta denetle";
+"It asks GitHub for the latest version number and sends nothing about your Mac." = "GitHub'a en son sürüm numarasını sorar ve Mac'inle ilgili hiçbir şey göndermez.";
+"RemoveMacAI %@ is available. Open the app and choose Check for Updates." = "RemoveMacAI %@ çıktı. Uygulamayı aç ve Güncellemeleri Denetle'yi seç.";

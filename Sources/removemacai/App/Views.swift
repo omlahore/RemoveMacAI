@@ -444,6 +444,9 @@ struct FinishedView: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.5)))
       }
+      if problems.contains(where: { $0.hasSuffix(KnowledgeGraph.needsAccess) }) {
+        Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
+      }
       if problems.isEmpty && Pro.forSale && !Pro.unlocked {
         VStack(spacing: 6) {
           Text("Pro puts these settings back after every macOS update and cleans up every Sunday.")
@@ -463,6 +466,11 @@ struct FinishedView: View {
             .fixedSize(horizontal: false, vertical: true)
           Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
         }
+      }
+      VStack(spacing: 2) {
+        Toggle("Check for updates every week", isOn: Bindable(model).weeklyUpdates)
+        Text("It asks GitHub for the latest version number and sends nothing about your Mac.")
+          .font(.caption).foregroundStyle(.secondary)
       }
       Text("Changed your mind? Undo in the sidebar puts everything back.")
         .font(.callout).foregroundStyle(.secondary)

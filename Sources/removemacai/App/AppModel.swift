@@ -100,6 +100,10 @@ final class AppModel {
     if !on, let page, page != .overview, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
   }
 
+  var weeklyUpdates = Updates.weekly {
+    didSet { Updates.setWeekly(weeklyUpdates) }
+  }
+
   func openWelcome() {
     welcomePage = 0
     showingWelcome = true
@@ -152,6 +156,12 @@ final class AppModel {
   }
 
   var modelTotal: Int64 { modelBytes.values.reduce(0, +) }
+
+  /// Models on disk that no kept feature needs, so they can go.
+  var leftoverBytes: Int64 {
+    guard let kept = currentAI else { return 0 }
+    return Catalog.setsToRemove(keeping: kept).reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+  }
 
   /// The size of these sets, or nil unless every one of them has a reading.
   func modelBytes(_ sets: [String]) -> Int64? { Models.total(sets, read: { self.modelBytes[$0] }) }

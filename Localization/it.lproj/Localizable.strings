@@ -58,6 +58,7 @@
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "La rimozione di Apple Intelligence si basa su [pared](https://github.com/4evy/pared) di 4evy.";
 "Overview" = "Panoramica";
 "Apple Intelligence is off" = "Apple Intelligence è disattivato";
+"Apple Intelligence is partly off" = "Apple Intelligence è disattivato in parte";
 "Apple Intelligence is on" = "Apple Intelligence è attivo";
 "%@ of models out of %@ of storage" = "%1$@ di modelli su %2$@ di spazio";
 "Delete the Leftover Models…" = "Elimina i modelli rimasti…";
@@ -73,6 +74,7 @@
 "Apple's asset service didn't answer, so the sizes are unknown." = "Il servizio risorse di Apple non ha risposto, quindi le dimensioni sono sconosciute.";
 "Total" = "Totale";
 "Apple Intelligence is off, but these models are still on disk." = "Apple Intelligence è disattivato, ma questi modelli sono ancora sul disco.";
+"The features you kept don't need %@ of these models." = "Le funzioni che hai mantenuto non richiedono %@ di questi modelli.";
 "Delete Models" = "Elimina i modelli";
 "Models on disk" = "Modelli sul disco";
 "Managed by another profile on this Mac." = "Gestito da un altro profilo su questo Mac.";
@@ -185,6 +187,9 @@
 "A preset adds to what's already applied and changes nothing until you review it." = "Un set predefinito si aggiunge a ciò che è già applicato e non cambia nulla finché non lo rivedi.";
 "Checking how much space its models take…" = "Controllo di quanto spazio occupano i modelli…";
 "%@ of models are still on disk. macOS won't download more." = "Sul disco ci sono ancora %@ di modelli. macOS non ne scaricherà altri.";
+"Features kept on: %lld." = "Funzioni rimaste attive: %lld.";
+"Features kept on: %lld. They need %@ of models, and the other %@ can go." = "Funzioni rimaste attive: %1$lld. Richiedono %2$@ di modelli, gli altri %3$@ si possono eliminare.";
+"The features you kept need %@ of models." = "Le funzioni che hai mantenuto richiedono %@ di modelli.";
 "1 feature is kept on. Everything else is off and its models are gone." = "1 funzione resta attiva. Tutto il resto è disattivato e i modelli sono stati rimossi.";
 "Its models are gone and macOS won't download them again." = "I modelli sono stati rimossi e macOS non li scaricherà di nuovo.";
 "Its models take %@ on this Mac, whether you use them or not." = "I modelli occupano %@ su questo Mac, che tu li usi o no.";
@@ -377,11 +382,11 @@
 "Your Mac stays protected" = "Il Mac resta protetto";
 "System Integrity Protection stays on. Nothing inside /System is touched." = "La Protezione dell'integrità del sistema resta attiva. Nulla dentro /System viene toccato.";
 "Nothing leaves your Mac" = "Niente esce dal Mac";
-"No account, no analytics, no network requests. The code is public on GitHub." = "Nessun account, nessuna analisi, nessuna richiesta di rete. Il codice è pubblico su GitHub.";
+"No account, no analytics. The code is public on GitHub." = "Nessun account, nessuna analisi. Il codice è pubblico su GitHub.";
 "You review every change before it happens" = "Rivedi ogni modifica prima che avvenga";
 "Undo puts everything back" = "Annulla rimette tutto com'era";
 "System Integrity Protection stays on" = "La Protezione dell'integrità del sistema resta attiva";
-"No network requests, no analytics" = "Nessuna richiesta di rete, nessuna analisi";
+"No account, no analytics" = "Nessun account, nessuna analisi";
 "Wi-Fi" = "Wi-Fi";
 "Bluetooth" = "Bluetooth";
 "Network" = "Rete";
@@ -487,3 +492,13 @@
 "RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI chiede a Polar della chiave solo quando premi Conferma.";
 "Confirm again by" = "Da confermare di nuovo entro il";
 "The subscription for this key has ended, so Pro is off on this Mac." = "L’abbonamento di questa chiave è terminato, quindi Pro è disattivato su questo Mac.";
+"Stop the personal knowledge graph" = "Ferma il grafo della conoscenza personale";
+"Stops macOS building its database of the people, places and messages in your life, and empties the one it has." = "Impedisce a macOS di creare il suo database delle persone, dei luoghi e dei messaggi della tua vita, e svuota quello esistente.";
+"Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "Richiede l’accesso completo al disco. Siri e Spotlight potrebbero suggerire peggio persone e luoghi. Le app e Siri conservano comunque i propri registri di attività sul Mac. Annullando, macOS può ricreare il database.";
+"RemoveMacAI needs Full Disk Access to change this. Turn it on in System Settings > Privacy & Security, then try again." = "RemoveMacAI ha bisogno dell’accesso completo al disco per questa modifica. Attivalo in Impostazioni di Sistema > Privacy e sicurezza, poi riprova.";
+"RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security." = "RemoveMacAI non può controllare il grafo della conoscenza personale. Concedigli di nuovo l’accesso completo al disco in Impostazioni di Sistema > Privacy e sicurezza.";
+"The personal knowledge graph is back on. Open RemoveMacAI to turn it off again." = "Il grafo della conoscenza personale è di nuovo attivo. Apri RemoveMacAI per disattivarlo.";
+"macOS hasn't built a personal knowledge graph on this Mac." = "macOS non ha creato un grafo della conoscenza personale su questo Mac.";
+"Check for updates every week" = "Cerca aggiornamenti ogni settimana";
+"It asks GitHub for the latest version number and sends nothing about your Mac." = "Chiede a GitHub il numero dell'ultima versione e non invia nulla sul tuo Mac.";
+"RemoveMacAI %@ is available. Open the app and choose Check for Updates." = "RemoveMacAI %@ è disponibile. Apri l'app e scegli Cerca aggiornamenti.";

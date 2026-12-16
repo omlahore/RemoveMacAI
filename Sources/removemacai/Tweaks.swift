@@ -77,6 +77,8 @@ enum Change: Equatable {
   case dockRemove([String])
   /// ~/Library shown in Finder.
   case showLibrary
+  /// macOS's database of people, places and messages.
+  case knowledgeGraph
 
   var inProfile: Bool {
     switch self {
@@ -95,6 +97,7 @@ enum Change: Equatable {
     case .musicLaunches: return "application:com.apple.Music"
     case .dockRemove(let ids): return "dock:" + ids.joined(separator: ",")
     case .showLibrary: return "library"
+    case .knowledgeGraph: return KnowledgeGraph.key
     }
   }
 
@@ -120,6 +123,7 @@ enum Change: Equatable {
       return Change.service(label).command
     case .dockRemove(let ids): return "remove from the Dock: " + ids.joined(separator: ", ")
     case .showLibrary: return "chflags nohidden ~/Library"
+    case .knowledgeGraph: return "switch off the personal views in ~/Library/IntelligencePlatform and empty them"
     }
   }
 }
@@ -188,6 +192,11 @@ enum Tweaks {
       detail: "Turns Game Center off, with its sign-in prompts, friend requests and notifications.",
       caveat: "Games that need Game Center to save progress or play online lose that.",
       changes: [.restriction("allowGameCenter")], presets: [.privacy]),
+    Tweak(
+      id: "knowledge-graph", group: .privacy, title: "Stop the personal knowledge graph",
+      detail: "Stops macOS building its database of the people, places and messages in your life, and empties the one it has.",
+      caveat: "Pro. Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again.",
+      changes: [.knowledgeGraph], since: (27, 0)),
 
     // MARK: Annoyances
     Tweak(

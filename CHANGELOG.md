@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+- Stop the personal knowledge graph, a new switch under Privacy (#122). macOS keeps a database of the people, places and messages in your life, even with Apple Intelligence off. The switch sets the personal parts of it to the off state macOS already has, and empties them. Undo lets macOS build it again.
+- See what macOS has collected about you, for free. Overview and `removemacai status` count the people, messages and facts in the knowledge graph, and name the apps most of it came from. Counting changes nothing and sends nothing. Stopping it is part of Pro.
+- The switch needs Full Disk Access, and the app says so. The activity logs that apps and Siri keep in `~/Library/Biome` are not touched.
+- Pro checks the knowledge graph at every login and turns it off again if macOS rebuilt it. RemoveMacAI isn't signed with an Apple developer certificate, so macOS may ask for Full Disk Access again after you update it.
+- The app can check for updates every week and tell you when there's a new version. It's off until you turn it on. Overview asks once, and you can also turn it on at the end of a run or in the RemoveMacAI menu. It asks GitHub for the latest version number and sends nothing about your Mac.
+- If you kept some Apple Intelligence features, Overview now says it's partly off and how much space their models take. The button to delete leftover models only shows when there are models no kept feature needs (#127).
+- Pro's login check and Sunday clean-up keep working after a Homebrew upgrade. If yours stopped after an earlier one, open the app or run any `removemacai` command once.
+- When the output isn't a Terminal window, such as in a setup script, `removemacai` mentions the Team plan and leaves out the other messages.
+
 ## 1.3.6
 
 - The RemoveMacAI Pro page shows what Pro costs, and how much the Sunday clean-up would move to the Trash on your Mac right now. It measures that on your Mac and sends nothing.

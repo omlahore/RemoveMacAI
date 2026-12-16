@@ -17,6 +17,7 @@ struct RemoveMacAIApp: App {
       CommandGroup(replacing: .appInfo) {
         Button("About RemoveMacAI") { AppDelegate.showAbout() }
         Button("Check for Updates…") { AppDelegate.checkForUpdates() }
+        Toggle("Check for updates every week", isOn: $model.weeklyUpdates)
       }
       CommandGroup(after: .appSettings) {
         Button("Install Command Line Tool…") { AppDelegate.installCommandLineTool() }
@@ -53,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
       _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
     }
+    Pro.repairAgents()
     #if DEBUG
       if let dir = ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS"] { Snapshots.run(into: dir) }
     #endif
