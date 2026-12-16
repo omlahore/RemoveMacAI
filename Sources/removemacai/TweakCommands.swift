@@ -118,7 +118,7 @@ enum TweakCommands {
     }
     let problems = Engine.runLocal(plan)
     for p in problems { print("  " + Term.yellow("!") + " " + p) }
-    if !(plan.apply + plan.revert).filter({ !$0.inProfile }).isEmpty {
+    if problems.isEmpty && !(plan.apply + plan.revert).filter({ !$0.inProfile }).isEmpty {
       print(Term.green("✓") + " Settings changed")
     }
     var ok = problems.isEmpty

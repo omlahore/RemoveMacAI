@@ -191,7 +191,24 @@ enum Pro {
   static func agentPath(_ label: String) -> String { agentsFolder + "/" + label + ".plist" }
 
   /// The program the agents run: this binary, inside the app when there is one.
-  static var binary: String { Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? CommandLine.arguments[0] }
+  static var binary: String { stable(Bundle.main.executableURL?.resolvingSymlinksInPath().path ?? CommandLine.arguments[0]) }
+
+  /// Homebrew deletes the folder of the old version when it upgrades, so this
+  /// uses the link that always points at the current one.
+  static func stable(_ path: String) -> String {
+    path.replacingOccurrences(of: #"/Cellar/removemacai/[^/]+/"#, with: "/opt/removemacai/", options: .regularExpression)
+  }
+
+  /// Points agents whose program is gone, such as after a Homebrew upgrade, at this one.
+  static func repairAgents() {
+    guard getuid() != 0, ProcessInfo.processInfo.environment["REMOVEMACAI_UNDO"] == nil else { return }
+    for label in [watchLabel, cleanLabel, Updates.label] {
+      guard let plist = NSDictionary(contentsOfFile: agentPath(label)), let program = plist["ProgramArguments"] as? [String],
+        let old = program.first, !FileManager.default.fileExists(atPath: old)
+      else { continue }
+      _ = install(label, arguments: Array(program.dropFirst()), weekly: plist["RunAtLoad"] == nil)
+    }
+  }
 
   /// A launch agent that runs at login, or every Sunday at noon.
   static func agent(label: String, arguments: [String], weekly: Bool) -> [String: Any] {
@@ -244,7 +261,11 @@ enum Pro {
   /// Profile settings are left out: macOS doesn't reset those, and changing
   /// the profile needs the person's approval.
   static func drifted(journaled: Set<String>, state: (Tweak) -> TweakState) -> [Tweak] {
-    Tweaks.all.filter { journaled.contains($0.id) && !$0.inProfile && [TweakState.notApplied, .partial].contains(state($0)) }
+    Tweaks.all.filter {
+      journaled.contains($0.id) && !$0.inProfile && [TweakState.notApplied, .partial].contains(state($0))
+        // Without Full Disk Access its state is unknown, not reset.
+        && !($0.changes == [.knowledgeGraph] && KnowledgeGraph.access() == .denied)
+    }
   }
 
   /// Without Pro, the settings a macOS update reset, once per update.
@@ -257,11 +278,33 @@ enum Pro {
     return first ? [] : drifted(journaled: Set(Engine.loadJournal().entries.values.map(\.tweak)), state: tweakState)
   }
 
+  /// Waits between knowledge graph checks. The self-test makes it instant.
+  static var pause: (TimeInterval) -> Void = { Thread.sleep(forTimeInterval: $0) }
+
+  /// macOS turns the knowledge graph's views back on at a restart, sometimes a
+  /// minute or two after login, so this checks at every login and then a few
+  /// more times over the next five minutes.
+  static func keepKnowledgeGraph(journaled: Bool = Engine.loadJournal().entries[KnowledgeGraph.key] != nil, tries: Int = 6) {
+    guard journaled else { return }
+    if KnowledgeGraph.access() == .denied {
+      notify(String(localized: "RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security."))
+      return
+    }
+    var failed = false
+    for attempt in 0..<tries {
+      if attempt > 0 { pause(60) }
+      if KnowledgeGraph.state(journaled: true) != .applied { failed = !KnowledgeGraph.apply().isEmpty }
+    }
+    if failed { notify(String(localized: "The personal knowledge graph is back on. Open RemoveMacAI to turn it off again.")) }
+  }
+
   /// Runs at login. After a macOS update, puts back the settings it reset and
   /// says when the profile needs approving again.
   static func check() {
     var state = load()
-    guard state.on(), state.watch, state.lastBuild != build else { return }
+    guard state.on() else { return }
+    defer { keepKnowledgeGraph() }
+    guard state.watch, state.lastBuild != build else { return }
     let first = state.lastBuild == nil
     state.lastBuild = build
     save(state)

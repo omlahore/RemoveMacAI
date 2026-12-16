@@ -1,7 +1,7 @@
 import Foundation
 
 /// The newest release on GitHub. Only asked when someone chooses Check for
-/// Updates, so RemoveMacAI otherwise makes no network requests.
+/// Updates, or turned on the weekly check.
 enum Updates {
   static let latestURL = URL(string: "https://api.github.com/repos/omlahore/RemoveMacAI/releases/latest")!
   static let releasesPage = URL(string: "https://github.com/omlahore/RemoveMacAI/releases/latest")!
@@ -44,6 +44,29 @@ enum Updates {
       case .notAVersion(let tag): return "The latest release is tagged \"\(tag)\", which isn't a version number."
       }
     }
+  }
+
+  // MARK: weekly check
+
+  static let label = "io.github.omlahore.removemacai.updates"
+  static var weekly: Bool { FileManager.default.fileExists(atPath: Pro.agentPath(label)) }
+
+  static func setWeekly(_ on: Bool) {
+    if on { _ = Pro.install(label, arguments: ["updates"], weekly: true) } else { Pro.remove(label) }
+  }
+
+  /// Runs every Sunday: says once that a newer version is out.
+  static func weeklyCheck(told key: String = "UpdateToldAbout") {
+    let done = DispatchSemaphore(value: 0)
+    Task.detached {
+      defer { done.signal() }
+      guard case .success(let release) = await latest(), isNewer(release.version, than: version),
+        UserDefaults.standard.string(forKey: key) != release.version
+      else { return }
+      UserDefaults.standard.set(release.version, forKey: key)
+      Pro.notify(String(localized: "RemoveMacAI \(release.version) is available. Open the app and choose Check for Updates."))
+    }
+    done.wait()
   }
 
   /// Numbers separated by dots, optionally followed by a dash and a label, such as 1.2.0-beta.1.

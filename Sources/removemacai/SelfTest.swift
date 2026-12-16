@@ -638,12 +638,110 @@ func selfTest() -> Bool {
   check(loginAgent["RunAtLoad"] as? Bool == true && loginAgent["StartCalendarInterval"] == nil
     && weeklyAgent["RunAtLoad"] == nil && weeklyAgent["StartCalendarInterval"] != nil,
     "the update watch runs at login and the clean-up once a week")
+  check(Pro.stable("/opt/homebrew/Cellar/removemacai/1.3.5/bin/removemacai") == "/opt/homebrew/opt/removemacai/bin/removemacai"
+    && Pro.stable("/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI") == "/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI",
+    "background agents survive a Homebrew upgrade")
   let oldState = try? JSONDecoder().decode(Pro.State.self, from: Data(#"{"key":"k"}"#.utf8))
   check(oldState?.key == "k" && oldState?.watch == false && oldState?.weeklyClean == [],
     "a Pro state file missing newer fields still reads")
   var rootOwned = StorageItem(id: "test", title: "test", detail: "")
   rootOwned.paths = ["/usr"]
   check(Pro.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
+
+  do {
+    let real = (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)").path
+    defer {
+      try? FileManager.default.removeItem(atPath: root)
+      (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService) = real
+    }
+    (KnowledgeGraph.folder, KnowledgeGraph.entities) = (root, root + "/entities.sqlite3")
+    (KnowledgeGraph.stopServices, KnowledgeGraph.startService) = ({}, {})
+    check(KnowledgeGraph.state(journaled: false) == .notApplied, "a Mac without a knowledge graph shows the switch as off")
+    try? FileManager.default.createDirectory(atPath: root + "/Artifacts/siri", withIntermediateDirectories: true)
+    for name in ["views.db", "graph.db", "keyvalue.db", "Artifacts/siri/view.db", "entities.sqlite3"] {
+      FileManager.default.createFile(atPath: root + "/" + name, contents: nil)
+    }
+    do {
+      let views = try KnowledgeGraph.Database(root + "/views.db", write: true)
+      try views.run("""
+        CREATE TABLE viewConfigRecord (id INTEGER PRIMARY KEY, name TEXT, generationType TEXT);
+        CREATE TABLE viewState (viewOrderedId INTEGER PRIMARY KEY, enabledStatus INTEGER, attemptCount INTEGER, bookmark BLOB);
+        CREATE TABLE sourceListenerConfig (sourceListenerConfigId INTEGER PRIMARY KEY, viewOrderedId INTEGER);
+        CREATE TABLE sourceListenerState (sourceListenerId INTEGER PRIMARY KEY, sourceListenerConfigId INTEGER, bookmark BLOB);
+        INSERT INTO viewConfigRecord VALUES (0,'people','subgraph'),(1,'holidayEvent','sqlConnection'),(2,'Index','biomeIncremental');
+        INSERT INTO viewState VALUES (0,0,0,'read'),(1,0,0,'read'),(2,0,0,'read');
+        INSERT INTO sourceListenerConfig VALUES (0,0),(1,1);
+        INSERT INTO sourceListenerState VALUES (0,0,'read'),(1,1,'read');
+        """)
+      let graph = try KnowledgeGraph.Database(root + "/graph.db", write: true)
+      try graph.run("CREATE TABLE entity (subject TEXT); CREATE TABLE phase_status (status TEXT); INSERT INTO entity VALUES ('person')")
+      let keyvalue = try KnowledgeGraph.Database(root + "/keyvalue.db", write: true)
+      try keyvalue.run("CREATE TABLE keyvalue (domain TEXT, key TEXT); INSERT INTO keyvalue VALUES ('VisionSignalsEntityToVision','face'),('RelationshipAliasKV','Mother')")
+      let siri = try KnowledgeGraph.Database(root + "/Artifacts/siri/view.db", write: true)
+      try siri.run("CREATE TABLE interactions (id TEXT); INSERT INTO interactions VALUES ('message'); CREATE VIRTUAL TABLE found USING fts5(id, content='interactions'); INSERT INTO found(found) VALUES ('rebuild')")
+      let people = try KnowledgeGraph.Database(root + "/entities.sqlite3", write: true)
+      // The index misses the second person, as macOS's own can.
+      try people.run("""
+        CREATE TABLE Person (name TEXT);
+        CREATE VIRTUAL TABLE Person_fts USING fts5(name, content='Person');
+        INSERT INTO Person VALUES ('Asha'); INSERT INTO Person_fts(Person_fts) VALUES ('rebuild'); INSERT INTO Person VALUES ('Ravi');
+        CREATE TRIGGER Person_ad AFTER DELETE ON Person BEGIN INSERT INTO Person_fts(Person_fts, rowid, name) VALUES ('delete', old.rowid, old.name); END;
+        """)
+      try? FileManager.default.createDirectory(atPath: root + "/Artifacts/siri/remembers", withIntermediateDirectories: true)
+      FileManager.default.createFile(atPath: root + "/Artifacts/siri/remembers/view.db", contents: nil)
+      let remembers = try KnowledgeGraph.Database(root + "/Artifacts/siri/remembers/view.db", write: true)
+      try remembers.run("""
+        CREATE TABLE interactions (id TEXT, bundleId TEXT);
+        INSERT INTO interactions VALUES ('1','net.whatsapp.WhatsApp'),('2','net.whatsapp.WhatsApp'),('3','com.apple.MobileSMS'),('4',NULL);
+        """)
+      try graph.run("CREATE TABLE stable_graph (fact TEXT); CREATE TABLE event_graph (fact TEXT); INSERT INTO stable_graph VALUES ('a'),('b'); INSERT INTO event_graph VALUES ('c')")
+      let scan = KnowledgeGraph.scan()
+      check(scan?.people == 2 && scan?.interactions == 4 && scan?.facts == 3
+        && scan?.apps.map(\.count) == [2, 1] && scan?.apps.first?.name.lowercased().contains("whatsapp") == true,
+        "the scan counts the people, interactions and facts macOS collected, and the apps they came from")
+      let before = KnowledgeGraph.state(journaled: false)
+      let problems = KnowledgeGraph.apply()
+      let after = KnowledgeGraph.state(journaled: true)
+      // What macOS does on its own: re-enable a view, and write to the graph.
+      try views.run("UPDATE viewState SET enabledStatus = 0")
+      try graph.run("INSERT INTO entity VALUES ('person'); INSERT INTO phase_status VALUES ('done')")
+      try keyvalue.run("INSERT INTO keyvalue VALUES ('VisionSignalsEntityToVision','face')")
+      let states = try views.strings("SELECT enabledStatus FROM viewState ORDER BY viewOrderedId")
+      check(try before == .notApplied && problems.isEmpty && after == .applied && states == ["1", "0", "0"]
+        && (try graph.int("SELECT count(*) FROM entity")) == 0 && (try graph.int("SELECT count(*) FROM phase_status")) == 1
+        && (try siri.int("SELECT count(*) FROM interactions")) == 0 && (try siri.int("SELECT count(*) FROM found WHERE found MATCH 'message'")) == 0
+        && (try people.int("SELECT count(*) FROM Person")) == 0
+        && (try keyvalue.strings("SELECT key FROM keyvalue")) == ["Mother"],
+        "the knowledge graph is emptied, stays off and leaves public views alone")
+      try people.run("INSERT INTO Person VALUES ('Asha')")
+      check(KnowledgeGraph.state(journaled: true) == .partial, "people left behind in the knowledge graph are noticed")
+      try people.run("DROP TRIGGER Person_ad; DELETE FROM Person")
+      check(KnowledgeGraph.state(journaled: true) == .applied, "the knowledge graph switch shows as on once they are gone")
+      var resets = 0
+      Pro.pause = { _ in
+        resets += 1
+        if resets == 1 { try? views.run("DROP TRIGGER removemacai_views_insert; DROP TRIGGER removemacai_views_update; UPDATE viewState SET enabledStatus = 0") }
+      }
+      Pro.keepKnowledgeGraph(journaled: true, tries: 3)
+      Pro.pause = { Thread.sleep(forTimeInterval: $0) }
+      check(resets == 2 && KnowledgeGraph.state(journaled: true) == .applied,
+        "the knowledge graph switch is put back when macOS turns it on again after login")
+      try graph.run("DROP TRIGGER removemacai_entity")
+      check(KnowledgeGraph.state(journaled: true) == .applied, "an empty table macOS recreated without its guard still counts as stopped")
+      try graph.run("INSERT INTO entity VALUES ('person')")
+      check(KnowledgeGraph.state(journaled: true) == .partial, "a rebuilt knowledge graph file is noticed")
+      var started = false
+      KnowledgeGraph.startService = {
+        started = true
+        try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: root + "/views.db", contents: nil)
+      }
+      check(KnowledgeGraph.revert().isEmpty && started && !FileManager.default.fileExists(atPath: root + "/graph.db")
+        && KnowledgeGraph.state(journaled: false) == .notApplied,
+        "undoing the knowledge graph switch makes macOS build it again")
+    } catch { check(false, "the knowledge graph switch: \(error)") }
+  }
 
   print(failed == 0 ? Term.green("all checks passed") : Term.red("\(failed) failed"))
   return failed == 0

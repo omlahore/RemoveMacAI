@@ -58,6 +58,7 @@
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Apple Intelligenceの削除機能は、4evyの[pared](https://github.com/4evy/pared)を基にしています。";
 "Overview" = "概要";
 "Apple Intelligence is off" = "Apple Intelligenceはオフです";
+"Apple Intelligence is partly off" = "Apple Intelligenceは一部オフです";
 "Apple Intelligence is on" = "Apple Intelligenceはオンです";
 "%@ of models out of %@ of storage" = "ストレージ%2$@のうち、モデルが%1$@を占めています。";
 "Delete the Leftover Models…" = "残ったモデルを削除…";
@@ -73,6 +74,7 @@
 "Apple's asset service didn't answer, so the sizes are unknown." = "Appleのアセットサービスが応答しなかったため、サイズは不明です。";
 "Total" = "合計";
 "Apple Intelligence is off, but these models are still on disk." = "Apple Intelligenceはオフですが、これらのモデルはまだディスク上にあります。";
+"The features you kept don't need %@ of these models." = "オンのままの機能には、このうち%@のモデルは不要です。";
 "Delete Models" = "モデルを削除";
 "Models on disk" = "ディスク上のモデル";
 "Managed by another profile on this Mac." = "このMac上の別のプロファイルが管理しています。";
@@ -185,6 +187,9 @@
 "A preset adds to what's already applied and changes nothing until you review it." = "プリセットはすでに適用済みの設定に追加され、確認するまで何も変わりません。";
 "Checking how much space its models take…" = "モデルの使用容量を確認中…";
 "%@ of models are still on disk. macOS won't download more." = "ディスク上にはまだ%@のモデルがあります。macOSはこれ以上ダウンロードしません。";
+"Features kept on: %lld." = "オンのままの機能: %lld。";
+"Features kept on: %lld. They need %@ of models, and the other %@ can go." = "オンのままの機能: %1$lld。必要なモデルは%2$@で、残りの%3$@は削除できます。";
+"The features you kept need %@ of models." = "オンのままの機能には%@のモデルが必要です。";
 "1 feature is kept on. Everything else is off and its models are gone." = "機能が1つオンのままです。ほかはすべてオフで、モデルも削除されています。";
 "Its models are gone and macOS won't download them again." = "モデルは削除済みで、macOSは再ダウンロードしません。";
 "Its models take %@ on this Mac, whether you use them or not." = "このMacではモデルが%@を占めています。使うかどうかに関係なくです。";
@@ -377,11 +382,11 @@
 "Your Mac stays protected" = "Macは保護されたまま";
 "System Integrity Protection stays on. Nothing inside /System is touched." = "システム整合性保護はオンのままです。/Systemの中には何も触れません。";
 "Nothing leaves your Mac" = "Macから何も送信されません";
-"No account, no analytics, no network requests. The code is public on GitHub." = "アカウント登録なし、分析データなし、ネットワークリクエストなし。コードはGitHubで公開されています。";
+"No account, no analytics. The code is public on GitHub." = "アカウント登録なし、分析データなし。コードはGitHubで公開されています。";
 "You review every change before it happens" = "変更の前に必ず確認できます";
 "Undo puts everything back" = "「取り消す」ですべて元に戻ります";
 "System Integrity Protection stays on" = "システム整合性保護はオンのまま";
-"No network requests, no analytics" = "ネットワークリクエストなし、分析データなし";
+"No account, no analytics" = "アカウント登録なし、分析データなし";
 "Wi-Fi" = "Wi-Fi";
 "Bluetooth" = "Bluetooth";
 "Network" = "ネットワーク";
@@ -487,3 +492,13 @@
 "RemoveMacAI asks Polar about the key only when you press Confirm." = "RemoveMacAI がキーについて Polar に問い合わせるのは、「確認」を押したときだけです。";
 "Confirm again by" = "次の確認期限";
 "The subscription for this key has ended, so Pro is off on this Mac." = "このキーのサブスクリプションは終了したため、この Mac では Pro がオフになりました。";
+"Stop the personal knowledge graph" = "個人のナレッジグラフを止める";
+"Stops macOS building its database of the people, places and messages in your life, and empties the one it has." = "あなたの生活に関わる人、場所、メッセージのデータベースを macOS が作るのを止め、すでにあるものを空にします。";
+"Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "フルディスクアクセスが必要です。Siri と Spotlight による人や場所の提案の精度が下がることがあります。アプリと Siri は引き続き、それぞれの使用履歴をこの Mac に保存します。取り消すと、macOS がデータベースを作り直せるようになります。";
+"RemoveMacAI needs Full Disk Access to change this. Turn it on in System Settings > Privacy & Security, then try again." = "この変更には RemoveMacAI へのフルディスクアクセスが必要です。「システム設定」>「プライバシーとセキュリティ」でオンにしてから、もう一度お試しください。";
+"RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security." = "RemoveMacAI は個人のナレッジグラフを確認できません。「システム設定」>「プライバシーとセキュリティ」でフルディスクアクセスをもう一度許可してください。";
+"The personal knowledge graph is back on. Open RemoveMacAI to turn it off again." = "個人のナレッジグラフがまたオンになっています。オフにするには RemoveMacAI を開いてください。";
+"macOS hasn't built a personal knowledge graph on this Mac." = "macOS はこの Mac に個人のナレッジグラフを作っていません。";
+"Check for updates every week" = "毎週アップデートを確認";
+"It asks GitHub for the latest version number and sends nothing about your Mac." = "GitHubに最新のバージョン番号を問い合わせるだけで、このMacの情報は送信しません。";
+"RemoveMacAI %@ is available. Open the app and choose Check for Updates." = "RemoveMacAI %@ が公開されました。アプリを開いてアップデートを確認してください。";

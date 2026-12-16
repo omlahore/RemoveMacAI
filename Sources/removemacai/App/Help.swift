@@ -74,7 +74,7 @@ enum Promises {
     Promise(symbol: "eye", title: "You see every change first", detail: "Nothing happens until you review the list and click Apply."),
     Promise(symbol: "arrow.uturn.backward", title: "Everything can be undone", detail: "Undo puts every setting back. Deleted models download again when a feature needs them."),
     Promise(symbol: "checkmark.shield", title: "Your Mac stays protected", detail: "System Integrity Protection stays on. Nothing inside /System is touched.", tint: .green),
-    Promise(symbol: "wifi.slash", title: "Nothing leaves your Mac", detail: "No account, no analytics, no network requests. The code is public on GitHub.", tint: .green),
+    Promise(symbol: "wifi.slash", title: "Nothing leaves your Mac", detail: "No account, no analytics. The code is public on GitHub.", tint: .green),
   ]
 }
 
@@ -116,7 +116,7 @@ struct SafetyCard: View {
         }
         GridRow {
           check("System Integrity Protection stays on")
-          check("No network requests, no analytics")
+          check("No account, no analytics")
         }
       }
       HStack(spacing: 18) {

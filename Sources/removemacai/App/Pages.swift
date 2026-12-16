@@ -121,6 +121,7 @@ struct StatusHero: View {
   @Environment(AppModel.self) private var model
 
   var off: Bool { model.currentAI != nil }
+  var keepsSome: Bool { model.currentAI?.isEmpty == false }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
@@ -134,7 +135,7 @@ struct StatusHero: View {
         .frame(width: 52, height: 52)
         .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 3) {
-          Text(off ? "Apple Intelligence is off" : "Apple Intelligence is on")
+          Text(!off ? "Apple Intelligence is on" : keepsSome ? "Apple Intelligence is partly off" : "Apple Intelligence is off")
             .font(.title2.weight(.bold))
           Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -147,7 +148,7 @@ struct StatusHero: View {
       }
       HStack(spacing: 10) {
         if off {
-          if model.modelTotal > 0 {
+          if model.leftoverBytes > 0 {
             Button("Delete the Leftover Models…") { model.deleteLeftoverModels() }
               .buttonStyle(.borderedProminent)
           }
@@ -179,11 +180,19 @@ struct StatusHero: View {
   var subtitle: String {
     if model.loadingModels { return String(localized: "Checking how much space its models take…") }
     if off {
-      if model.modelTotal > 0 { return String(localized: "\(UISize.of(model.modelTotal)) of models are still on disk. macOS won't download more.") }
+      let needed = model.modelTotal - model.leftoverBytes
+      let keptModels = needed > 0 ? " " + String(localized: "The features you kept need \(UISize.of(needed)) of models.") : ""
+      if model.leftoverBytes > 0 {
+        let left = String(localized: "\(UISize.of(model.leftoverBytes)) of models are still on disk. macOS won't download more.")
+        guard let kept = model.currentAI, !kept.isEmpty else { return left }
+        return needed > 0
+          ? String(localized: "Features kept on: \(kept.count). They need \(UISize.of(needed)) of models, and the other \(UISize.of(model.leftoverBytes)) can go.")
+          : String(localized: "Features kept on: \(kept.count).") + " " + left
+      }
       if let kept = model.currentAI, !kept.isEmpty {
-        return kept.count == 1
+        return (kept.count == 1
           ? String(localized: "1 feature is kept on. Everything else is off and its models are gone.")
-          : String(localized: "\(kept.count) features are kept on. Everything else is off and its models are gone.")
+          : String(localized: "\(kept.count) features are kept on. Everything else is off and its models are gone.")) + keptModels
       }
       return String(localized: "Its models are gone and macOS won't download them again.")
     }
@@ -295,9 +304,12 @@ struct IntelligenceView: View {
             }
           }
           LabeledContent("Total") { Text(UISize.of(model.modelTotal)).fontWeight(.semibold) }
-          if model.currentAI != nil && model.modelTotal > 0 {
+          if let kept = model.currentAI, model.leftoverBytes > 0 {
             HStack {
-              Text("Apple Intelligence is off, but these models are still on disk.").foregroundStyle(.secondary)
+              Text(kept.isEmpty
+                ? "Apple Intelligence is off, but these models are still on disk."
+                : "The features you kept don't need \(UISize.of(model.leftoverBytes)) of these models.")
+                .foregroundStyle(.secondary)
               Spacer()
               Button("Delete Models") { model.deleteLeftoverModels() }
             }
