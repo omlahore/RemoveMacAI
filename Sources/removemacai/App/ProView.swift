@@ -53,7 +53,7 @@ struct ProView: View {
     VStack(alignment: .leading, spacing: 0) {
       Text("Pro puts back what macOS updates undo.").font(.largeTitle.weight(.bold))
         .fixedSize(horizontal: false, vertical: true)
-      Text("A macOS update can turn analytics and Siri suggestions back on without telling you. Pro checks after every update and restart, and fixes it without asking for your password.")
+      Text("Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash.")
         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         .padding(.top, 10).padding(.bottom, 8)
       feature("point.3.connected.trianglepath.dotted", GraphPicture.people, "Stops the knowledge graph",

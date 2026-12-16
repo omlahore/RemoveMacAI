@@ -538,9 +538,7 @@
 "To count it, RemoveMacAI needs Full Disk Access" = "세려면 RemoveMacAI에 전체 디스크 접근 권한이 필요합니다";
 "Open Full Disk Access Settings." = "전체 디스크 접근 권한 설정을 엽니다.";
 "Turn on RemoveMacAI." = "RemoveMacAI를 켭니다.";
-"Come back here. Counting takes about a second." = "여기로 돌아옵니다. 세는 데 1초 정도 걸립니다.";
 "Free. The count never leaves your Mac." = "무료입니다. 센 결과는 Mac 밖으로 나가지 않습니다.";
-"macOS will warn that the app could read all your files. It only opens ~/Library/IntelligencePlatform." = "macOS는 앱이 모든 파일을 읽을 수 있다고 경고합니다. 앱은 ~/Library/IntelligencePlatform만 엽니다.";
 "$39 once. Pro deletes all of it and checks again every time you log in." = "한 번 39달러. Pro는 모두 삭제하고 로그인할 때마다 다시 확인합니다.";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Mac이 사람 %@명과 대화 %@건을 기록했습니다. 이를 삭제하고 목록이 다시 늘지 않게 합니다.";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri와 Spotlight의 사람과 장소 제안이 덜 정확해집니다. 실행 취소하면 macOS가 다시 기록할 수 있습니다.";
@@ -548,7 +546,6 @@
 "Paste your license key" = "라이선스 키 붙여넣기";
 "I build RemoveMacAI on my own." = "RemoveMacAI는 혼자 만듭니다.";
 "Pro puts back what macOS updates undo." = "Pro는 macOS 업데이트가 되돌린 것을 다시 돌려놓습니다.";
-"A macOS update can turn analytics and Siri suggestions back on without telling you. Pro checks after every update and restart, and fixes it without asking for your password." = "macOS 업데이트는 알리지 않고 분석과 Siri 제안을 다시 켤 수 있습니다. Pro는 업데이트와 재시동 후마다 확인하고, 암호를 묻지 않고 고칩니다.";
 "Stops the knowledge graph" = "지식 그래프 중지";
 "Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "macOS가 기록한 사람, 대화, 장소를 삭제하고 로그인할 때마다 다시 확인합니다.";
 "New in 1.4" = "1.4의 새 기능";
@@ -565,3 +562,7 @@
 "Every plan covers up to three Macs." = "모든 요금제는 Mac 3대까지 사용할 수 있습니다.";
 "Buy RemoveMacAI Pro" = "RemoveMacAI Pro 구입";
 "Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year." = "팀의 Mac을 설정하나요? Pro Team은 연 99달러에 Mac 10대를 지원합니다.";
+"The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again." = "개인 지식 그래프가 중지되어 비어 있습니다. 재시동 후 macOS가 다시 켤 수 있으며, 다시 멈출 수 있는 것은 Pro뿐입니다.";
+"If macOS asks, choose Quit & Reopen, then come back here." = "macOS가 물으면 '종료 후 다시 열기'를 선택한 다음 여기로 돌아오세요.";
+"macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS는 앱이 모든 파일을 읽을 수 있다고 경고합니다. 앱은 지식 그래프 파일만 읽습니다.";
+"Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "개인 지식 그래프 중지는 Pro 기능입니다. macOS가 재시동할 때마다 다시 켜고 Pro가 다시 멈추기 때문입니다. Pro 구입: %@";

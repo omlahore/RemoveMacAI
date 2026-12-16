@@ -83,17 +83,35 @@ struct GraphPicture: View {
           context.fill(Path(ellipseIn: hub), with: .color(color))
         }
       } else {
-        for r in [60.0, 95.0] {
-          context.stroke(Path(ellipseIn: CGRect(x: mid.x - r, y: mid.y - r, width: r * 2, height: r * 2)),
-                         with: .color(line), style: StrokeStyle(lineWidth: 1, dash: [3, 5]))
+        let safe = Color.green
+        let ring = CGRect(x: mid.x - 52, y: mid.y - 52, width: 104, height: 104)
+        context.fill(Path(ellipseIn: ring), with: .color(safe.opacity(0.08)))
+        context.stroke(Path(ellipseIn: ring), with: .color(safe.opacity(0.55)), lineWidth: 1.5)
+        let ghost = Color.secondary.opacity(0.22)
+        for cluster in Self.clusters {
+          let dx = cluster.center.x - mid.x, dy = cluster.center.y - mid.y
+          let length = (dx * dx + dy * dy).squareRoot()
+          let at = { (d: CGFloat) in CGPoint(x: mid.x + dx / length * d, y: mid.y + dy / length * d) }
+          var cut = Path()
+          cut.move(to: at(60))
+          cut.addLine(to: at(length / 2 - 8))
+          cut.move(to: at(length / 2 + 8))
+          cut.addLine(to: at(length - 20))
+          context.stroke(cut, with: .color(ghost), style: StrokeStyle(lineWidth: 1.2, dash: [4, 5]))
+          for (point, r) in cluster.dots {
+            context.stroke(Path(ellipseIn: CGRect(x: point.x - r, y: point.y - r, width: r * 2, height: r * 2)),
+                           with: .color(ghost), lineWidth: 0.8)
+          }
+          let hub = CGRect(x: cluster.center.x - 13, y: cluster.center.y - 13, width: 26, height: 26)
+          context.stroke(Path(ellipseIn: hub), with: .color(cluster.color.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
         }
       }
 
       let you = CGRect(x: mid.x - 30, y: mid.y - 30, width: 60, height: 60)
-      context.fill(Path(ellipseIn: you), with: .color(style == .counted ? Color.primary : Color.secondary))
+      context.fill(Path(ellipseIn: you), with: .color(style == .counted ? Color.primary : style == .stopped ? Color.green : Color.secondary))
       context.draw(Text("You").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(nsColor: .controlBackgroundColor)), at: mid)
 
-      guard labels, style != .stopped else { return }
+      guard labels else { return }
       let values = [scan?.people, scan?.interactions, scan?.facts]
       let names: [LocalizedStringKey] = ["people", "conversations", "facts"]
       let spots: [(CGPoint, UnitPoint)] = [
@@ -102,7 +120,7 @@ struct GraphPicture: View {
         (CGPoint(x: Self.clusters[2].center.x + 20, y: Self.clusters[2].center.y + 22), .leading),
       ]
       for i in 0..<3 {
-        let number = style == .counted ? (values[i] ?? 0).formatted() : "?"
+        let number = style == .counted ? (values[i] ?? 0).formatted() : style == .stopped ? 0.formatted() : "?"
         let point = spots[i].0
         context.draw(Text(number).font(.system(size: 24, weight: .bold)).monospacedDigit()
           .foregroundStyle(style == .counted ? Color.primary : Color.secondary), at: point, anchor: anchor(spots[i].1, top: true))
@@ -148,10 +166,13 @@ struct GraphInfo: Equatable {
   var stopped: Bool
 
   /// nil when this Mac has no knowledge graph, or it's empty and nobody stopped it.
+  @MainActor
   static func load() async -> GraphInfo? {
-    await Task.detached {
+    guard Tweaks.tweak(KnowledgeGraph.key)?.supported == true else { return nil }
+    let journaled = Engine.loadJournal().entries[KnowledgeGraph.key] != nil
+    return await Task.detached {
       guard KnowledgeGraph.access() != .missing else { return nil }
-      let info = GraphInfo(scan: KnowledgeGraph.scan(), stopped: KnowledgeGraph.state() == .applied)
+      let info = GraphInfo(scan: KnowledgeGraph.scan(), stopped: KnowledgeGraph.state(journaled: journaled) == .applied)
       return info.scan?.isEmpty == true && !info.stopped ? nil : info
     }.value
   }
@@ -167,13 +188,15 @@ struct KnowledgeGraphHero: View {
   var body: some View {
     ViewThatFits(in: .horizontal) {
       HStack(alignment: .top, spacing: 0) {
-        picture.frame(minWidth: style == .stopped ? 240 : 330, maxWidth: .infinity).frame(height: style == .stopped ? 200 : 380)
+        picture.frame(minWidth: 330, maxWidth: .infinity).frame(height: style == .stopped ? 320 : 380)
+          .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14))
         text.padding(.vertical, 26).padding(.trailing, 26).padding(.leading, 6)
           .frame(width: 340, alignment: .topLeading)
           .frame(maxHeight: .infinity, alignment: .topLeading)
       }
       VStack(alignment: .leading, spacing: 0) {
-        picture.frame(height: style == .stopped ? 180 : 300).frame(maxWidth: .infinity)
+        picture.frame(height: style == .stopped ? 260 : 300).frame(maxWidth: .infinity)
+          .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
         text.padding(22)
       }
     }
@@ -187,7 +210,6 @@ struct KnowledgeGraphHero: View {
       GraphPicture(style: style, scan: info.scan).padding(.top, 26).padding(10)
       Text("Personal knowledge graph").font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(16)
     }
-    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14))
   }
 
   @ViewBuilder
@@ -196,13 +218,17 @@ struct KnowledgeGraphHero: View {
       switch style {
       case .stopped:
         Text("macOS isn't building a profile of you").font(.title.weight(.bold)).fixedSize(horizontal: false, vertical: true)
-        Text("The personal knowledge graph is stopped and empty. Pro checks it at every login and stops it again if macOS turned it back on.")
+        Text(Pro.unlocked
+          ? "The personal knowledge graph is stopped and empty. Pro checks it at every login and stops it again if macOS turned it back on."
+          : "The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again.")
           .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       case .counted:
         let scan = info.scan ?? .init()
         Text(scan.interactions > 0
           ? String(localized: "macOS has logged \(scan.interactions.formatted()) of your conversations.")
-          : String(localized: "macOS has logged \(scan.people.formatted()) people in your life."))
+          : scan.people > 0
+            ? String(localized: "macOS has logged \(scan.people.formatted()) people in your life.")
+            : String(localized: "Your Mac keeps a record of who you talk to."))
           .font(.title.weight(.bold)).fixedSize(horizontal: false, vertical: true)
         if !scan.apps.isEmpty {
           Text("Most of it came from \(appList(scan)).").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -222,7 +248,7 @@ struct KnowledgeGraphHero: View {
         VStack(alignment: .leading, spacing: 7) {
           step(1, "Open Full Disk Access Settings.")
           step(2, "Turn on RemoveMacAI.")
-          step(3, "Come back here. Counting takes about a second.")
+          step(3, "If macOS asks, choose Quit & Reopen, then come back here.")
         }
         HStack(spacing: 12) {
           Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
@@ -230,7 +256,7 @@ struct KnowledgeGraphHero: View {
           Text("Free. The count never leaves your Mac.").font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
-        Text("macOS will warn that the app could read all your files. It only opens ~/Library/IntelligencePlatform.")
+        Text("macOS will warn that the app could read all your files. It only reads the knowledge graph's own files.")
           .font(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
       }
     }
@@ -328,6 +354,9 @@ struct KnowledgeGraphPrivacyRow: View {
       }
     }
     .padding(.vertical, 4)
-    .task(id: model.appliedCount) { info = await GraphInfo.load() }
+    .task(id: model.graphRefresh) { info = await GraphInfo.load() }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      Task { info = await GraphInfo.load() }
+    }
   }
 }
