@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>intelligenceplatformd and knowledgeconstructiond: turn off the Mac knowledge graph</title>
+<meta name="description" content="What intelligenceplatformd and knowledgeconstructiond do on a Mac, where macOS keeps its personal knowledge graph, and how to empty it and stop it filling up again.">
+<link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/knowledge-graph.html">
+<meta property="og:title" content="intelligenceplatformd and knowledgeconstructiond: turn off the Mac knowledge graph">
+<meta property="og:description" content="What intelligenceplatformd and knowledgeconstructiond do on a Mac, where macOS keeps its personal knowledge graph, and how to empty it and stop it filling up again.">
+<meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
+<meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/knowledge-graph.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfc; --ink: #0b0b12; --muted: #5d5d68; --line: #e7e7ec; --code: #f2f2f5;
+    --button: #0b0b12; --button-ink: #ffffff; --link: #0a64d6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b10; --ink: #f3f3f6; --muted: #a2a2ad; --line: #23232c; --code: #191921;
+      --button: #f3f3f6; --button-ink: #0b0b12; --link: #5aa9ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  h1, h2 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 { font-size: clamp(34px, 6vw, 52px); margin: 56px 0 20px; }
+  h2 { font-size: 27px; margin: 56px 0 12px; }
+  p, li { text-wrap: pretty; }
+  p { margin: 0 0 16px; }
+  ol, ul { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .lede { font-size: 20px; color: var(--muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); }
+  code { font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; background: var(--button); color: var(--button-ink); }
+  .button:hover { text-decoration: none; opacity: 0.92; }
+  footer { margin-top: 88px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./"><img src="screens/icon.png" alt="" width="30" height="30">RemoveMacAI</a>
+    <a href="https://github.com/omlahore/RemoveMacAI">GitHub</a>
+  </header>
+  <main>
+    <h1>How to turn off the personal knowledge graph on your Mac</h1>
+    <p class="lede">macOS keeps a database of the people, places and messages in your life. It does this even with Apple Intelligence off, and System Settings has no switch for it. RemoveMacAI 1.4 has one, and it's free.</p>
+
+    <h2>What are intelligenceplatformd and knowledgeconstructiond?</h2>
+    <p>They are Apple's own background processes, so finding them in Activity Monitor doesn't mean something is wrong. <code>knowledgeconstructiond</code> builds the knowledge graph from what is on your Mac. <code>intelligenceplatformd</code> looks after the databases and answers the parts of macOS that use them.</p>
+    <p>Quitting them doesn't help, because macOS starts them again. Turning them off with <code>launchctl disable</code> doesn't last either. When I tried it, macOS ignored the setting and cleared it at the next login.</p>
+
+    <h2>What is in it, and where?</h2>
+    <p>The databases are in <code>~/Library/IntelligencePlatform</code>. They can hold who you are in touch with, how people are related to you, places, events, and links between faces in Photos and names. Eighth Rank published <a href="https://8rank.ai/game/apple-intelligence-personal-knowledge-graph">a detailed look at what macOS works out about a family</a>.</p>
+    <p>macOS stops apps from opening that folder unless you give them Full Disk Access. That includes Terminal.</p>
+
+    <h2>Turn it off</h2>
+    <ol>
+      <li>Download RemoveMacAI and open it.</li>
+      <li>Open Privacy and turn on "Stop the personal knowledge graph".</li>
+      <li>Click Review and Apply. If macOS blocks it, the app shows you where to give it Full Disk Access.</li>
+    </ol>
+    <p><a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">Download for Mac</a></p>
+    <p>Or run this in Terminal, which downloads the app, checks it and opens it:</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app</code></pre>
+
+    <h2>What the switch does</h2>
+    <p>macOS splits the graph into about a hundred parts, and each part has its own on and off state. RemoveMacAI sets the personal ones to off and empties them. Public data, such as holidays and sports teams, stays.</p>
+    <p>The two processes still run, but they have nothing personal to store.</p>
+
+    <h2>What it doesn't do</h2>
+    <ul>
+      <li>Apps and Siri also keep activity logs in <code>~/Library/Biome</code>. RemoveMacAI doesn't touch those.</li>
+      <li>Siri and Spotlight may get worse at suggesting people and places.</li>
+      <li>A macOS update could turn the graph back on. Open RemoveMacAI after updating to check.</li>
+    </ul>
+
+    <h2>Undo it</h2>
+    <p>Click Undo in RemoveMacAI. It removes the emptied folder, and macOS makes a new one and fills it again over time.</p>
+
+    <h2>If you don't want to check it yourself</h2>
+    <p>RemoveMacAI Pro checks the graph at every login and turns it off again if macOS brought it back. It's $39 once, $19 a year or $2.99 a month for up to three Macs.</p>
+    <p><a href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-graph">Get RemoveMacAI Pro</a></p>
+  </main>
+  <footer>RemoveMacAI is free and open source, and it isn't made by Apple. <a href="https://github.com/omlahore/RemoveMacAI/issues/122">More about the knowledge graph</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacのApple Intelligenceをオフにしてモデルを削除する方法：RemoveMacAI</title>
+<meta name="description" content="macOS 27でApple Intelligenceをオフにし、モデルを削除してストレージの空き容量を増やせる無料のオープンソースアプリ。変更はすべて元に戻せます。">
+<link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/ja/">
+<link rel="alternate" hreflang="en" href="https://omlahore.github.io/RemoveMacAI/">
+<link rel="alternate" hreflang="de" href="https://omlahore.github.io/RemoveMacAI/de/">
+<link rel="alternate" hreflang="ja" href="https://omlahore.github.io/RemoveMacAI/ja/">
+<link rel="alternate" hreflang="x-default" href="https://omlahore.github.io/RemoveMacAI/">
+<meta property="og:title" content="MacのApple Intelligenceをオフにしてモデルを削除する方法：RemoveMacAI">
+<meta property="og:description" content="macOS 27でApple Intelligenceをオフにし、モデルを削除してストレージの空き容量を増やせる無料のオープンソースアプリ。変更はすべて元に戻せます。">
+<meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
+<meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/ja/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfc; --ink: #0b0b12; --muted: #5d5d68; --line: #e7e7ec; --code: #f2f2f5;
+    --button: #0b0b12; --button-ink: #ffffff; --link: #0a64d6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b10; --ink: #f3f3f6; --muted: #a2a2ad; --line: #23232c; --code: #191921;
+      --button: #f3f3f6; --button-ink: #0b0b12; --link: #5aa9ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  h1, h2 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 { font-size: clamp(34px, 6vw, 52px); margin: 56px 0 20px; }
+  h2 { font-size: 27px; margin: 56px 0 12px; }
+  p, li { text-wrap: pretty; }
+  p { margin: 0 0 16px; }
+  ol, ul { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .lede { font-size: 20px; color: var(--muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); }
+  code { font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; background: var(--button); color: var(--button-ink); }
+  .button:hover { text-decoration: none; opacity: 0.92; }
+  footer { margin-top: 88px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../"><img src="../screens/icon.png" alt="" width="30" height="30">RemoveMacAI</a>
+    <a href="https://github.com/omlahore/RemoveMacAI">GitHub</a>
+  </header>
+  <main>
+    <h1>MacからApple Intelligenceを取り除く</h1>
+    <p class="lede">RemoveMacAIは、macOS 27のApple Intelligenceをオフにして、モデルを削除するアプリです。Macによっては最大12GBほど空きます。無料で、日本語に対応しています。</p>
+    <p><a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">Mac用をダウンロード</a></p>
+    <p>ターミナルからも入れられます。次の1行でアプリをダウンロードし、内容を検証してから開きます。</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app</code></pre>
+    <p>macOS 27とAppleシリコン搭載のMacが必要です。</p>
+
+    <h2>使い方</h2>
+    <ol>
+      <li>RemoveMacAIを開き、オフにする項目を選びます。</li>
+      <li>変更の一覧を確認して適用します。</li>
+      <li>システム設定でプロファイルを承認します。これはmacOSで必要な手順です。</li>
+    </ol>
+
+    <h2>システム設定でオフにするだけではだめですか？</h2>
+    <p>macOS 27には、Apple Intelligenceをまとめてオフにするスイッチがありません。機能を1つずつオフにしても、モデルはMacに残ります。RemoveMacAIはモデルを削除し、再ダウンロードも止めます。</p>
+    <p>ファイルを実際に消すタイミングはmacOSが決めるため、ストレージの表示がしばらく変わらないことがあります。</p>
+
+    <h2>元に戻せますか？</h2>
+    <p>はい。取り消すと、設定はすべて元に戻ります。モデルは、機能が必要とするときにmacOSが再びダウンロードします。</p>
+
+    <h2>macOSをアップデートしたあとは？</h2>
+    <p>アップデートで一部の設定が元に戻ることがあります。RemoveMacAIを開くと、どの設定が戻ったか確認できます。RemoveMacAI Proはこれを自動で直します。39米ドルの買い切りで、Mac 3台まで使えます。</p>
+    <p><a href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-ja">RemoveMacAI Proを購入</a></p>
+  </main>
+  <footer>RemoveMacAIは無料のオープンソースソフトウェアで、Appleの製品ではありません。<a href="../" hreflang="en">English</a> · <a href="../de/" hreflang="de">Deutsch</a></footer>
+</div>
+</body>
+</html>
