@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple Intelligence auf dem Mac deaktivieren und löschen: RemoveMacAI</title>
+<meta name="description" content="Apple Intelligence unter macOS 27 ausschalten, die Modelle löschen und Speicherplatz zurückbekommen. Kostenlos, Open Source, und jede Änderung lässt sich rückgängig machen.">
+<link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/de/">
+<link rel="alternate" hreflang="en" href="https://omlahore.github.io/RemoveMacAI/">
+<link rel="alternate" hreflang="de" href="https://omlahore.github.io/RemoveMacAI/de/">
+<link rel="alternate" hreflang="ja" href="https://omlahore.github.io/RemoveMacAI/ja/">
+<link rel="alternate" hreflang="x-default" href="https://omlahore.github.io/RemoveMacAI/">
+<meta property="og:title" content="Apple Intelligence auf dem Mac deaktivieren und löschen: RemoveMacAI">
+<meta property="og:description" content="Apple Intelligence unter macOS 27 ausschalten, die Modelle löschen und Speicherplatz zurückbekommen. Kostenlos, Open Source, und jede Änderung lässt sich rückgängig machen.">
+<meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
+<meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/de/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfc; --ink: #0b0b12; --muted: #5d5d68; --line: #e7e7ec; --code: #f2f2f5;
+    --button: #0b0b12; --button-ink: #ffffff; --link: #0a64d6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b10; --ink: #f3f3f6; --muted: #a2a2ad; --line: #23232c; --code: #191921;
+      --button: #f3f3f6; --button-ink: #0b0b12; --link: #5aa9ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  h1, h2 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 { font-size: clamp(34px, 6vw, 52px); margin: 56px 0 20px; }
+  h2 { font-size: 27px; margin: 56px 0 12px; }
+  p, li { text-wrap: pretty; }
+  p { margin: 0 0 16px; }
+  ol, ul { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .lede { font-size: 20px; color: var(--muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); }
+  code { font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; background: var(--button); color: var(--button-ink); }
+  .button:hover { text-decoration: none; opacity: 0.92; }
+  footer { margin-top: 88px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../"><img src="../screens/icon.png" alt="" width="30" height="30">RemoveMacAI</a>
+    <a href="https://github.com/omlahore/RemoveMacAI">GitHub</a>
+  </header>
+  <main>
+    <h1>Apple Intelligence vom Mac entfernen</h1>
+    <p class="lede">RemoveMacAI schaltet Apple Intelligence unter macOS 27 aus und löscht die Modelle. Das sind je nach Mac bis zu 12 GB. Die App ist kostenlos und auf Deutsch.</p>
+    <p><a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">Für den Mac laden</a></p>
+    <p>Oder im Terminal. Die Zeile lädt die App, prüft sie und öffnet sie:</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app</code></pre>
+    <p>Du brauchst macOS 27 und einen Mac mit Apple-Chip.</p>
+
+    <h2>So geht es</h2>
+    <ol>
+      <li>Öffne RemoveMacAI und wähle aus, was ausgeschaltet werden soll.</li>
+      <li>Sieh dir die Liste der Änderungen an und klicke auf „Prüfen und anwenden“.</li>
+      <li>Bestätige das Profil in den Systemeinstellungen. macOS verlangt das.</li>
+    </ol>
+
+    <h2>Warum reicht der Schalter in den Systemeinstellungen nicht?</h2>
+    <p>macOS 27 hat keinen Hauptschalter für Apple Intelligence mehr. Wenn du einzelne Funktionen ausschaltest, bleiben die Modelle trotzdem auf dem Mac. RemoveMacAI löscht sie und verhindert, dass macOS sie erneut lädt.</p>
+    <p>In den Speichereinstellungen kann noch eine Weile die alte Größe stehen, weil macOS die Dateien nach eigenem Zeitplan löscht.</p>
+
+    <h2>Kann ich das rückgängig machen?</h2>
+    <p>Ja. „Widerrufen“ in der App setzt jede Einstellung zurück. macOS lädt die Modelle wieder, wenn eine Funktion sie braucht.</p>
+
+    <h2>Was passiert nach einem macOS-Update?</h2>
+    <p>Ein Update kann einige Einstellungen zurücksetzen. Öffne danach RemoveMacAI, dann siehst du, welche es sind. RemoveMacAI Pro erledigt das automatisch und kostet einmalig 39 US-Dollar für bis zu drei Macs.</p>
+    <p><a href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-de">RemoveMacAI Pro kaufen</a></p>
+  </main>
+  <footer>RemoveMacAI ist kostenlos und Open Source und kommt nicht von Apple. <a href="../" hreflang="en">English</a> · <a href="../ja/" hreflang="ja">日本語</a></footer>
+</div>
+</body>
+</html>
