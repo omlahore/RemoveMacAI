@@ -10,6 +10,7 @@ struct RemoveMacAIApp: App {
       ContentView()
         .environment(model)
         .frame(minWidth: 860, minHeight: 600)
+        .tint(.indigo)
     }
     .defaultSize(width: 1000, height: 700)
     .commands {

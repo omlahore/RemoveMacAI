@@ -1,15 +1,22 @@
+import AppKit
 import SwiftUI
 
 // MARK: - Overview
 
 struct OverviewView: View {
   @Environment(AppModel.self) private var model
+  @State private var graph: GraphInfo?
+
+  /// Apple Intelligence is off and nothing is left to do, so it gets one line, not the big card.
+  var quietStatus: Bool { model.currentAI?.isEmpty == true && model.leftoverBytes == 0 && !model.loadingModels }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
-        StatusHero()
+        if quietStatus { QuietStatus() } else { StatusHero() }
         if model.snapshot.profile.retries { OldProfileNotice() }
+        if let graph { KnowledgeGraphHero(info: graph) }
+        UpdatesQuestion()
         if model.showMoreTools { tools } else { moreTools }
         SafetyCard { model.openWelcome() }
           .padding(16)
@@ -25,6 +32,15 @@ struct OverviewView: View {
       .frame(maxWidth: .infinity)
     }
     .navigationTitle("Overview")
+    .task(id: model.appliedCount) { await loadGraph() }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      Task { await loadGraph() }
+    }
+  }
+
+  func loadGraph() async {
+    let info = await GraphInfo.load()
+    if info != graph { graph = info }
   }
 
   var moreTools: some View {
@@ -47,13 +63,15 @@ struct OverviewView: View {
 
   @ViewBuilder
   var tools: some View {
-    HStack(spacing: 12) {
+    HStack(spacing: 0) {
       StatTile(title: "Settings changed", value: String(localized: "\(model.appliedCount) of \(model.availableCount)"), link: model.appliedCount > 0 ? "See which ones" : "Browse settings") {
         model.page = .group(TweakGroup.allCases.first { model.switchedOn(in: $0).on > 0 } ?? .privacy)
       }
+      Divider()
       StatTile(title: "Apps running in the background", value: model.background.isEmpty ? L("None") : "\(model.background.count)", link: "See what they are") {
         model.page = .background
       }
+      Divider()
       StatTile(
         title: "Space you can get back",
         value: model.scanned ? UISize.of(model.storage.reduce(0) { $0 + $1.bytes }) : L("Not checked"),
@@ -63,6 +81,8 @@ struct OverviewView: View {
         if !model.scanned && !model.scanning { model.scan() }
       }
     }
+    .fixedSize(horizontal: false, vertical: true)
+    .card()
     VStack(alignment: .leading, spacing: 10) {
       Text("Or start with a preset").font(.headline)
       VStack(spacing: 0) {
@@ -88,6 +108,41 @@ struct OverviewView: View {
       }
       .card()
       Footer("A preset adds to what's already applied and changes nothing until you review it.")
+    }
+  }
+}
+
+/// Asked once: most people never choose Check for Updates, so they never hear
+/// about a new version. Off unless they say yes.
+struct UpdatesQuestion: View {
+  @Environment(AppModel.self) private var model
+  @AppStorage("UpdatesAsked") private var asked = false
+
+  var body: some View {
+    if !asked && !model.weeklyUpdates {
+      HStack(alignment: .top, spacing: 14) {
+        Image(systemName: "arrow.down.circle")
+          .font(.title2).foregroundStyle(.tint).frame(width: 28)
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 3) {
+          Text("Hear about new versions?").font(.headline)
+          Text("macOS updates switch things back on, and new versions of RemoveMacAI keep up with them. Once a week the app can ask GitHub for the latest version number. It sends nothing about your Mac.")
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer()
+        VStack(alignment: .trailing, spacing: 6) {
+          Button("Check Every Week") {
+            model.weeklyUpdates = true
+            asked = true
+          }
+          .buttonStyle(.borderedProminent)
+          Button("No Thanks") { asked = true }
+            .buttonStyle(.link)
+        }
+      }
+      .padding(16)
+      .card()
     }
   }
 }
@@ -201,6 +256,23 @@ struct StatusHero: View {
   }
 }
 
+/// One line in place of the big status card once there's nothing left to do.
+struct QuietStatus: View {
+  @Environment(AppModel.self) private var model
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Circle().fill(Color.green).frame(width: 8, height: 8).accessibilityHidden(true)
+      Text("Apple Intelligence is off").font(.callout.weight(.medium))
+      Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
+        .lineLimit(1)
+      Spacer(minLength: 8)
+      Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(.link)
+    }
+    .padding(.horizontal, 4)
+  }
+}
+
 struct StatTile: View {
   let title: LocalizedStringKey
   let value: String
@@ -219,7 +291,6 @@ struct StatTile: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .card()
   }
 }
 
@@ -345,11 +416,15 @@ struct TweakGroupView: View {
   let group: TweakGroup
 
   var tweaks: [Tweak] { Tweaks.all.filter { $0.group == group } }
+  var graphTweak: Tweak? { tweaks.first { $0.id == KnowledgeGraph.key && $0.supported } }
 
   var body: some View {
     Form {
+      if let graphTweak {
+        Section { KnowledgeGraphPrivacyRow(tweak: graphTweak) }
+      }
       Section {
-        ForEach(tweaks) { TweakRow(tweak: $0) }
+        ForEach(tweaks.filter { $0.id != graphTweak?.id }) { TweakRow(tweak: $0) }
       } header: {
         Text(L(group.summary)).font(.body).foregroundStyle(.secondary).textCase(nil)
       } footer: {
