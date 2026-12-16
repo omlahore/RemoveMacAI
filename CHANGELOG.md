@@ -9,6 +9,7 @@
 - The app can check for updates every week and tell you when there's a new version. It's off until you turn it on. Overview asks once, and you can also turn it on at the end of a run or in the RemoveMacAI menu. It asks GitHub for the latest version number and sends nothing about your Mac.
 - If you kept some Apple Intelligence features, Overview now says it's partly off and how much space their models take. The button to delete leftover models only shows when there are models no kept feature needs (#127).
 - Pro's login check and Sunday clean-up keep working after a Homebrew upgrade. If yours stopped after an earlier one, open the app or run any `removemacai` command once.
+- Overview, Privacy and the Pro page have a new look. Overview draws what the knowledge graph holds on your Mac, and the Pro page shows the three plans next to one button.
 - When the output isn't a Terminal window, such as in a setup script, `removemacai` mentions the Team plan and leaves out the other messages.
 
 ## 1.3.6
