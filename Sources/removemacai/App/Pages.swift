@@ -358,6 +358,12 @@ struct IntelligenceView: View {
       }
 
       Section {
+        let featureCount = Catalog.availableFeatures.count
+        let keptCount = Catalog.availableFeatures.filter { model.aiKept.contains($0.id) }.count
+        if model.aiOff, keptCount > 0, keptCount * 2 >= featureCount {
+          Label("\(keptCount) of \(featureCount) features are switched on here, so they stay on with their models. Switch off the ones you don't use.", systemImage: "exclamationmark.triangle.fill")
+            .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
         ForEach(Catalog.availableFeatures, id: \.id) { feature in
           Toggle(isOn: Binding(
             get: { model.aiKept.contains(feature.id) },

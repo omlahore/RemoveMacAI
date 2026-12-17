@@ -563,3 +563,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "如果 macOS 询问，请选择“退出并重新打开”，然后回到这里。";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS 会警告该 App 可以读取你的所有文件。它只读取知识图谱自己的文件。";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "停止个人知识图谱是 Pro 功能，因为 macOS 每次重启都会重新打开它，而 Pro 会再次停止它。获取 Pro：%@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "这里开启了 %2$lld 项中的 %1$lld 项功能，它们会连同模型一起保留。请关闭你不用的功能。";

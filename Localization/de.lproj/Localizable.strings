@@ -566,3 +566,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "Wenn macOS fragt, wähle „Beenden & erneut öffnen“ und komm dann hierher zurück.";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS warnt, dass die App alle deine Dateien lesen könnte. Sie liest nur die Dateien des Wissensgraphen.";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "Den persönlichen Wissensgraphen zu stoppen ist Teil von Pro, weil macOS ihn bei jedem Neustart wieder einschaltet und Pro ihn wieder stoppt. Pro gibt es unter %@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "%1$lld von %2$lld Funktionen sind hier eingeschaltet, also bleiben sie samt ihren Modellen an. Schalte die aus, die du nicht nutzt.";

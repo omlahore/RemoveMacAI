@@ -565,3 +565,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "macOS sorarsa \"Çık ve Yeniden Aç\"ı seç, sonra buraya geri dön.";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS, uygulamanın tüm dosyalarını okuyabileceği uyarısını verecek. Uygulama yalnızca bilgi grafiğinin dosyalarını okur.";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "Kişisel bilgi grafiğini durdurmak Pro'nun bir parçası, çünkü macOS her yeniden başlatmada onu açıyor ve Pro tekrar durduruyor. Pro'yu şuradan al: %@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "Burada %2$lld özellikten %1$lld tanesi açık, bu yüzden modelleriyle birlikte açık kalıyorlar. Kullanmadıklarınızı kapatın.";

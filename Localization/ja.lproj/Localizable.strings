@@ -565,3 +565,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "macOS に聞かれたら「終了して再度開く」を選び、ここに戻ってください。";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS は、このアプリがすべてのファイルを読めると警告します。読むのはナレッジグラフのファイルだけです。";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "パーソナルナレッジグラフの停止は Pro の機能です。macOS は再起動のたびにこれをオンに戻し、Pro がまた止めるためです。Pro はこちら: %@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "%2$lld 個中 %1$lld 個の機能がここでオンになっているため、モデルと一緒に残ります。使わない機能はオフにしてください。";

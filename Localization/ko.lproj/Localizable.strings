@@ -566,3 +566,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "macOS가 물으면 '종료 후 다시 열기'를 선택한 다음 여기로 돌아오세요.";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS는 앱이 모든 파일을 읽을 수 있다고 경고합니다. 앱은 지식 그래프 파일만 읽습니다.";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "개인 지식 그래프 중지는 Pro 기능입니다. macOS가 재시동할 때마다 다시 켜고 Pro가 다시 멈추기 때문입니다. Pro 구입: %@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "%2$lld개 중 %1$lld개 기능이 여기서 켜져 있어 모델과 함께 유지됩니다. 쓰지 않는 기능은 끄세요.";

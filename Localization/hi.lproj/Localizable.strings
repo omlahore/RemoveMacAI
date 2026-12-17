@@ -566,3 +566,4 @@
 "If macOS asks, choose Quit & Reopen, then come back here." = "अगर macOS पूछे, तो \"Quit & Reopen\" चुनें, फिर यहाँ वापस आएँ।";
 "macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS चेतावनी देगा कि ऐप आपकी सभी फ़ाइलें पढ़ सकता है। यह केवल नॉलेज ग्राफ़ की अपनी फ़ाइलें पढ़ता है।";
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "पर्सनल नॉलेज ग्राफ़ को रोकना Pro का हिस्सा है, क्योंकि macOS हर रीस्टार्ट पर इसे फिर चालू करता है और Pro इसे फिर रोकता है। Pro यहाँ लें: %@";
+"%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "यहाँ %2$lld में से %1$lld सुविधाएँ चालू हैं, इसलिए वे अपने मॉडल के साथ चालू रहेंगी। जिनका आप इस्तेमाल नहीं करते, उन्हें बंद करें।";
