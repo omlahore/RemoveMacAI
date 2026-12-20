@@ -462,7 +462,7 @@
 "Activate" = "Активировать";
 "Get RemoveMacAI Pro" = "Купить RemoveMacAI Pro";
 "This Mac has %@ of those files right now." = "Сейчас на этом Mac таких файлов %@.";
-"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "39 $ один раз, 19 $ в год или 2,99 $ в месяц, до трёх компьютеров Mac";
+"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "49 $ один раз, 19 $ в год или 2,99 $ в месяц, до трёх компьютеров Mac";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI обращается к Polar за проверкой ключа, только когда вы нажимаете «Активировать».";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro пока не продается.";
 "Keep It That Way" = "Сохранять как есть";
@@ -539,7 +539,7 @@
 "Open Full Disk Access Settings." = "Откройте настройки полного доступа к диску.";
 "Turn on RemoveMacAI." = "Включите RemoveMacAI.";
 "Free. The count never leaves your Mac." = "Бесплатно. Подсчёт не покидает ваш Mac.";
-"$39 once. Pro deletes all of it and checks again every time you log in." = "39 $ один раз. Pro удаляет всё и проверяет снова при каждом входе.";
+"$49 once. Pro deletes all of it and checks again every time you log in." = "49 $ один раз. Pro удаляет всё и проверяет снова при каждом входе.";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Ваш Mac записал людей: %@, разговоров: %@. Это удалит их и не даст списку снова расти.";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri и Spotlight будут хуже предлагать людей и места. Отмена позволит macOS снова вести записи.";
 "Already bought it?" = "Уже купили?";

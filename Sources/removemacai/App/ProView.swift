@@ -93,7 +93,7 @@ struct ProView: View {
   var plans: some View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(spacing: 0) {
-        plan("Lifetime", "$39", "once", note: "Pay once, keep it", highlighted: true)
+        plan("Lifetime", "$49", "once", note: "Pay once, keep it", highlighted: true)
         Divider()
         plan("Yearly", "$19", "a year")
         Divider()
@@ -137,7 +137,7 @@ struct ProView: View {
             Text("This Mac has \(Term.size(cleanable)) of those files right now.").bold()
           }
           HStack {
-            Text("$39 once, $19 a year or $2.99 a month, for up to three Macs")
+            Text("$49 once, $19 a year or $2.99 a month, for up to three Macs")
               .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Link("Get RemoveMacAI Pro", destination: Pro.buyURL(from: "app"))

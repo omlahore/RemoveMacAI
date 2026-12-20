@@ -461,7 +461,7 @@
 "Activate" = "Etkinleştir";
 "Get RemoveMacAI Pro" = "RemoveMacAI Pro'yu Edinin";
 "This Mac has %@ of those files right now." = "Bu Mac'te şu anda bu dosyalardan %@ var.";
-"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "Tek seferlik 39 $, yılda 19 $ veya ayda 2,99 $, en fazla üç Mac için";
+"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "Tek seferlik 49 $, yılda 19 $ veya ayda 2,99 $, en fazla üç Mac için";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI, anahtarı Polar'a yalnızca Etkinleştir'e bastığınızda sorar.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro henüz satışta değil.";
 "Keep It That Way" = "Böyle Kalsın";
@@ -538,7 +538,7 @@
 "Open Full Disk Access Settings." = "Tam Disk Erişimi ayarlarını aç.";
 "Turn on RemoveMacAI." = "RemoveMacAI'ı aç.";
 "Free. The count never leaves your Mac." = "Ücretsiz. Sayım Mac'inden asla çıkmaz.";
-"$39 once. Pro deletes all of it and checks again every time you log in." = "Tek seferlik 39 $. Pro hepsini siler ve her oturum açışında yeniden kontrol eder.";
+"$49 once. Pro deletes all of it and checks again every time you log in." = "Tek seferlik 49 $. Pro hepsini siler ve her oturum açışında yeniden kontrol eder.";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Mac'in %@ kişi ve %@ sohbet kaydetti. Bu, onları siler ve listenin yeniden büyümesini engeller.";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri ve Spotlight kişi ve yer önerilerinde daha kötü olur. Geri al, macOS'in yeniden kayıt tutmasına izin verir.";
 "Already bought it?" = "Zaten satın aldın mı?";

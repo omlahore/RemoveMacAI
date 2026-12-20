@@ -459,7 +459,7 @@
 "Activate" = "激活";
 "Get RemoveMacAI Pro" = "获取 RemoveMacAI Pro";
 "This Mac has %@ of those files right now." = "这台 Mac 上现在有 %@ 这类文件。";
-"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "一次性购买 $39，或每年 $19、每月 $2.99，最多可用于三台 Mac";
+"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "一次性购买 $49，或每年 $19、每月 $2.99，最多可用于三台 Mac";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "只有在你点按“激活”时，RemoveMacAI 才会向 Polar 查询密钥。";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro 尚未开售。";
 "Keep It That Way" = "保持现状";
@@ -536,7 +536,7 @@
 "Open Full Disk Access Settings." = "打开完全磁盘访问权限设置。";
 "Turn on RemoveMacAI." = "打开 RemoveMacAI。";
 "Free. The count never leaves your Mac." = "免费。统计结果不会离开你的 Mac。";
-"$39 once. Pro deletes all of it and checks again every time you log in." = "一次性 39 美元。Pro 会全部删除，并在每次登录时重新检查。";
+"$49 once. Pro deletes all of it and checks again every time you log in." = "一次性 49 美元。Pro 会全部删除，并在每次登录时重新检查。";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "你的 Mac 已记录 %@ 个人和 %@ 条对话。这会删除它们，并阻止列表再次增长。";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri 和 Spotlight 推荐人和地点的效果会变差。撤销后 macOS 会重新开始记录。";
 "Already bought it?" = "已经购买了？";

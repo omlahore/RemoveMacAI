@@ -462,7 +462,7 @@
 "Activate" = "활성화";
 "Get RemoveMacAI Pro" = "RemoveMacAI Pro 구입";
 "This Mac has %@ of those files right now." = "현재 이 Mac에는 이러한 파일이 %@ 있습니다.";
-"$39 once, $19 a year or $2.99 a month, for up to three Macs" = "한 번 결제 $39, 연 $19 또는 월 $2.99, Mac 최대 3대";
+"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "한 번 결제 $49, 연 $19 또는 월 $2.99, Mac 최대 3대";
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI는 활성화를 누를 때만 Polar에 키를 확인합니다.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro는 아직 판매되지 않습니다.";
 "Keep It That Way" = "이대로 유지";
@@ -539,7 +539,7 @@
 "Open Full Disk Access Settings." = "전체 디스크 접근 권한 설정을 엽니다.";
 "Turn on RemoveMacAI." = "RemoveMacAI를 켭니다.";
 "Free. The count never leaves your Mac." = "무료입니다. 센 결과는 Mac 밖으로 나가지 않습니다.";
-"$39 once. Pro deletes all of it and checks again every time you log in." = "한 번 39달러. Pro는 모두 삭제하고 로그인할 때마다 다시 확인합니다.";
+"$49 once. Pro deletes all of it and checks again every time you log in." = "한 번 49달러. Pro는 모두 삭제하고 로그인할 때마다 다시 확인합니다.";
 "Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Mac이 사람 %@명과 대화 %@건을 기록했습니다. 이를 삭제하고 목록이 다시 늘지 않게 합니다.";
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri와 Spotlight의 사람과 장소 제안이 덜 정확해집니다. 실행 취소하면 macOS가 다시 기록할 수 있습니다.";
 "Already bought it?" = "이미 구입했나요?";

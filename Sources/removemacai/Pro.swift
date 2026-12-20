@@ -417,7 +417,7 @@ enum Pro {
     guard state.key != nil else {
       print("RemoveMacAI Pro is off.")
       print("Pro puts back the settings a macOS update resets, and moves files that rebuild themselves to the Trash every week.")
-      print(forSale ? "Pro is $39 once, $19 a year or $2.99 a month for up to three Macs. Get a key at \(buyURL(from: "cli-status").absoluteString), then run: removemacai pro activate <key>" : "It isn't on sale yet.")
+      print(forSale ? "Pro is $49 once, $19 a year or $2.99 a month for up to three Macs. Get a key at \(buyURL(from: "cli-status").absoluteString), then run: removemacai pro activate <key>" : "It isn't on sale yet.")
       return
     }
     if state.paused() {

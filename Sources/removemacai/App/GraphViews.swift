@@ -281,7 +281,7 @@ struct KnowledgeGraphHero: View {
     } else if Pro.forSale {
       Link("Stop It with Pro", destination: Pro.buyURL(from: "app-knowledge-graph"))
         .buttonStyle(.borderedProminent).controlSize(.large)
-      Text("$39 once. Pro deletes all of it and checks again every time you log in.")
+      Text("$49 once. Pro deletes all of it and checks again every time you log in.")
         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
   }

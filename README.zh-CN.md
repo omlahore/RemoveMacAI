@@ -63,7 +63,7 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 
 ## RemoveMacAI Pro
 
-以上功能全部免费。Pro 会在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 $39，或每年 $19，或每月 $2.99，最多用于三台 Mac。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme-zh)
+以上功能全部免费。Pro 会在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 $49，或每年 $19，或每月 $2.99，最多用于三台 Mac。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme-zh)
 
 ## 系统要求
 
