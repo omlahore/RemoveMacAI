@@ -57,7 +57,7 @@
   </header>
   <main>
     <h1>How to turn off the personal knowledge graph on your Mac</h1>
-    <p class="lede">macOS keeps a database of the people, places and messages in your life. It does this even with Apple Intelligence off, and System Settings has no switch for it. RemoveMacAI 1.4 has one, and it's free.</p>
+    <p class="lede">macOS keeps a database of the people, places and messages in your life. It does this even with Apple Intelligence off, and System Settings has no switch for it. RemoveMacAI shows you what's in it for free, and RemoveMacAI Pro can stop it.</p>
 
     <h2>What are intelligenceplatformd and knowledgeconstructiond?</h2>
     <p>They are Apple's own background processes, so finding them in Activity Monitor doesn't mean something is wrong. <code>knowledgeconstructiond</code> builds the knowledge graph from what is on your Mac. <code>intelligenceplatformd</code> looks after the databases and answers the parts of macOS that use them.</p>
@@ -70,7 +70,8 @@
     <h2>Turn it off</h2>
     <ol>
       <li>Download RemoveMacAI and open it.</li>
-      <li>Open Privacy and turn on "Stop the personal knowledge graph".</li>
+      <li>Look at Overview to see how many people, messages and facts macOS has stored. This part is free.</li>
+      <li>With Pro, open Privacy and turn on "Stop the personal knowledge graph".</li>
       <li>Click Review and Apply. If macOS blocks it, the app shows you where to give it Full Disk Access.</li>
     </ol>
     <p><a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">Download for Mac</a></p>
@@ -85,14 +86,14 @@
     <ul>
       <li>Apps and Siri also keep activity logs in <code>~/Library/Biome</code>. RemoveMacAI doesn't touch those.</li>
       <li>Siri and Spotlight may get worse at suggesting people and places.</li>
-      <li>A macOS update could turn the graph back on. Open RemoveMacAI after updating to check.</li>
+      <li>A macOS update or a restart can turn parts of the graph back on. Pro turns them off again at the next login.</li>
     </ul>
 
     <h2>Undo it</h2>
     <p>Click Undo in RemoveMacAI. It removes the emptied folder, and macOS makes a new one and fills it again over time.</p>
 
-    <h2>If you don't want to check it yourself</h2>
-    <p>RemoveMacAI Pro checks the graph at every login and turns it off again if macOS brought it back. It's $39 once, $19 a year or $2.99 a month for up to three Macs.</p>
+    <h2>What Pro costs</h2>
+    <p>Stopping the graph is part of RemoveMacAI Pro. Pro also checks the graph at every login and turns it off again if macOS brought it back. It's $49 once, $19 a year or $2.99 a month for up to three Macs.</p>
     <p><a href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-graph">Get RemoveMacAI Pro</a></p>
   </main>
   <footer>RemoveMacAI is free and open source, and it isn't made by Apple. <a href="https://github.com/omlahore/RemoveMacAI/issues/122">More about the knowledge graph</a></footer>
