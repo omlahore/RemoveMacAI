@@ -54,6 +54,11 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-codesign --force --sign - "$app"
+# SIGN_IDENTITY is a Developer ID Application certificate in the keychain. Without it the app is signed ad hoc.
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+  codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$app"
+else
+  codesign --force --sign - "$app"
+fi
 codesign --verify --strict "$app"
 echo "$app ($version)"
