@@ -2,6 +2,7 @@
 
 ## 1.4.1
 
+- RemoveMacAI is now signed with an Apple Developer ID and notarized by Apple, so macOS doesn't stop you the first time you open it. If you're updating, macOS may ask for Full Disk Access one more time.
 - On the Apple Intelligence page, a warning shows when half or more of the features are switched on under "Keep anything you use". A switch that's on there keeps the feature, which is the opposite of the rest of the app (#127).
 
 ## 1.4.0

@@ -12,7 +12,7 @@
 
 ### 应用
 
-从[最新版本](https://github.com/omlahore/RemoveMacAI/releases/latest)下载 `RemoveMacAI.zip`，解压后把 RemoveMacAI 拖到“应用程序”。应用没有经过 Apple 公证，第一次打开时 macOS 会提示无法验证。打开“系统设置” › “隐私与安全”，向下滚动，点击“仍要打开”。
+从[最新版本](https://github.com/omlahore/RemoveMacAI/releases/latest)下载 `RemoveMacAI.zip`，解压后把 RemoveMacAI 拖到“应用程序”。应用已经过 Apple 公证，第一次打开时点击一次“打开”即可。
 
 也可以在“终端”里运行下面这行，它会下载最新版本、核对 SHA-256 校验和并打开应用。如果你的网络连不上 raw.githubusercontent.com，请改用上面的 zip。
 
