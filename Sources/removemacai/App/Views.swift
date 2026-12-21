@@ -246,7 +246,8 @@ struct ReviewSheet: View {
       let wanted = model.wanted
       let ai = model.targetAI
       let snapshot = model.snapshot
-      plan = await Task.detached { Plan.make(wanted: wanted, ai: ai, snapshot: snapshot) }.value
+      let undo = model.touched
+      plan = await Task.detached { Plan.make(wanted: wanted, ai: ai, undo: undo, snapshot: snapshot) }.value
     }
   }
 
@@ -353,7 +354,7 @@ struct ApproveProfileView: View {
           } else {
             stepRow(0, "Settings that don't need the profile are done", nil, active: false, done: true)
             stepRow(2, "Double-click RemoveMacAI under Downloaded", "It's in General › Device Management.", active: true)
-            stepRow(3, "Click Install, then enter your password", "macOS may call the profile unsigned. That's normal for a free app that isn't from a company.", active: false)
+            stepRow(3, "Click Install, then enter your password", "macOS may call the profile unsigned. That's normal, because RemoveMacAI makes it on your Mac.", active: false)
           }
           HStack(spacing: 8) {
             ProgressView().controlSize(.small)
@@ -377,8 +378,8 @@ struct ApproveProfileView: View {
       }
       DisclosureGroup("Something went wrong", isExpanded: $showTrouble) {
         Text(remove
-          ? "If System Settings says the profile couldn't be removed, click Cancel here. Your Mac stays as it was, and you can report it on GitHub with Help › Report a Problem."
-          : "If System Settings says the profile couldn't be installed, click Cancel here. Your Mac stays as it was, and you can report it on GitHub with Help › Report a Problem.")
+          ? "If System Settings says the profile couldn't be removed, click Cancel here. Other settings may already have changed. Undo puts them back. You can report this on GitHub with Help › Report a Problem."
+          : "If System Settings says the profile couldn't be installed, click Cancel here. Other settings may already have changed. Undo puts them back. You can report this on GitHub with Help › Report a Problem.")
           .font(.callout)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
@@ -459,7 +460,7 @@ struct FinishedView: View {
           .buttonStyle(.link)
         }
       }
-      if problems.isEmpty {
+      if problems.isEmpty && !Pro.unlocked {
         VStack(spacing: 6) {
           Text("I make RemoveMacAI by myself in my spare time. If it was useful to you, you can sponsor it on GitHub.")
             .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 420)
@@ -469,6 +470,7 @@ struct FinishedView: View {
       }
       VStack(spacing: 2) {
         Toggle("Check for updates every week", isOn: Bindable(model).weeklyUpdates)
+          .disabled(model.changingWeeklyUpdates)
         Text("It asks GitHub for the latest version number and sends nothing about your Mac.")
           .font(.caption).foregroundStyle(.secondary)
       }

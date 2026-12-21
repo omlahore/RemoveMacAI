@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.4.1"
+let version = "1.4.2"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
@@ -219,6 +219,7 @@ enum Commands {
     }
 
     // 2. The models go now that they cannot download again.
+    guard Profile.matches(target) else { return false }
     let removalComplete = deleteModels(sets, step: "Step 2 of 2")
     print()
     if removalComplete {
@@ -235,30 +236,36 @@ enum Commands {
 
   /// Removes the model sets through the asset service and reports what it
   /// could confirm. Returns whether removal is complete.
-  static func deleteModels(_ sets: [String], step: String) -> Bool {
+  static func deleteModels(
+    _ sets: [String], step: String,
+    available: () -> Bool = Models.available,
+    matching: ([String]) throws -> (matched: [String], skipped: [(String, String)]) = { try Models.matching($0) },
+    total: ([String]) -> Int64? = { Models.total($0) },
+    remove: ([String], Int64?) throws -> ModelRemovalResult = { try removeModels($0, before: $1) }
+  ) -> Bool {
     // Approval can take several minutes; use a fresh snapshot before deleting.
-    let removalAvailable = sets.isEmpty || Models.available()
+    let removalAvailable = sets.isEmpty || available()
     var removing = sets
     var staying: [(String, String)] = []
     if removalAvailable, !sets.isEmpty {
-      do { (removing, staying) = try Models.matching(sets) } catch { Term.fail("\(error)") }
+      do { (removing, staying) = try matching(sets) } catch { Term.fail("\(error)") }
     }
     for (name, reason) in staying {
       print("  " + Term.yellow("!") + " \(Catalog.modelSet(name)?.title ?? name) stayed: " + Term.dim(reason))
     }
-    let removalBefore: Int64? = removing.isEmpty ? 0 : (removalAvailable ? Models.total(removing) : nil)
-    var removalComplete = true
+    let removalBefore: Int64? = removing.isEmpty ? 0 : (removalAvailable ? total(removing) : nil)
+    var removalComplete = staying.isEmpty
     if !removalAvailable {
       print("  " + Term.yellow("!") + " Apple's asset service is unavailable, so model removal could not be requested.")
       removalComplete = false
     } else if removalBefore != 0 {
       print(Term.bold(step) + "  Delete the models")
       do {
-        let result = try removeModels(removing, before: removalBefore)
+        let result = try remove(removing, removalBefore)
         for (name, reason) in result.failures {
           print("  " + Term.yellow("!") + " Removal request for \(Catalog.modelSet(name)?.title ?? name): " + Term.dim(reason))
         }
-        removalComplete = result.complete
+        removalComplete = staying.isEmpty && result.complete
         if let deleted = result.deletedBytes {
           print("  " + (result.complete ? Term.green("✓") : Term.yellow("!")) + " Deleted " + Term.size(deleted))
         } else {
@@ -346,23 +353,32 @@ enum Commands {
 
   /// Undoes everything: the tweaks in the journal right away, then the
   /// profile, which macOS only lets the person remove.
-  static func revert() {
+  static func revert() -> Bool {
     header()
     let journal = Engine.loadJournal()
+    if let blocked = Engine.journalBlocked {
+      print("  " + Term.yellow("!") + " " + blocked)
+      return false
+    }
+    var complete = true
     let profileOn = Profile.installed().on
     guard profileOn || !journal.entries.isEmpty else {
       print("RemoveMacAI hasn't changed anything on this Mac, so there is nothing to undo.")
-      return
+      return true
     }
     if !journal.entries.isEmpty {
       let problems = Engine.revertAll()
       for p in problems { print("  " + Term.yellow("!") + " " + p) }
-      print(Term.green("✓") + " Settings changed outside the profile are back as they were")
+      complete = problems.isEmpty
     }
     if profileOn {
-      guard removeProfile() else { exit(1) }
+      guard removeProfile() else { return false }
       print(Term.dim("macOS downloads the models again when you turn a feature back on."))
     }
+    if complete && !journal.entries.isEmpty {
+      print(Term.green("✓") + " Settings changed outside the profile are back as they were")
+    }
+    return complete
   }
 
   /// Turns Apple Intelligence back on and keeps the other tweaks.

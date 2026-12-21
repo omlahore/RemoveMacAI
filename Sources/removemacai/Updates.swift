@@ -39,9 +39,9 @@ enum Updates {
 
     var errorDescription: String? {
       switch self {
-      case .status(403), .status(429): return "GitHub is limiting requests right now. Try again in a while."
-      case .status(let code): return "GitHub answered with HTTP \(code)."
-      case .notAVersion(let tag): return "The latest release is tagged \"\(tag)\", which isn't a version number."
+      case .status(403), .status(429): return String(localized: "GitHub is limiting requests right now. Try again in a while.")
+      case .status(let code): return String(localized: "GitHub answered with HTTP \(code).")
+      case .notAVersion(let tag): return String(localized: "The latest release is tagged \"\(tag)\", which isn't a version number.")
       }
     }
   }
@@ -51,8 +51,10 @@ enum Updates {
   static let label = "io.github.omlahore.removemacai.updates"
   static var weekly: Bool { FileManager.default.fileExists(atPath: Pro.agentPath(label)) }
 
-  static func setWeekly(_ on: Bool) {
-    if on { _ = Pro.install(label, arguments: ["updates"], weekly: true) } else { Pro.remove(label) }
+  static func setWeekly(_ on: Bool) -> String? {
+    let problem = on ? Pro.install(label, arguments: ["updates"], weekly: true) : nil
+    if !on || problem != nil { Pro.remove(label) }
+    return problem
   }
 
   /// Runs every Sunday: says once that a newer version is out.

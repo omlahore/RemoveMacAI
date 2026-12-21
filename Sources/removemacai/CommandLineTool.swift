@@ -7,7 +7,8 @@ enum CommandLineTool {
 
   /// Links path to the binary after one password prompt.
   static func link(to binary: String, prompt: String) -> Shell.Result {
-    Shell.admin(commands(linking: binary, at: path), prompt: prompt)
+    if let problem = Pro.persistentProblem(binary) { return .init(status: 1, output: problem) }
+    return Shell.admin(commands(linking: binary, at: path), prompt: prompt)
   }
 
   /// Checks again as root, since ln -f would delete a file that appeared after the app looked.

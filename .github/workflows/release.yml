@@ -12,20 +12,26 @@ permissions:
 jobs:
   release:
     runs-on: macos-26
-    env:
-      HAS_SIGNING: ${{ secrets.DEVELOPER_ID_P12 != '' }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Build
-        run: swift build -c release --arch arm64
-      - name: Self-test
-        run: "$(swift build -c release --arch arm64 --show-bin-path)/removemacai selftest"
+      - name: Require signing and notarization secrets
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          for name in DEVELOPER_ID_P12 NOTARY_KEY NOTARY_KEY_ID NOTARY_ISSUER; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing $name. Releases require Developer ID signing and notarization."
+              exit 1
+            fi
+          done
       - name: Import Developer ID certificate
-        if: env.HAS_SIGNING == 'true'
         env:
           DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
           DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
         run: |
+          trap 'rm -f "$RUNNER_TEMP/cert.p12"' EXIT
           keychain="$RUNNER_TEMP/signing.keychain-db"
           password="$(uuidgen)"
           security create-keychain -p "$password" "$keychain"
@@ -37,35 +43,61 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
           identity="$(security find-identity -v -p codesigning "$keychain" | awk -F'"' '/Developer ID Application/ {print $2; exit}')"
+          if [[ -z "$identity" ]]; then
+            echo "::error::No Developer ID Application signing identity was found. Release stopped."
+            exit 1
+          fi
           echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+      - name: Build
+        run: swift build -c release --arch arm64
+      - name: Self-test
+        run: "$(swift build -c release --arch arm64 --show-bin-path)/removemacai selftest"
       - name: Package
         env:
           NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
           NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
           NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
         run: |
+          if [[ -z "${SIGN_IDENTITY:-}" ]]; then
+            echo "::error::No Developer ID Application signing identity is set. Release stopped."
+            exit 1
+          fi
+          trap 'rm -f "$RUNNER_TEMP/notary.p8"' EXIT
           mkdir -p stage dist
           cp "$(swift build -c release --arch arm64 --show-bin-path)/removemacai" LICENSE THIRD-PARTY-NOTICES.md stage/
-          if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-            codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" stage/removemacai
-          fi
+          codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" stage/removemacai
           COPYFILE_DISABLE=1 tar -czf dist/removemacai-darwin-arm64.tar.gz -C stage removemacai LICENSE THIRD-PARTY-NOTICES.md
           tools/build-app.sh
           ditto -c -k --keepParent .build/RemoveMacAI.app dist/RemoveMacAI.zip
-          if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-            printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
-            notary=(--key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait)
-            xcrun notarytool submit dist/RemoveMacAI.zip "${notary[@]}"
-            xcrun stapler staple .build/RemoveMacAI.app
-            rm dist/RemoveMacAI.zip
-            ditto -c -k --keepParent .build/RemoveMacAI.app dist/RemoveMacAI.zip
-            ditto -c -k stage/removemacai "$RUNNER_TEMP/cli.zip"
-            xcrun notarytool submit "$RUNNER_TEMP/cli.zip" "${notary[@]}"
-            rm "$RUNNER_TEMP/notary.p8"
-          fi
+          printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          notary=(--key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait)
+          xcrun notarytool submit dist/RemoveMacAI.zip "${notary[@]}"
+          xcrun stapler staple .build/RemoveMacAI.app
+          rm dist/RemoveMacAI.zip
+          ditto -c -k --keepParent .build/RemoveMacAI.app dist/RemoveMacAI.zip
+          ditto -c -k stage/removemacai "$RUNNER_TEMP/cli.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/cli.zip" "${notary[@]}"
           cd dist
           shasum -a 256 removemacai-darwin-arm64.tar.gz > removemacai-darwin-arm64.tar.gz.sha256
           shasum -a 256 RemoveMacAI.zip > RemoveMacAI.zip.sha256
+      - name: Verify release signatures and notarization
+        run: |
+          verified="$(mktemp -d "$RUNNER_TEMP/verified.XXXXXXXX")"
+          trap 'rm -rf "$verified"' EXIT
+          ditto -x -k dist/RemoveMacAI.zip "$verified"
+          tar -xzf dist/removemacai-darwin-arm64.tar.gz -C "$verified"
+          for target in "$verified/RemoveMacAI.app" "$verified/removemacai"; do
+            codesign --verify --strict "$target"
+            signature="$(codesign --display --verbose=4 "$target" 2>&1)"
+            team="$(printf '%s\n' "$signature" | awk -F= '$1 == "TeamIdentifier" {print $2}')"
+            if [[ "$team" != "5JN4F76YY4" ]] || ! printf '%s\n' "$signature" | grep -q '^Authority=Developer ID Application:'; then
+              echo "::error::$target must be signed with Developer ID team 5JN4F76YY4. Release stopped."
+              exit 1
+            fi
+          done
+          spctl --assess --type execute --verbose=2 "$verified/RemoveMacAI.app"
+          xcrun stapler validate "$verified/RemoveMacAI.app"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
         with:

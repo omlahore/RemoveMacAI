@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2
+
+- If a setting can't be put back, Undo now keeps it in the list so you can try again.
+- A change that failed or that you cancelled no longer shows up in Undo.
+- RemoveMacAI won't change anything if it can't save its undo history first.
+- If Pro can't put a setting back after a macOS update, it tries again at the next login.
+- The installer checks the new app before it replaces the old one, and keeps the old one if something goes wrong.
+- Storage only counts what it really moved to the Trash.
+- If your Pro subscription is paused, the app now shows a button to confirm it instead of asking you to buy it again.
+- The knowledge graph numbers update when you come back to the app.
+- Error messages about updates are now translated.
+
 ## 1.4.1
 
 - RemoveMacAI is now signed with an Apple Developer ID and notarized by Apple, so macOS doesn't stop you the first time you open it. If you're updating, macOS may ask for Full Disk Access one more time.

@@ -92,8 +92,11 @@ enum BackgroundItems {
     return items
   }
 
+  static var admin: ([String], String) -> Shell.Result = { Shell.admin($0, prompt: $1) }
+  static var items: () -> [BackgroundItem] = { scan() }
+
   static func disabled(in domain: String) -> Set<String> {
-    let out = Shell.run("/bin/launchctl", ["print-disabled", domain]).output
+    let out = Engine.launchctl(["print-disabled", domain]).output
     var labels = Set<String>()
     for line in out.split(separator: "\n") {
       let parts = line.components(separatedBy: "=>")
@@ -117,36 +120,57 @@ enum BackgroundItems {
 
   /// Switches items off or back on. Daemons share one administrator prompt.
   static func set(_ items: [BackgroundItem], disabled: Bool) -> [String] {
-    var journal = Engine.loadJournal()
-    if let blocked = Engine.journalBlocked { return [blocked] }
+    Engine.locked {
+      var journal = Engine.loadJournal()
+      if let blocked = Engine.journalBlocked { return [blocked] }
+      return set(items, disabled: disabled, journal: &journal)
+    }
+  }
+
+  private static func set(_ items: [BackgroundItem], disabled: Bool, journal: inout Engine.Journal) -> [String] {
     let labels = disabledLabels()
+    let recorded = Set(journal.entries.keys)
+    for item in items where disabled && journal.entries[item.id] == nil {
+      journal.entries[item.id] = .init(
+        tweak: item.id, date: Date(), previous: .background(disabled: isDisabled(item, labels)))
+    }
+    guard Engine.save(journal) else { return [Engine.saveProblem] }
     var problems: [String] = []
     var adminCommands: [String] = []
     for item in items {
-      if disabled, journal.entries[item.id] == nil {
-        journal.entries[item.id] = .init(
-          tweak: item.id, date: Date(), previous: .background(disabled: isDisabled(item, labels)))
-      }
-      let commands: [[String]] =
-        disabled
-        ? [["disable", item.target], ["bootout", item.target]]
-        : [["enable", item.target], ["bootstrap", item.domain, item.plist]]
       if item.system {
-        adminCommands += commands.map { (["/bin/launchctl"] + $0).map(Shell.quote).joined(separator: " ") + " || true" }
-      } else {
-        for args in commands { Shell.run("/bin/launchctl", args) }
+        let target = Shell.quote(item.target)
+        let first = "/bin/launchctl \(disabled ? "disable" : "enable") \(target)"
+        let next = disabled
+          ? "(/bin/launchctl bootout \(target) 2>/dev/null; for i in 1 2 3 4 5; do /bin/launchctl print \(target) >/dev/null 2>&1 || exit 0; /bin/sleep 1; done; exit 1)"
+          : "(/bin/launchctl print \(target) >/dev/null 2>&1 || /bin/launchctl bootstrap \(Shell.quote(item.domain)) \(Shell.quote(item.plist)))"
+        adminCommands.append("\(first) && \(next) || exit 1")
+        continue
       }
-      if !disabled { journal.entries[item.id] = nil }
+      let first = Engine.launchctl([disabled ? "disable" : "enable", item.target])
+      guard first.ok else { problems.append(first.output.trimmed); continue }
+      if disabled {
+        _ = Engine.launchctl(["bootout", item.target])
+        _ = stopped(item)
+      } else if !isLoaded(item) {
+        _ = Engine.launchctl(["bootstrap", item.domain, item.plist])
+      }
+      guard Engine.save(journal) else { return problems + [Engine.saveProblem] }
     }
     if !adminCommands.isEmpty {
-      let result = Shell.admin(adminCommands, prompt: String(localized: "RemoveMacAI needs your password to change background items for all users."))
+      let result = admin(adminCommands, String(localized: "RemoveMacAI needs your password to change background items for all users."))
       if !result.ok { problems.append(Shell.adminError(result)) }
     }
-    Engine.save(journal)
     let after = disabledLabels()
-    for item in items where isDisabled(item, after) != disabled {
-      problems.append("\(item.label) is still \(disabled ? "on" : "off")")
+    for item in items {
+      if disabled && !recorded.contains(item.id) && isDisabled(item, after) == isDisabled(item, labels) {
+        journal.entries[item.id] = nil
+      }
+      if isDisabled(item, after) != disabled || isLoaded(item) == disabled {
+        problems.append(String(localized: "Could not change background item \(item.label)."))
+      } else if !disabled { journal.entries[item.id] = nil }
     }
+    guard Engine.save(journal) else { return problems + [Engine.saveProblem] }
     return problems
   }
 
@@ -155,8 +179,13 @@ enum BackgroundItems {
   /// it is. Files another user owns share one administrator prompt; they land
   /// in the Trash without Finder's Put Back, as in Storage.
   static func trash(_ items: [BackgroundItem]) -> [String] {
+    Engine.locked { trashLocked(items) }
+  }
+
+  private static func trashLocked(_ items: [BackgroundItem]) -> [String] {
     var journal = Engine.loadJournal()
     if let blocked = Engine.journalBlocked { return [blocked] }
+    guard Engine.save(journal) else { return [Engine.saveProblem] }
     var problems: [String] = []
     var adminCommands: [String] = []
     let trash = Storage.home + "/.Trash"
@@ -188,7 +217,7 @@ enum BackgroundItems {
             + "echo \(Shell.quote("\(item.label) couldn't be stopped, so it stayed")) >&2; exit 1; fi; \(move)")
         continue
       }
-      Shell.run("/bin/launchctl", ["bootout", item.target])
+      _ = Engine.launchctl(["bootout", item.target])
       guard !isLoaded(item) else {
         problems.append("\(item.label) couldn't be stopped, so it stayed")
         continue
@@ -211,24 +240,35 @@ enum BackgroundItems {
         problems.append("\(item.label) is still in \((item.plist as NSString).deletingLastPathComponent)")
       }
     }
-    Engine.save(journal)
+    guard Engine.save(journal) else { return problems + [Engine.saveProblem] }
     return problems
   }
 
   /// Whether launchd still has the item loaded. Works for the system domain without a password.
   static func isLoaded(_ item: BackgroundItem) -> Bool {
-    Shell.run("/bin/launchctl", ["print", item.target]).ok
+    Engine.launchctl(["print", item.target]).ok
+  }
+
+  /// launchd can take a moment to unload an item after bootout returns.
+  static func stopped(_ item: BackgroundItem, tries: Int = 5) -> Bool {
+    for attempt in 0..<tries {
+      if attempt > 0 { Pro.pause(1) }
+      if !isLoaded(item) { return true }
+    }
+    return false
   }
 
   /// Undoes one journal entry, for revert-everything.
   static func revert(_ id: String, journal: inout Engine.Journal) -> [String] {
     guard let entry = journal.entries[id] else { return [] }
-    journal.entries[id] = nil
-    if case .background(let wasDisabled) = entry.previous, wasDisabled { return [] }
-    guard let item = scan().first(where: { $0.id == id }) else { return [] }
-    Engine.save(journal)
-    let problems = set([item], disabled: false)
-    journal = Engine.loadJournal()
-    return problems
+    if case .background(let wasDisabled) = entry.previous, wasDisabled {
+      journal.entries[id] = nil
+      return []
+    }
+    guard let item = items().first(where: { $0.id == id }) else {
+      journal.entries[id] = nil
+      return []
+    }
+    return set([item], disabled: false, journal: &journal)
   }
 }

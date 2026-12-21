@@ -13,7 +13,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens, and every change can be undone.
+Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens. Settings can be restored. Storage cleanup deletes snapshots and unavailable simulators right away.
 
 <p align="center">
   <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="Download for Mac" width="236" height="56"></a>
@@ -44,7 +44,7 @@ removemacai pro watch on
 removemacai pro clean on
 ```
 
-The key is checked with Polar once, when you activate it. A monthly key also asks you to press Confirm once a month, which checks it again. Apart from that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
+Activating a key sends the key and this Mac's name to Polar. A monthly key asks you to press Confirm once a month, which checks it again online. `removemacai pro deactivate` also needs the internet to free the activation for another Mac. Pro's other features work offline.
 
 ## Install
 
@@ -56,7 +56,7 @@ Open Terminal (Applications > Utilities), paste this line and press Return:
 curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app
 ```
 
-It downloads the latest release, checks its SHA-256 checksum, puts RemoveMacAI in Applications and opens it.
+It downloads the latest release, checks its SHA-256 checksum and code signature, puts RemoveMacAI in Applications and opens it. Set `REMOVEMACAI_DEST` to install in another folder. Set `REMOVEMACAI_URL` to use another release folder, including a `file://` URL.
 
 To download it yourself instead, get `RemoveMacAI.zip` from the [latest release](https://github.com/omlahore/RemoveMacAI/releases/latest), unzip it and drag RemoveMacAI to Applications. Apple has notarized the app, so macOS opens it after you click Open once.
 
@@ -88,7 +88,7 @@ The app opens on Apple Intelligence alone. **Show More Tools** in the sidebar br
 | Section | What you can turn off or change |
 |---|---|
 | Apple Intelligence | Siri, Writing Tools, Genmoji, Image Playground, ChatGPT, summaries in Mail, Messages, Safari, Notes and notifications, inline predictions, Spatial Photos, Photos Clean Up, Xcode predictive completion. The models are deleted and blocked from downloading again. Keep any feature you use. |
-| Privacy | Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up suggestions, Safari search suggestions, Game Center, the personal knowledge graph |
+| Privacy | Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up suggestions, Safari search suggestions, Game Center. Viewing the personal knowledge graph count is free. Stopping the graph needs Pro. |
 | Annoyances | Clicking the wallpaper hiding every window, desktop widgets, the media keys, all Music launches (including AirPods; opt-in), iPhone Mirroring |
 | Apple apps | Apple Music in the Music app, the Book Store, unused Apple apps in the Dock |
 | Finder | File extensions, hidden files, the path and status bars, folders first, searching the current folder, the extension warning, `.DS_Store` files on network drives, emptying the Trash after 30 days, saving to your Mac instead of iCloud, the Library folder |
@@ -165,7 +165,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a folder that doesn't exist on Apple's own download server, so macOS can't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… or turn on the weekly check in the app, and to Polar when you activate a Pro key or confirm a monthly one.
+System Integrity Protection stays on, and nothing under `/System` is modified. RemoveMacAI has no analytics. It asks GitHub for the latest version number when you choose Check for Updates… or when the optional weekly check runs. It contacts Polar to activate or deactivate a Pro key and to confirm a monthly key. Activation sends the key and this Mac's name to Polar.
 
 ## What it doesn't do
 
@@ -200,13 +200,13 @@ The features listed above, apps that use Apple's on-device models (the Foundatio
 
 ## Requirements
 
-Apple silicon.
+macOS 15.1 or later on Apple silicon.
 
 | macOS | Status |
 |---|---|
 | 27 | Supported, tested on 27.0. On 27.0.1, use 0.2.3 or later. |
 | 26 | Runs since 1.1.0. Most of the testing has been on 27. |
-| 15.1 and later (Sequoia) | In testing, use [1.2.0-beta.1](https://github.com/omlahore/RemoveMacAI/releases/tag/v1.2.0-beta.1). Spatial Photos isn't on 15, so it's left out there. |
+| 15.1 and later (Sequoia) | Supported since 1.2.0. Spatial Photos isn't on 15, so it's left out there. |
 | 15.0 and earlier | Not supported, Apple Intelligence starts in 15.1 |
 
 ## Uninstall

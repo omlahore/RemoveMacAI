@@ -60,7 +60,7 @@ enum Shell {
   static var inApp = false
 
   /// Quits and restarts processes that only read their settings at launch.
-  static func restart(_ names: [String]) {
+  static var restart: ([String]) -> Void = { names in
     for name in Set(names) { run("/usr/bin/killall", [name]) }
   }
 }

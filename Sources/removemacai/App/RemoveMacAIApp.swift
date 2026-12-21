@@ -19,6 +19,7 @@ struct RemoveMacAIApp: App {
         Button("About RemoveMacAI") { AppDelegate.showAbout() }
         Button("Check for Updates…") { AppDelegate.checkForUpdates() }
         Toggle("Check for updates every week", isOn: $model.weeklyUpdates)
+          .disabled(model.changingWeeklyUpdates)
       }
       CommandGroup(after: .appSettings) {
         Button("Install Command Line Tool…") { AppDelegate.installCommandLineTool() }
@@ -61,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #endif
   }
 
+  func applicationDidBecomeActive(_ notification: Notification) {
+    AppModel.shared?.loadKnowledgeGraph()
+  }
+
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
   /// Asks GitHub for the latest release, only when chosen from the menu.
@@ -91,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// never replaces a file there that isn't a link.
   static func installCommandLineTool() {
     guard let binary = Bundle.main.executablePath else { return }
+    if let problem = Pro.persistentProblem(binary) {
+      return message(String(localized: "The removemacai command wasn't installed."), problem)
+    }
     let path = CommandLineTool.path
     let fm = FileManager.default
     if let existing = try? fm.destinationOfSymbolicLink(atPath: path) {

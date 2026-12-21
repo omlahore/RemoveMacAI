@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-关闭 Mac 上的 Apple Intelligence，并删除它下载的模型。每项更改在执行前都会先列给你看，之后也都可以撤销。应用免费、开源，界面支持简体中文。
+关闭 Mac 上的 Apple Intelligence，并删除它下载的模型。每项更改在执行前都会先列给你看。设置可以恢复。清理储存空间时，快照和不可用的模拟器会立即删除，不会移到废纸篓。应用免费、开源，界面支持简体中文。
 
 <p align="center">
   <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="下载 Mac 版" width="236" height="56"></a>
@@ -59,7 +59,7 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 可以。听写是单独的设置，它的语音模型不会被删除。
 
 **RemoveMacAI 会联网吗？**
-它不收集任何数据。只有在你点击“检查更新…”时才会连接 GitHub，在你激活 Pro 密钥或确认月度密钥时才会连接 Polar。
+它不收集使用统计。点击“检查更新…”时，它会向 GitHub 查询最新版本号。开启每周检查后，它也会每周向 GitHub 查询版本号。激活 Pro 密钥时，它会把密钥和这台 Mac 的名称发送给 Polar。停用密钥和确认月度密钥也需要联网联系 Polar。Pro 的其他功能可以离线使用。
 
 ## RemoveMacAI Pro
 
@@ -67,7 +67,7 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 
 ## 系统要求
 
-搭载 Apple 芯片的 Mac，macOS 26 或 27。
+搭载 Apple 芯片的 Mac，运行 macOS 15.1 或更高版本。
 
 ## 卸载
 

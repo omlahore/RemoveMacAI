@@ -278,6 +278,9 @@ struct KnowledgeGraphHero: View {
         model.reviewing = true
       }
       .buttonStyle(.borderedProminent).controlSize(.large)
+    } else if Pro.load().paused() {
+      Button("Confirm Subscription") { model.page = .pro }
+        .buttonStyle(.borderedProminent).controlSize(.large)
     } else if Pro.forSale {
       Link("Stop It with Pro", destination: Pro.buyURL(from: "app-knowledge-graph"))
         .buttonStyle(.borderedProminent).controlSize(.large)
@@ -347,7 +350,10 @@ struct KnowledgeGraphPrivacyRow: View {
             .font(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
         }
         Spacer(minLength: 8)
-        if Pro.forSale {
+        if Pro.load().paused() {
+          Button("Confirm Subscription") { model.page = .pro }
+            .buttonStyle(.borderedProminent)
+        } else if Pro.forSale {
           Link("Stop It with Pro", destination: Pro.buyURL(from: "app-privacy-knowledge-graph"))
             .buttonStyle(.borderedProminent)
         }

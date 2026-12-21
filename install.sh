@@ -29,7 +29,31 @@ if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != "1" ]; then
 fi
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+work=""
+staged=""
+committed=0
+cleanup() {
+  status=$?
+  set +e
+  trap - EXIT
+  trap '' HUP INT TERM
+  if [ -n "$work" ]; then
+    if [ "$committed" = 0 ] && { [ -e "$work/RemoveMacAI.app" ] || [ -L "$work/RemoveMacAI.app" ]; }; then
+      if ! { rm -rf "$dest/RemoveMacAI.app" && mv "$work/RemoveMacAI.app" "$dest/RemoveMacAI.app"; }; then
+        echo "Could not restore the old app. It is saved at $work/RemoveMacAI.app." >&2
+        rm -rf "$staged" "$tmp"
+        exit 1
+      fi
+    fi
+    rm -rf "$staged" "$work"
+  fi
+  rm -rf "$tmp"
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Downloads a release file and its checksum, and stops unless they match.
 fetch() {
@@ -43,14 +67,51 @@ fetch() {
   fi
 }
 
+app_running() {
+  if pgrep -U "$(id -u)" -x RemoveMacAI >/dev/null; then
+    return 0
+  else
+    result=$?
+    if [ "$result" != 1 ]; then
+      echo "Could not check whether RemoveMacAI is running." >&2
+      exit "$result"
+    fi
+    return 1
+  fi
+}
+
 if [ "${1:-}" = "app" ]; then
   fetch RemoveMacAI.zip
   ditto -x -k "$tmp/RemoveMacAI.zip" "$tmp/app"
-  dest="/Applications"
-  [ -w "$dest" ] || dest="$HOME/Applications"
+  dest="${REMOVEMACAI_DEST:-/Applications}"
+  if [ -z "${REMOVEMACAI_DEST:-}" ] && [ ! -w "$dest" ]; then
+    dest="$HOME/Applications"
+  fi
   mkdir -p "$dest"
-  rm -rf "$dest/RemoveMacAI.app"
-  ditto "$tmp/app/RemoveMacAI.app" "$dest/RemoveMacAI.app"
+  work="$(mktemp -d "$dest/.RemoveMacAI.XXXXXXXX")"
+  staged="$work.app"
+  ditto "$tmp/app/RemoveMacAI.app" "$staged"
+  codesign --verify --strict "$staged"
+  if app_running; then
+    osascript -e 'tell application id "io.github.omlahore.removemacai.app" to quit' || true
+    remaining=30
+    while app_running; do
+      if [ "$remaining" = 0 ]; then
+        echo "RemoveMacAI is still running. Quit it and run the installer again." >&2
+        exit 1
+      fi
+      sleep 1
+      remaining=$((remaining - 1))
+    done
+  fi
+  if [ -e "$dest/RemoveMacAI.app" ] || [ -L "$dest/RemoveMacAI.app" ]; then
+    mv "$dest/RemoveMacAI.app" "$work/RemoveMacAI.app"
+  fi
+  if ! mv "$staged" "$dest/RemoveMacAI.app"; then
+    echo "Could not install the new app. Restoring the old app." >&2
+    exit 1
+  fi
+  committed=1
   echo "Installed $dest/RemoveMacAI.app"
   open "$dest/RemoveMacAI.app"
   exit 0

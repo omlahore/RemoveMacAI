@@ -4,6 +4,16 @@ import UAF
 /// Checks the parts that must never go wrong, runnable without Xcode:
 /// `removemacai selftest`. Touches nothing on the system.
 func selfTest() -> Bool {
+  let isolated = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)")
+  let original = (Engine.folder, Pro.agentsFolder, Shell.restart)
+  Engine.folder = isolated
+  Pro.agentsFolder = isolated.appendingPathComponent("agents").path
+  Shell.restart = { _ in }
+  defer {
+    (Engine.folder, Pro.agentsFolder, Shell.restart) = original
+    Engine.journalBlocked = nil
+    try? FileManager.default.removeItem(at: isolated)
+  }
   var failed = 0
   func check(_ ok: Bool, _ what: String) {
     print((ok ? Term.green("pass ") : Term.red("FAIL ")) + what)
@@ -95,6 +105,13 @@ func selfTest() -> Bool {
   let split = try? Models.matching(all) { $0 == Catalog.spatialModels ? "com.apple.something.else" : types[$0] }
   check(split?.matched == all.filter { $0 != Catalog.spatialModels } && split?.skipped.map { $0.0 } == [Catalog.spatialModels],
     "a set this macOS describes differently is left alone and the rest still go")
+  check(!Commands.deleteModels(["test"], step: "test", available: { true },
+    matching: { _ in ([], [("test", "incompatible")]) }, total: { _ in 0 }),
+    "skipped model sets keep removal incomplete even when no matched models remain")
+  check(!Commands.deleteModels(["test", "other"], step: "test", available: { true },
+    matching: { _ in (["other"], [("test", "incompatible")]) }, total: { _ in 10 },
+    remove: { _, before in ModelRemovalResult(before: before, after: 0, failures: [], verified: true) }),
+    "successful removal of matched sets does not hide skipped sets")
   let missing = try? Models.matching(all) { _ in nil }
   check(missing?.matched.isEmpty == true && missing?.skipped.count == all.count,
     "sets this macOS does not have are left alone")
@@ -412,7 +429,8 @@ func selfTest() -> Bool {
   check(Storage.isAppleCache("/x/com.apple.Safari") && Storage.isAppleCache("/x/CloudKit")
     && Storage.isAppleCache("/x/GeoServices") && !Storage.isAppleCache("/x/Homebrew")
     && !Storage.isAppleCache("/x/com.google.Chrome"), "macOS caches without the com.apple. prefix are left alone")
-  check(Storage.soundLibraryUsers(["com.apple.finder": "Finder", "com.example.missing": "Missing"]) == ["Finder"],
+  check(Storage.soundLibraryUsers(["com.apple.finder": "Finder", "com.example.missing": "Missing"],
+    installed: { $0 == "com.apple.finder" }) == ["Finder"],
     "apps that share the sound library are found by bundle identifier")
   let updater = BackgroundItem(label: "com.google.GoogleUpdater.wake", plist: "",
     program: "/Users/x/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater.app/Contents/MacOS/GoogleUpdater",
@@ -433,6 +451,21 @@ func selfTest() -> Bool {
   let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)")
   try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
   Engine.folder = scratch
+  check(Engine.loadJournal().entries.isEmpty && Engine.journalBlocked == nil,
+    "only a missing journal starts empty")
+  var excludesOtherWriter = false
+  _ = Engine.locked {
+    let other = open(scratch.appendingPathComponent("journal.lock").path, O_RDWR)
+    if other >= 0 {
+      excludesOtherWriter = flock(other, LOCK_EX | LOCK_NB) != 0 && errno == EWOULDBLOCK
+      close(other)
+    }
+    return []
+  }
+  let released = open(scratch.appendingPathComponent("journal.lock").path, O_RDWR)
+  check(excludesOtherWriter && released >= 0 && flock(released, LOCK_EX | LOCK_NB) == 0,
+    "journal writers exclude one another and release the lock after returning")
+  if released >= 0 { close(released) }
   for _ in 0..<2 {
     try? Data("garbage".utf8).write(to: Engine.journalURL)
     _ = Engine.loadJournal()
@@ -446,9 +479,37 @@ func selfTest() -> Bool {
     _ = Engine.loadJournal()
     Engine.save(Engine.Journal())
     check(Engine.journalBlocked != nil && (try? Data(contentsOf: Engine.journalURL)) == Data("garbage".utf8)
-      && Engine.runLocal(Plan()) == [Engine.journalBlocked!],
+      && !Engine.runLocal(Plan()).isEmpty,
       "a journal that can't be moved aside is never overwritten and blocks changes")
     try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scratch.path)
+  }
+  try? FileManager.default.removeItem(at: Engine.journalURL)
+  try? FileManager.default.createDirectory(at: Engine.journalURL, withIntermediateDirectories: false)
+  _ = Engine.loadJournal()
+  check(Engine.journalBlocked != nil && !Engine.runLocal(Plan()).isEmpty && !Engine.revertAll().isEmpty,
+    "a journal read error blocks Apply and Undo Everything")
+  try? FileManager.default.removeItem(at: Engine.journalURL)
+  _ = Engine.loadJournal()
+  if getuid() != 0 {
+    Engine.save(Engine.Journal())
+    try? FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: Engine.journalURL.path)
+    _ = Engine.loadJournal()
+    check(Engine.journalBlocked != nil && !Engine.save(Engine.Journal()),
+      "an unreadable journal in a writable folder is never replaced")
+    try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: Engine.journalURL.path)
+    _ = Engine.loadJournal()
+    _ = Engine.locked { [] }
+    try? FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: scratch.path)
+    let realWrite = Engine.writePref
+    var writes = 0
+    Engine.writePref = { _, _, _, _ in writes += 1; return true }
+    var plan = Plan()
+    plan.apply = [Tweaks.tweak("path-bar")!]
+    check(!Engine.runLocal(plan).isEmpty && writes == 0,
+      "failed journal persistence stops before changing a preference")
+    Engine.writePref = realWrite
+    try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scratch.path)
+    _ = Engine.loadJournal()
   }
   try? FileManager.default.removeItem(at: scratch)
   Engine.folder = realFolder
@@ -535,6 +596,241 @@ func selfTest() -> Bool {
         && Engine.revert(tweak, journal: &journal).isEmpty && disabled == ["com.example.unrelated"],
         "a failed stop can be retried without overwriting the original enabled state")
     } catch { check(false, "Music launch lifecycle: \(error)") }
+  }
+
+  do {
+    let real = (Engine.folder, Engine.writePref, Engine.writeDock, Engine.dockTiles, Engine.setLibraryHidden,
+      Engine.launchctl, BackgroundItems.admin, BackgroundItems.items, Pro.agentsFolder, Pro.post, Pro.notify, Pro.restore)
+    Engine.folder = scratch
+    Pro.agentsFolder = scratch.appendingPathComponent("agents").path
+    defer {
+      (Engine.folder, Engine.writePref, Engine.writeDock, Engine.dockTiles, Engine.setLibraryHidden,
+        Engine.launchctl, BackgroundItems.admin, BackgroundItems.items, Pro.agentsFolder, Pro.post, Pro.notify, Pro.restore) = real
+      Engine.journalBlocked = nil
+      try? FileManager.default.removeItem(at: scratch)
+    }
+    Engine.journalBlocked = nil
+    Engine.writePref = { _, _, _, _ in false }
+    Engine.writeDock = { _ in false }
+    Engine.setLibraryHidden = { _ in false }
+    Engine.launchctl = { _ in .init(status: 1, output: "test") }
+    for id in ["path-bar", "show-library"] {
+      var unchanged = Engine.Journal()
+      check(!Engine.apply(Tweaks.tweak(id)!, journal: &unchanged).isEmpty && unchanged.entries.isEmpty
+        && Engine.loadJournal().entries.isEmpty,
+        "a failed write that changed nothing leaves no undo entry: \(id)")
+    }
+    var unchangedService = Engine.Journal()
+    check(!Engine.disableService("selftest.service", tweak: "selftest", journal: &unchangedService).isEmpty
+      && unchangedService.entries.isEmpty && Engine.loadJournal().entries.isEmpty,
+      "a refused service change leaves no undo entry")
+    let dock = Tweaks.tweak("dock-apple-apps")!
+    let tile: [String: Any] = ["tile-data": ["bundle-identifier": "com.apple.Music"]]
+    Engine.dockTiles = { [tile] }
+    var dockJournal = Engine.Journal()
+    check(!Engine.apply(dock, journal: &dockJournal).isEmpty && dockJournal.entries.isEmpty,
+      "a failed Dock write does not record tiles that stayed in the Dock")
+    Engine.dockTiles = { [] }
+    let tileData = try! PropertyListSerialization.data(fromPropertyList: tile, format: .binary, options: 0)
+    dockJournal.entries[dock.changes[0].key] = .init(tweak: dock.id, date: Date(),
+      previous: .dock([.init(index: 0, plist: tileData), .init(index: 0, plist: tileData)]))
+    var restoredTiles = 0
+    Engine.writeDock = { restoredTiles = $0.count; return true }
+    check(Engine.revert(dock, journal: &dockJournal).isEmpty && restoredTiles == 1,
+      "undo restores a repeated Dock record only once")
+    Engine.writeDock = { _ in false }
+    for id in ["path-bar", "dock-apple-apps", "show-library"] {
+      let tweak = Tweaks.tweak(id)!
+      var journal = Engine.Journal()
+      for change in tweak.changes {
+        let previous: Engine.Journal.Previous
+        switch change {
+        case .dockRemove: previous = .dock([])
+        case .showLibrary: previous = .hidden(true)
+        default: previous = .pref(nil)
+        }
+        journal.entries[change.key] = .init(tweak: id, date: Date(), previous: previous)
+      }
+      check(!Engine.revert(tweak, journal: &journal).isEmpty && journal.entries.count == tweak.changes.count
+        && Engine.loadJournal().entries.count == tweak.changes.count,
+        "failed restoration retains every undo entry: \(id)")
+    }
+    Engine.save(Engine.Journal())
+    let punctuation = Tweaks.tweak("smart-punctuation")!
+    var partial = Engine.Journal()
+    for change in punctuation.changes {
+      partial.entries[change.key] = .init(tweak: punctuation.id, date: Date(), previous: .pref(.bool(true)))
+    }
+    Engine.save(partial)
+    var restoredKeys: [String] = []
+    Engine.writePref = { _, key, _, _ in restoredKeys.append(key); return restoredKeys.count == 1 }
+    check(!Engine.revertAll().isEmpty && Engine.loadJournal().entries.count == punctuation.changes.count - 1,
+      "partial undo keeps only failed preference entries")
+    let firstRestored = restoredKeys[0]
+    restoredKeys = []
+    Engine.writePref = { _, key, _, _ in restoredKeys.append(key); return true }
+    check(Engine.revertAll().isEmpty && !restoredKeys.contains(firstRestored) && Engine.loadJournal().entries.isEmpty,
+      "retrying Undo Everything never resets preferences already restored")
+    partial.entries[punctuation.changes[0].key] = nil
+    Engine.save(partial)
+    restoredKeys = []
+    Engine.writePref = { _, key, _, _ in restoredKeys.append(key); return false }
+    var partialRepair = Plan()
+    partialRepair.apply = [punctuation]
+    _ = Engine.runLocal(partialRepair, journaledOnly: true)
+    check(!restoredKeys.contains(firstRestored) && restoredKeys.count == punctuation.changes.count - 1,
+      "update repair leaves already undone parts of a tweak alone")
+    var retired = Engine.Journal()
+    retired.entries["pref:selftest:retired"] = .init(tweak: "retired-tweak", date: Date(), previous: .pref(.int(7)))
+    Engine.save(retired)
+    var restoredRetired = false
+    Engine.writePref = { domain, key, value, _ in
+      restoredRetired = domain == "selftest" && key == "retired" && value == .int(7)
+      return true
+    }
+    check(Engine.revertAll().isEmpty && restoredRetired && Engine.loadJournal().entries.isEmpty,
+      "Undo Everything restores recorded settings from retired tweaks")
+    Engine.save(Engine.Journal())
+    var stalePlan = Plan()
+    stalePlan.apply = [Tweaks.tweak("path-bar")!]
+    var staleWrites = 0
+    Engine.writePref = { _, _, _, _ in staleWrites += 1; return false }
+    check(Engine.runLocal(stalePlan, journaledOnly: true).isEmpty && staleWrites == 0,
+      "an update repair drops settings whose undo entries disappeared before it ran")
+    var itemOff = true
+    var loaded = false
+    let item = BackgroundItem(label: "selftest.daemon", plist: scratch.appendingPathComponent("daemon.plist").path,
+      program: "/test", system: true)
+    BackgroundItems.items = { [item] }
+    Engine.launchctl = { args in
+      if args.first == "print-disabled" { return .init(status: 0, output: itemOff ? "\"selftest.daemon\" => disabled" : "") }
+      return .init(status: loaded ? 0 : 1, output: "")
+    }
+    var journal = Engine.Journal()
+    journal.entries[item.id] = .init(tweak: item.id, date: Date(), previous: .background(disabled: false))
+    Engine.save(journal)
+    BackgroundItems.admin = { _, _ in .init(status: 1, output: "cancelled (-128)") }
+    itemOff = false
+    loaded = true
+    Engine.save(Engine.Journal())
+    check(!BackgroundItems.set([item], disabled: true).isEmpty && Engine.loadJournal().entries.isEmpty,
+      "cancelling a new background change leaves no undo record")
+    itemOff = true
+    loaded = false
+    Engine.save(journal)
+    check(!Engine.revertAll().isEmpty && Engine.loadJournal().entries[item.id] != nil,
+      "cancelling the background-item password prompt keeps the undo entry")
+    BackgroundItems.admin = { _, _ in itemOff = false; return .init(status: 1, output: "bootstrap failed") }
+    check(!Engine.revertAll().isEmpty && Engine.loadJournal().entries[item.id] != nil,
+      "a background item that was enabled but could not start remains undoable")
+    BackgroundItems.admin = { _, _ in itemOff = false; loaded = true; return .init(status: 0, output: "") }
+    check(Engine.revertAll().isEmpty && Engine.loadJournal().entries[item.id] == nil,
+      "retrying a background-item restore clears its entry only after it starts")
+    let other = BackgroundItem(label: "selftest.other", plist: scratch.appendingPathComponent("other.plist").path,
+      program: "/test", system: true)
+    journal.entries[other.id] = .init(tweak: other.id, date: Date(), previous: .background(disabled: false))
+    Engine.save(journal)
+    Engine.launchctl = { args in
+      if args.first == "print-disabled" { return .init(status: 0, output: "\"selftest.other\" => disabled") }
+      return .init(status: args.last == item.target ? 0 : 1, output: "")
+    }
+    BackgroundItems.admin = { _, _ in .init(status: 1, output: "other failed") }
+    let batchProblems = BackgroundItems.set([item, other], disabled: false)
+    check(!batchProblems.isEmpty && !batchProblems.contains(where: { $0.contains(item.label) })
+      && Engine.loadJournal().entries[item.id] == nil && Engine.loadJournal().entries[other.id] != nil,
+      "a failed daemon batch clears successful undo entries and names only the failed item")
+    let local = Tweaks.tweak("path-bar")!
+    journal = Engine.Journal()
+    journal.entries[local.changes[0].key] = .init(tweak: local.id, date: Date(), previous: .pref(nil))
+    Engine.save(journal)
+    var state = Pro.State()
+    state.key = "test"
+    state.activation = "test-activation"
+    state.watch = true
+    state.lastBuild = "older"
+    Pro.save(state)
+    var notices = 0
+    var restores = 0
+    Pro.notify = { _ in notices += 1 }
+    Pro.restore = { _ in restores += 1; return ["test failure"] }
+    var snapshot = Snapshot()
+    snapshot.profile = Profile.Installed()
+    Pro.check(snapshot: snapshot, stateOf: { _ in .notApplied })
+    Pro.check(snapshot: snapshot, stateOf: { _ in .notApplied })
+    check(restores == 2 && notices == 1 && Pro.load().lastBuild == "older",
+      "failed update repairs retry next login without repeating the same notification")
+    Pro.restore = { _ in restores += 1; return [] }
+    Pro.check(snapshot: snapshot, stateOf: { _ in .notApplied })
+    Pro.check(snapshot: snapshot, stateOf: { _ in .notApplied })
+    check(restores == 3 && Pro.load().lastBuild == Pro.build && Pro.load().lastFailure == nil,
+      "only a successful update repair marks the build handled")
+    Engine.save(Engine.Journal())
+    for status in [429, 500, 403, 200, 204, 404] {
+      Pro.save(state)
+      Pro.post = { _, _ in .success((status, [:])) }
+      let error = Pro.deactivate()
+      let accepted = (200..<300).contains(status) || status == 404
+      check(accepted ? error == nil && Pro.load().key == nil : error == .status(status) && Pro.load().key == state.key,
+        "deactivation preserves the key unless Polar accepts it: \(status)")
+    }
+    if getuid() != 0 {
+      var monthly = Pro.State()
+      monthly.key = "test"
+      monthly.activation = "test-activation"
+      monthly.confirmBy = Date(timeIntervalSince1970: 1)
+      Pro.save(monthly)
+      try? FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: scratch.path)
+      Pro.post = { _, _ in .success((200, ["status": "granted"])) }
+      check(Pro.confirm() != nil && Pro.load() == monthly,
+        "a failed confirmation save reports failure and preserves the saved credentials")
+      var released = false
+      Pro.post = { action, body in
+        if action == "deactivate" { released = body["activation_id"] == "new-activation" }
+        return .success((200, ["id": "new-activation"]))
+      }
+      check(Pro.activate("new-key") != nil && released && Pro.load() == monthly,
+        "a failed activation save releases the new Polar activation and preserves the existing key")
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scratch.path)
+    }
+    let translocated = "/private/var/folders/test/AppTranslocation/id/d/RemoveMacAI.app/Contents/MacOS/RemoveMacAI"
+    let temporary = "/private/tmp/installer/removemacai"
+    for (path, installer) in [(translocated, false), (temporary, true), ("/repo/.build/release/removemacai", false)] {
+      let before = Pro.load()
+      check(Pro.install(Pro.watchLabel, arguments: ["pro", "check"], weekly: false, binary: path, installer: installer) != nil
+        && !FileManager.default.fileExists(atPath: Pro.agentPath(Pro.watchLabel)) && Pro.load() == before,
+        "temporary executables cannot install agents or save enabled state: \(path)")
+    }
+    check(!CommandLineTool.link(to: translocated, prompt: "test").ok,
+      "a translocated executable cannot install the command line link")
+    check(Pro.persistentProblem("/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI", installer: false) == nil
+      && Pro.persistentProblem(Pro.stable("/opt/homebrew/Cellar/removemacai/1.4.1/bin/removemacai"), installer: false) == nil,
+      "installed apps and stable Homebrew executables can host agents")
+    Engine.launchctl = { _ in .init(status: 1, output: "bootstrap failed") }
+    Pro.save(Pro.State())
+    let installedBinary = scratch.appendingPathComponent("installed/removemacai").path
+    check(Pro.setWatch(true, binary: installedBinary) != nil && !Pro.load().watch
+      && !FileManager.default.fileExists(atPath: Pro.agentPath(Pro.watchLabel)),
+      "failed watch installation restores disabled settings and removes the new agent")
+    check(Pro.setWeeklyClean(Pro.cleanable, binary: installedBinary) != nil && Pro.load().weeklyClean.isEmpty
+      && !FileManager.default.fileExists(atPath: Pro.agentPath(Pro.cleanLabel)),
+      "failed weekly installation restores disabled settings and removes the new agent")
+    let oldAgent = Data("old agent".utf8)
+    try? oldAgent.write(to: URL(fileURLWithPath: Pro.agentPath(Pro.watchLabel)))
+    check(Pro.install(Pro.watchLabel, arguments: ["pro", "check"], weekly: false, binary: installedBinary, installer: false) != nil
+      && (try? Data(contentsOf: URL(fileURLWithPath: Pro.agentPath(Pro.watchLabel)))) == oldAgent,
+      "failed agent replacement preserves its previous file")
+    let pause = Pro.pause
+    var waits = 0
+    var lockNotices: [String] = []
+    Pro.pause = { _ in waits += 1 }
+    Pro.notify = { lockNotices.append($0) }
+    Engine.folder = scratch.appendingPathComponent("blocked")
+    try? Data("not a folder".utf8).write(to: Engine.folder)
+    Pro.keepKnowledgeGraph(tries: 2)
+    check(waits == 0 && lockNotices == [Engine.saveProblem],
+      "a login-check lock failure reports the history problem without waiting or claiming the graph is on")
+    Engine.folder = scratch
+    Pro.pause = pause
   }
 
   // Partly applied tweaks are the person's own settings until they ask.
@@ -653,12 +949,13 @@ func selfTest() -> Bool {
   check(Pro.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
 
   do {
-    let real = (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService)
+    let real = (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService, Engine.folder, Pro.pause)
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)").path
     defer {
       try? FileManager.default.removeItem(atPath: root)
-      (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService) = real
+      (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService, Engine.folder, Pro.pause) = real
     }
+    Engine.folder = URL(fileURLWithPath: root + "/journal")
     (KnowledgeGraph.folder, KnowledgeGraph.entities) = (root, root + "/entities.sqlite3")
     (KnowledgeGraph.stopServices, KnowledgeGraph.startService) = ({}, {})
     check(KnowledgeGraph.state(journaled: false) == .notApplied, "a Mac without a knowledge graph shows the switch as off")
@@ -735,7 +1032,10 @@ func selfTest() -> Bool {
         resets += 1
         if resets == 1 { try? views.run("DROP TRIGGER removemacai_views_insert; DROP TRIGGER removemacai_views_update; UPDATE viewState SET enabledStatus = 0") }
       }
-      Pro.keepKnowledgeGraph(journaled: true, tries: 3)
+      var journal = Engine.Journal()
+      journal.entries[KnowledgeGraph.key] = .init(tweak: KnowledgeGraph.key, date: Date(), previous: .service(disabled: false))
+      Engine.save(journal)
+      Pro.keepKnowledgeGraph(tries: 3)
       Pro.pause = { Thread.sleep(forTimeInterval: $0) }
       check(resets == 2 && KnowledgeGraph.state(journaled: true) == .applied,
         "the knowledge graph switch is put back when macOS turns it on again after login")
@@ -749,7 +1049,20 @@ func selfTest() -> Bool {
         try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: root + "/views.db", contents: nil)
       }
-      check(KnowledgeGraph.revert().isEmpty && started && !FileManager.default.fileExists(atPath: root + "/graph.db")
+      var undone = false
+      var pauses = 0
+      var appliedAfterUndo = false
+      KnowledgeGraph.stopServices = { if undone { appliedAfterUndo = true } }
+      Pro.pause = { _ in
+        pauses += 1
+        var plan = Plan()
+        plan.revert = [Tweaks.tweak(KnowledgeGraph.key)!]
+        undone = Engine.runLocal(plan).isEmpty
+      }
+      Pro.keepKnowledgeGraph(tries: 3)
+      check(undone && pauses == 1 && !appliedAfterUndo && Engine.loadJournal().entries[KnowledgeGraph.key] == nil,
+        "the login checker rereads the journal after waiting and never reapplies an undone graph switch")
+      check(started && !FileManager.default.fileExists(atPath: root + "/graph.db")
         && KnowledgeGraph.state(journaled: false) == .notApplied,
         "undoing the knowledge graph switch makes macOS build it again")
     } catch { check(false, "the knowledge graph switch: \(error)") }

@@ -60,8 +60,11 @@ enum Storage {
 
   /// The sound library apps installed anywhere Launch Services knows of,
   /// including an external disk.
-  static func soundLibraryUsers(_ apps: [String: String] = soundLibraryApps) -> [String] {
-    apps.filter { !NSWorkspace.shared.urlsForApplications(withBundleIdentifier: $0.key).isEmpty }
+  static func soundLibraryUsers(
+    _ apps: [String: String] = soundLibraryApps,
+    installed: (String) -> Bool = { !NSWorkspace.shared.urlsForApplications(withBundleIdentifier: $0).isEmpty }
+  ) -> [String] {
+    apps.filter { installed($0.key) }
       .map(\.value).sorted()
   }
 
@@ -205,6 +208,7 @@ enum Storage {
     /// Items macOS protects, which nobody can move without turning protections off.
     var protected = 0
     var protectedBytes: Int64 = 0
+    var movedBytes: Int64 = 0
   }
 
   static func clean(_ items: [StorageItem]) -> CleanResult {
@@ -216,8 +220,10 @@ enum Storage {
       switch item.kind {
       case .files:
         for path in item.paths {
+          let bytes = size(path)
           do {
             try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
+            result.movedBytes += bytes
           } catch {
             guard FileManager.default.fileExists(atPath: path) else { continue }
             // Only things another user owns need an administrator. Something
@@ -239,10 +245,14 @@ enum Storage {
         for date in item.paths { adminCommands.append("/usr/bin/tmutil deletelocalsnapshots \(Shell.quote(date))") }
       }
     }
-    adminCommands = trashMoves(adminPaths, to: trash) + adminCommands
+    let moves = trashDestinations(adminPaths, to: trash).map { (source: $0.0, destination: $0.1, bytes: size($0.0)) }
+    adminCommands = moves.map { "/bin/mv -f \(Shell.quote($0.source)) \(Shell.quote($0.destination))" } + adminCommands
     if !adminCommands.isEmpty {
       let run = Shell.admin(adminCommands, prompt: String(localized: "RemoveMacAI needs your password to move items only an administrator can change."))
       if !run.ok { result.problems.append(Shell.adminError(run)) }
+    }
+    for move in moves where BackgroundItem.confirmedMissing(move.source) && FileManager.default.fileExists(atPath: move.destination) {
+      result.movedBytes += move.bytes
     }
     return result
   }
@@ -250,11 +260,15 @@ enum Storage {
   /// The moves run later, in one batch, so a name picked for one item isn't in
   /// the Trash yet. Each pick is reserved so a same-named item gets another.
   static func trashMoves(_ paths: [String], to trash: String) -> [String] {
+    trashDestinations(paths, to: trash).map { "/bin/mv -f \(Shell.quote($0.0)) \(Shell.quote($0.1))" }
+  }
+
+  static func trashDestinations(_ paths: [String], to trash: String) -> [(String, String)] {
     var reserved = Set<String>()
     return paths.map { path in
       let name = uniqueName((path as NSString).lastPathComponent, in: trash, avoiding: reserved)
       reserved.insert(name.lowercased())
-      return "/bin/mv -f \(Shell.quote(path)) \(Shell.quote(trash + "/" + name))"
+      return (path, trash + "/" + name)
     }
   }
 

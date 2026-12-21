@@ -30,6 +30,7 @@ enum Pro {
     var activation: String?
     var watch = false
     var lastBuild: String?
+    var lastFailure: String?
     var weeklyClean: [String] = []
     /// For a monthly key, when Pro pauses until the key is confirmed again.
     var confirmBy: Date?
@@ -46,6 +47,7 @@ enum Pro {
       activation = try c.decodeIfPresent(String.self, forKey: .activation)
       watch = try c.decodeIfPresent(Bool.self, forKey: .watch) ?? false
       lastBuild = try c.decodeIfPresent(String.self, forKey: .lastBuild)
+      lastFailure = try c.decodeIfPresent(String.self, forKey: .lastFailure)
       weeklyClean = try c.decodeIfPresent([String].self, forKey: .weeklyClean) ?? []
       confirmBy = try c.decodeIfPresent(Date.self, forKey: .confirmBy)
     }
@@ -58,9 +60,13 @@ enum Pro {
     return state
   }
 
-  static func save(_ state: State) {
-    try? FileManager.default.createDirectory(at: Engine.folder, withIntermediateDirectories: true)
-    if let data = try? JSONEncoder().encode(state) { try? data.write(to: url, options: .atomic) }
+  @discardableResult
+  static func save(_ state: State) -> String? {
+    do {
+      try FileManager.default.createDirectory(at: Engine.folder, withIntermediateDirectories: true)
+      try JSONEncoder().encode(state).write(to: url, options: .atomic)
+      return nil
+    } catch { return String(localized: "Could not save Pro settings.") }
   }
 
   static var unlocked: Bool { load().on() }
@@ -96,7 +102,10 @@ enum Pro {
       state.key = key
       state.activation = id
       state.confirmBy = monthly ? Date().addingTimeInterval(confirmEvery) : nil
-      save(state)
+      if let problem = save(state) {
+        _ = post("deactivate", ["key": key, "organization_id": organizationID, "activation_id": id])
+        return .refused(problem)
+      }
       return nil
     }
   }
@@ -129,13 +138,13 @@ enum Pro {
     case .failure(.ended):
       setWatch(false)
       setWeeklyClean([])
-      save(State())
+      if let problem = save(State()) { return .refused(problem) }
       return .ended
     case .failure(let error): return error
     case .success:
       state = load()
       state.confirmBy = Date().addingTimeInterval(confirmEvery)
-      save(state)
+      if let problem = save(state) { return .refused(problem) }
       return nil
     }
   }
@@ -152,17 +161,21 @@ enum Pro {
   static func deactivate() -> LicenseError? {
     let state = load()
     if let key = state.key, let activation = state.activation, forSale {
-      if case .failure(let error) = post("deactivate", ["key": key, "organization_id": organizationID, "activation_id": activation]) {
-        return error
+      switch post("deactivate", ["key": key, "organization_id": organizationID, "activation_id": activation]) {
+      case .failure(let error): return error
+      case .success(let (status, _)):
+        guard (200..<300).contains(status) || status == 404 else { return .status(status) }
       }
     }
     setWatch(false)
     setWeeklyClean([])
-    save(State())
+    if let problem = save(State()) { return .refused(problem) }
     return nil
   }
 
-  static func post(_ path: String, _ body: [String: String]) -> Result<(Int, [String: Any]), LicenseError> {
+  static var post: (String, [String: String]) -> Result<(Int, [String: Any]), LicenseError> = request
+
+  static func request(_ path: String, _ body: [String: String]) -> Result<(Int, [String: Any]), LicenseError> {
     var request = URLRequest(url: URL(string: "https://api.polar.sh/v1/customer-portal/license-keys/\(path)")!, timeoutInterval: 20)
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -187,7 +200,7 @@ enum Pro {
 
   static let watchLabel = "io.github.omlahore.removemacai.watch"
   static let cleanLabel = "io.github.omlahore.removemacai.clean"
-  static var agentsFolder: String { NSHomeDirectory() + "/Library/LaunchAgents" }
+  static var agentsFolder = NSHomeDirectory() + "/Library/LaunchAgents"
   static func agentPath(_ label: String) -> String { agentsFolder + "/" + label + ".plist" }
 
   /// The program the agents run: this binary, inside the app when there is one.
@@ -199,9 +212,20 @@ enum Pro {
     path.replacingOccurrences(of: #"/Cellar/removemacai/[^/]+/"#, with: "/opt/removemacai/", options: .regularExpression)
   }
 
+  static func persistentProblem(
+    _ path: String = binary, installer: Bool = ProcessInfo.processInfo.environment["REMOVEMACAI_UNDO"] != nil
+  ) -> String? {
+    if installer { return String(localized: "Install the RemoveMacAI app first, then open it again.") }
+    let components = URL(fileURLWithPath: path).resolvingSymlinksInPath().pathComponents
+    if components.contains("AppTranslocation") || components.contains(".build") {
+      return String(localized: "Move RemoveMacAI to Applications and open it again.")
+    }
+    return nil
+  }
+
   /// Points agents whose program is gone, such as after a Homebrew upgrade, at this one.
   static func repairAgents() {
-    guard getuid() != 0, ProcessInfo.processInfo.environment["REMOVEMACAI_UNDO"] == nil else { return }
+    guard getuid() != 0, persistentProblem() == nil else { return }
     for label in [watchLabel, cleanLabel, Updates.label] {
       guard let plist = NSDictionary(contentsOfFile: agentPath(label)), let program = plist["ProgramArguments"] as? [String],
         let old = program.first, !FileManager.default.fileExists(atPath: old)
@@ -217,13 +241,26 @@ enum Pro {
     return plist
   }
 
-  static func install(_ label: String, arguments: [String], weekly: Bool) -> String? {
+  static func install(
+    _ label: String, arguments: [String], weekly: Bool, binary: String = binary,
+    installer: Bool = ProcessInfo.processInfo.environment["REMOVEMACAI_UNDO"] != nil
+  ) -> String? {
+    if let problem = persistentProblem(binary, installer: installer) { return problem }
     try? FileManager.default.createDirectory(atPath: agentsFolder, withIntermediateDirectories: true)
+    let url = URL(fileURLWithPath: agentPath(label))
+    let previous = try? Data(contentsOf: url)
     let plist = agent(label: label, arguments: [binary] + arguments, weekly: weekly) as NSDictionary
     guard plist.write(toFile: agentPath(label), atomically: true) else { return String(localized: "Could not write \(agentPath(label)).") }
     _ = Engine.launchctl(["bootout", "gui/\(Engine.uid)/\(label)"])
     let run = Engine.launchctl(["bootstrap", "gui/\(Engine.uid)", agentPath(label)])
-    return run.ok ? nil : run.output.trimmed
+    if run.ok { return nil }
+    if let previous {
+      try? previous.write(to: url, options: .atomic)
+      _ = Engine.launchctl(["bootstrap", "gui/\(Engine.uid)", agentPath(label)])
+    } else {
+      try? FileManager.default.removeItem(at: url)
+    }
+    return run.output.trimmed.isEmpty ? String(localized: "Could not change background item \(label).") : run.output.trimmed
   }
 
   static func remove(_ label: String) {
@@ -232,22 +269,37 @@ enum Pro {
   }
 
   @discardableResult
-  static func setWatch(_ on: Bool) -> String? {
+  static func setWatch(_ on: Bool, binary: String = binary) -> String? {
+    if on, let problem = persistentProblem(binary) { return problem }
     var state = load()
+    let previous = state
     state.watch = on
     state.lastBuild = on ? build : nil
-    save(state)
-    if on { return install(watchLabel, arguments: ["pro", "check"], weekly: false) }
+    state.lastFailure = nil
+    if let problem = save(state) { return problem }
+    if on {
+      if let problem = install(watchLabel, arguments: ["pro", "check"], weekly: false, binary: binary) {
+        return save(previous) ?? problem
+      }
+      return nil
+    }
     if Engine.loadJournal().entries[KnowledgeGraph.key] == nil { remove(watchLabel) }
     return nil
   }
 
   @discardableResult
-  static func setWeeklyClean(_ ids: [String]) -> String? {
+  static func setWeeklyClean(_ ids: [String], binary: String = binary) -> String? {
+    if !ids.isEmpty, let problem = persistentProblem(binary) { return problem }
     var state = load()
+    let previous = state
     state.weeklyClean = ids.filter(cleanable.contains)
-    save(state)
-    if !state.weeklyClean.isEmpty { return install(cleanLabel, arguments: ["pro", "sweep"], weekly: true) }
+    if let problem = save(state) { return problem }
+    if !state.weeklyClean.isEmpty {
+      if let problem = install(cleanLabel, arguments: ["pro", "sweep"], weekly: true, binary: binary) {
+        return save(previous) ?? problem
+      }
+      return nil
+    }
     remove(cleanLabel)
     return nil
   }
@@ -284,45 +336,68 @@ enum Pro {
   /// macOS turns the knowledge graph's views back on at a restart, sometimes a
   /// minute or two after login, so this checks at every login and then a few
   /// more times over the next five minutes.
-  static func keepKnowledgeGraph(journaled: Bool = Engine.loadJournal().entries[KnowledgeGraph.key] != nil, tries: Int = 6) {
-    guard journaled else { return }
-    if KnowledgeGraph.access() == .denied {
-      notify(String(localized: "RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security."))
-      return
-    }
+  static func keepKnowledgeGraph(tries: Int = 6) {
     var failed = false
     for attempt in 0..<tries {
       if attempt > 0 { pause(60) }
-      failed = KnowledgeGraph.state(journaled: true) != .applied && !KnowledgeGraph.apply().isEmpty
+      var stopped = true
+      let problems = Engine.locked {
+        let journal = Engine.loadJournal()
+        if let problem = Engine.journalBlocked { return [problem] }
+        guard journal.entries[KnowledgeGraph.key] != nil else { stopped = true; return [] }
+        if KnowledgeGraph.access() == .denied {
+          stopped = true
+          return [String(localized: "RemoveMacAI can't check the personal knowledge graph. Give it Full Disk Access again in System Settings > Privacy & Security.")]
+        }
+        guard Engine.save(journal) else { stopped = true; return [Engine.saveProblem] }
+        stopped = false
+        return KnowledgeGraph.state(journaled: true) == .applied ? [] : KnowledgeGraph.apply()
+      }
+      if stopped {
+        if !problems.isEmpty { notify(problems.joined(separator: " ")) }
+        return
+      }
+      failed = !problems.isEmpty
     }
     if failed { notify(String(localized: "The personal knowledge graph is back on. Open RemoveMacAI to turn it off again.")) }
   }
 
+  static var restore: (Plan) -> [String] = { Engine.runLocal($0, journaledOnly: true) }
+
   /// Runs at login. After a macOS update, puts back the settings it reset and
   /// says when the profile needs approving again.
-  static func check() {
+  static func check(snapshot: Snapshot = Snapshot(), stateOf: ((Tweak) -> TweakState)? = nil) {
     var state = load()
     guard state.on() else { return }
     defer { keepKnowledgeGraph() }
     guard state.watch, state.lastBuild != build else { return }
-    let first = state.lastBuild == nil
-    state.lastBuild = build
-    save(state)
-    if first { return }
-    let snapshot = Snapshot()
-    let back = drifted(journaled: Set(Engine.loadJournal().entries.values.map(\.tweak)), state: snapshot.state)
+    if state.lastBuild == nil {
+      state.lastBuild = build
+      save(state)
+      return
+    }
+    let journal = Engine.loadJournal()
+    let back = drifted(journaled: Set(journal.entries.values.map(\.tweak)), state: stateOf ?? snapshot.state)
+    var problems = Engine.journalBlocked.map { [$0] } ?? []
     var lines: [String] = []
-    if !back.isEmpty {
+    if !back.isEmpty && problems.isEmpty {
       var plan = Plan()
       plan.apply = back
-      let problems = Engine.runLocal(plan)
-      lines.append(String(localized: "The macOS update reset \(back.count) of your settings, and RemoveMacAI put them back."))
-      if !problems.isEmpty { lines.append(String(localized: "Some didn't change. Open RemoveMacAI to see them.")) }
+      problems = restore(plan)
+      if problems.isEmpty {
+        lines.append(String(localized: "The macOS update reset \(back.count) of your settings, and RemoveMacAI put them back."))
+      }
     }
+    if !problems.isEmpty { lines.append(String(localized: "Some didn't change. Open RemoveMacAI to see them.")) }
     if snapshot.profile.stale {
       lines.append(String(localized: "This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off."))
     }
-    if !lines.isEmpty { notify(lines.joined(separator: " ")) }
+    let failure = build + "\n" + problems.sorted().joined(separator: "\n")
+    let tell = problems.isEmpty || state.lastFailure != failure
+    if problems.isEmpty { state.lastBuild = build; state.lastFailure = nil }
+    else { state.lastFailure = failure }
+    if let problem = save(state) { lines.append(problem) }
+    if tell && !lines.isEmpty { notify(lines.joined(separator: " ")) }
   }
 
   /// Only the paths this user owns, so the weekly clean-up never asks for a password.
@@ -350,13 +425,13 @@ enum Pro {
     let items = sweepable(state.weeklyClean)
     guard !items.isEmpty else { return }
     let result = Storage.clean(items)
-    let moved = items.reduce(Int64(0)) { $0 + $1.bytes } - result.protectedBytes
+    let moved = result.movedBytes
     if moved > 0 {
       notify(String(localized: "Moved \(Term.size(moved)) of files that rebuild themselves to the Trash. Empty the Trash to free the space."))
     }
   }
 
-  static func notify(_ text: String) {
+  static var notify: (String) -> Void = { text in
     let quoted = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     Shell.run("/usr/bin/osascript", ["-e", "display notification \"\(quoted)\" with title \"RemoveMacAI\""])
   }
@@ -375,6 +450,12 @@ enum Pro {
       print(Term.dim("Turn on what you want: removemacai pro watch on    removemacai pro clean on"))
       return true
     case "confirm":
+      let state = load()
+      guard state.key != nil else { Term.fail(String(localized: "No Pro key is activated on this Mac.")) }
+      guard state.confirmBy != nil else {
+        print(String(localized: "This Pro key does not need monthly confirmation."))
+        return true
+      }
       if let error = confirm() { Term.fail(error.localizedDescription) }
       print(Term.green("✓") + " Your subscription is on. RemoveMacAI asks again in a month.")
       return true

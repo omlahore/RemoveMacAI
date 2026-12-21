@@ -137,8 +137,8 @@ struct UpdatesQuestion: View {
         VStack(alignment: .trailing, spacing: 6) {
           Button("Check Every Week") {
             model.weeklyUpdates = true
-            asked = true
           }
+          .disabled(model.changingWeeklyUpdates)
           .buttonStyle(.borderedProminent)
           Button("No Thanks") { asked = true }
             .buttonStyle(.link)
@@ -672,7 +672,7 @@ struct StorageView: View {
             if let message = model.cleanMessage {
               VStack(alignment: .leading, spacing: 4) {
                 Text(message).foregroundStyle(.secondary)
-                if model.cleanThanks {
+                if model.cleanThanks && !Pro.unlocked {
                   Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
                 }
               }

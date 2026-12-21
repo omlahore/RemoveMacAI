@@ -100,8 +100,29 @@ final class AppModel {
     if !on, let page, page != .overview, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
   }
 
-  var weeklyUpdates = Updates.weekly {
-    didSet { Updates.setWeekly(weeklyUpdates) }
+  private var weeklyUpdatesEnabled = Updates.weekly
+  private(set) var changingWeeklyUpdates = false
+  var weeklyUpdates: Bool {
+    get { weeklyUpdatesEnabled }
+    set {
+      guard !changingWeeklyUpdates else { return }
+      changingWeeklyUpdates = true
+      Task.detached {
+        let problem = Updates.setWeekly(newValue)
+        let enabled = Updates.weekly
+        await MainActor.run {
+          self.weeklyUpdatesEnabled = enabled
+          self.changingWeeklyUpdates = false
+          if problem == nil && enabled { UserDefaults.standard.set(true, forKey: "UpdatesAsked") }
+          if let problem {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "RemoveMacAI couldn't check for updates.")
+            alert.informativeText = problem
+            alert.runModal()
+          }
+        }
+      }
+    }
   }
 
   func openWelcome() {
@@ -141,6 +162,7 @@ final class AppModel {
 
   func loadKnowledgeGraph() {
     guard let tweak = Tweaks.tweak(KnowledgeGraph.key), tweak.supported else { return }
+    journal = Engine.loadJournal()
     let journaled = journal.entries[KnowledgeGraph.key] != nil
     graphReads += 1
     let read = graphReads
@@ -202,6 +224,7 @@ final class AppModel {
   func isOn(_ tweak: Tweak) -> Bool { wanted.contains(tweak.id) }
 
   func toggle(_ tweak: Tweak, _ on: Bool) {
+    guard !on || tweak.changes != [.knowledgeGraph] || Pro.unlocked else { return }
     guard wanted.contains(tweak.id) != on else { return }
     touched.insert(tweak.id)
     if on { wanted.insert(tweak.id) } else { wanted.remove(tweak.id) }
@@ -221,7 +244,7 @@ final class AppModel {
   }
 
   func choose(_ preset: Preset) {
-    wanted.formUnion(Tweaks.preset(preset).map(\.id))
+    wanted.formUnion(Tweaks.preset(preset).filter { $0.changes != [.knowledgeGraph] || Pro.unlocked }.map(\.id))
     aiOff = true
   }
 
@@ -282,15 +305,34 @@ final class AppModel {
     cancelWait = false
     Task.detached(priority: .userInitiated) {
       var problems = Engine.runLocal(plan)
+      if Engine.journalBlocked != nil {
+        let outcome = RunState.finished(problems: problems, freed: nil)
+        await MainActor.run {
+          self.run = outcome
+          self.reload(resetChoices: true)
+        }
+        return
+      }
       var freed: Int64? = nil
+      var approved = true
       if let target = plan.profile {
-        await MainActor.run { self.run = .approveProfile(remove: target.isEmpty) }
         if !target.isEmpty {
-          do { try Profile.present(target) } catch { problems.append(String(localized: "Could not write the profile: \(String(describing: error))")) }
+          do { try Profile.present(target) } catch {
+            problems.append(String(localized: "Could not write the profile: \(String(describing: error))"))
+            let outcome = RunState.finished(problems: problems, freed: nil)
+            await MainActor.run {
+              self.run = outcome
+              self.reload(resetChoices: true)
+            }
+            return
+          }
           try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
-        await MainActor.run { Commands.openProfileSettings() }
-        let approved = await self.waitFor { target.isEmpty ? !Profile.installed().on : Profile.matches(target) }
+        await MainActor.run {
+          self.run = .approveProfile(remove: target.isEmpty)
+          Commands.openProfileSettings()
+        }
+        approved = await self.waitFor { target.isEmpty ? !Profile.installed().on : Profile.matches(target) }
         if !approved {
           problems.append(
             target.isEmpty
@@ -299,7 +341,8 @@ final class AppModel {
         }
       }
       // Models only go once the profile blocks their download.
-      if !plan.models.isEmpty && Profile.installed().ai {
+      if approved && !plan.models.isEmpty && Profile.installed().ai
+        && plan.profile.map({ Profile.matches($0) }) != false {
         await MainActor.run { self.run = .working("Deleting Apple Intelligence models") }
         let result = Self.deleteModels(plan.models)
         problems += result.problems
@@ -441,11 +484,8 @@ final class AppModel {
     Task.detached(priority: .userInitiated) {
       let result = Storage.clean(chosen)
       let items = Storage.scan()
-      let trashedIDs = chosen.filter { !$0.permanent }.map(\.id)
-      let trashedTotal = chosen.filter { !$0.permanent }.reduce(Int64(0)) { $0 + $1.bytes }
-      let left = items.filter { trashedIDs.contains($0.id) }.reduce(Int64(0)) { $0 + $1.bytes }
       var parts: [String] = []
-      if !trashedIDs.isEmpty { parts.append(String(localized: "Moved \(UISize.of(max(0, trashedTotal - left))) to the Trash. Empty the Trash to free the space.")) }
+      if result.movedBytes > 0 { parts.append(String(localized: "Moved \(UISize.of(result.movedBytes)) to the Trash. Empty the Trash to free the space.")) }
       let permanent = chosen.filter(\.permanent)
       if !permanent.isEmpty && result.problems.isEmpty {
         parts.append(String(localized: "Deleted \(permanent.map { L($0.title) }.joined(separator: L(" and ")))."))
@@ -458,7 +498,7 @@ final class AppModel {
       }
       if !result.problems.isEmpty { message += "\n" + result.problems.joined(separator: "\n") }
       let finalMessage = message
-      let thanks = result.problems.isEmpty && (trashedTotal - left > 0 || !permanent.isEmpty)
+      let thanks = result.problems.isEmpty && (result.movedBytes > 0 || !permanent.isEmpty)
       await MainActor.run {
         self.cleaning = false
         self.storage = items

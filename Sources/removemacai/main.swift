@@ -118,7 +118,6 @@ if args.isEmpty && Bundle.main.bundleURL.pathExtension == "app" || args.first ==
 }
 
 guard args.first == "selftest" || supportedOS else { Term.fail("RemoveMacAI needs macOS 15.1 or newer") }
-if args.first != "selftest" { Pro.repairAgents() }
 
 switch args.first {
 case "status":
@@ -135,7 +134,7 @@ case "off", nil:
 case "revert":
   args.removeFirst()
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }
-  Commands.revert()
+  exit(Commands.revert() ? 0 : 1)
 case "on":
   args.removeFirst()
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }

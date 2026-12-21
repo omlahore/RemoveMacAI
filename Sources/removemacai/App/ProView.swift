@@ -180,9 +180,11 @@ struct ProView: View {
           Toggle("Put settings back after macOS updates", isOn: Binding(
             get: { state.watch },
             set: { on in change { Pro.setWatch(on) } }))
+            .disabled(busy)
           Toggle("Clean up every Sunday", isOn: Binding(
             get: { !state.weeklyClean.isEmpty },
             set: { on in change { Pro.setWeeklyClean(on ? Pro.cleanable : []) } }))
+            .disabled(busy)
           Text("The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password.")
             .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -225,9 +227,12 @@ struct ProView: View {
     }
   }
 
-  func change(_ body: () -> String?) {
-    problem = body().map(localizedMessage)
-    state = Pro.load()
+  func change(_ body: @escaping @Sendable () -> String?) {
+    busy = true
+    Task.detached {
+      let error = body()
+      await MainActor.run { finish(error.map(localizedMessage)) }
+    }
   }
 
   func finish(_ error: String?) {

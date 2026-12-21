@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RemoveMacAI: turn off Apple Intelligence</title>
-<meta name="description" content="Turn off Apple Intelligence and delete its models, stop analytics, ads and pop-ups, and get disk space back. Free and open source, and every change can be undone.">
+<meta name="description" content="Turn off Apple Intelligence and delete its models, stop analytics, ads and pop-ups, and get disk space back. Free and open source. Settings can be restored.">
 <meta property="og:title" content="RemoveMacAI: turn off Apple Intelligence">
-<meta property="og:description" content="Turn off Apple Intelligence, analytics, ads and pop-ups. See every change first, undo any of it.">
+<meta property="og:description" content="Turn off Apple Intelligence, analytics, ads and pop-ups. See every change first. Restore settings when needed.">
 <meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
 <meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/">
 <meta name="twitter:card" content="summary_large_image">
@@ -225,7 +225,7 @@
     <div class="hero">
       <img class="icon" src="screens/icon.png" alt="RemoveMacAI app icon" width="112" height="112">
       <h1>Take Apple Intelligence off your Mac.</h1>
-      <p class="lede">RemoveMacAI turns off Apple Intelligence and deletes its models. The app starts with just that. If you want more, it can switch off Mac Analytics and personalized ads, fix small things like the wallpaper click that hides every window, and clear out old installers and caches. You see each change before it happens and can undo it later.</p>
+      <p class="lede">RemoveMacAI turns off Apple Intelligence and deletes its models. The app starts with just that. If you want more, it can switch off Mac Analytics and personalized ads, fix small things like the wallpaper click that hides every window, and clear out old installers and caches. You see each change before it happens. Settings can be restored. Storage cleanup deletes snapshots and unavailable simulators right away.</p>
       <p class="credit">Apple Intelligence removal builds on <a href="https://github.com/4evy/pared">pared</a> by 4evy.</p>
       <div class="ctas">
         <a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">
@@ -244,7 +244,7 @@
           <button class="copy" type="button">Copy</button>
         </div>
       </div>
-      <p class="meta">Free and open source. Needs macOS 27 and an Apple silicon Mac.</p>
+      <p class="meta">Free and open source. Needs macOS 15.1 or later on Apple silicon.</p>
       <p class="meta"><a href="macos-27-3.html">Updating to macOS 27.3? Read this first</a></p>
       <p class="meta"><a href="knowledge-graph.html">Turn off the personal knowledge graph</a> · <a href="de/" hreflang="de">Deutsch</a> · <a href="ja/" hreflang="ja">日本語</a></p>
     </div>
@@ -294,14 +294,14 @@
       <h2>All 40 settings</h2>
       <p class="intro">Start from one of the two presets or go through the settings one at a time. Each says what it changes and what you lose, which for most of them is nothing.</p>
       <div class="groups">
-        <div><h3>Privacy</h3><p>Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up and Safari suggestions, Game Center, the personal knowledge graph.</p></div>
+        <div><h3>Privacy</h3><p>Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up and Safari suggestions, Game Center. Viewing the personal knowledge graph count is free. Stopping the graph needs Pro.</p></div>
         <div><h3>Annoyances</h3><p>Clicking the wallpaper hiding every window, desktop widgets, the media keys, iPhone Mirroring.</p></div>
         <div><h3>Apple apps</h3><p>The Music app without the Apple Music store, Books without the Book Store, and the Apple apps you never open out of the Dock.</p></div>
         <div><h3>Finder</h3><p>Show file extensions, hidden files and the path bar, keep folders on top, stop .DS_Store files on network drives and empty the Trash after 30 days.</p></div>
         <div><h3>Dock and windows</h3><p>Hide recent apps, drop the auto-hide delay and the bouncing icons, and turn off window animations and the gaps between tiled windows.</p></div>
         <div><h3>Typing</h3><p>Turn off autocorrect, smart quotes and dashes, the double-space period and automatic capitals, and get key repeat back instead of the accent menu.</p></div>
         <div><h3>Background items</h3><p>Google's updater and the other helpers apps leave running in the background, each with its own switch.</p></div>
-        <div><h3>Storage</h3><p>Old macOS installers, aerial wallpaper videos, iPhone update files, Xcode leftovers, app caches and Time Machine snapshots. Files go to the Trash, so you can still change your mind.</p></div>
+        <div><h3>Storage</h3><p>Old macOS installers, aerial wallpaper videos, iPhone update files, Xcode leftovers, app caches, unavailable simulators and Time Machine snapshots. Most files go to the Trash. Snapshots and unavailable simulators are deleted right away and do not go to the Trash.</p></div>
       </div>
 
       <div class="pair">
@@ -329,7 +329,7 @@
 
     <section id="pro">
       <h2>RemoveMacAI Pro</h2>
-      <p class="intro">Everything above stays free. Pro keeps your Mac the way you set it up, for $49 once, $19 a year or $2.99 a month. Teams can cover up to ten Macs for $99 a year.</p>
+      <p class="intro">Apple Intelligence controls, other settings and manual storage cleanup stay free. Viewing the knowledge graph count is free too. Stopping the graph and scheduled tasks need Pro. Pro costs $49 once, $19 a year or $2.99 a month. Teams can cover up to ten Macs for $99 a year.</p>
       <div class="limits">
         <div class="limit">
           <h3>Settings come back after updates</h3>
@@ -341,7 +341,7 @@
         </div>
         <div class="limit">
           <h3>One key, three Macs</h3>
-          <p>Polar checks the key once, when you activate it, and a monthly key asks you to confirm it once a month. Apart from that Pro works offline, and you can move the key to another Mac. The team key works on ten.</p>
+          <p>Activation sends the key and this Mac's name to Polar. Confirming a monthly key and deactivating a key also need the internet. Pro's other features work offline. A key covers three Macs. The team key covers ten.</p>
         </div>
       </div>
       <div class="ctas">
@@ -361,8 +361,8 @@
           <p>They live on the sealed system volume, and removing them risks a Mac that won't start. RemoveMacAI quiets them instead and removes the optional apps Apple lets you delete.</p>
         </div>
         <div class="limit">
-          <h3>No data collection</h3>
-          <p>RemoveMacAI collects no data and goes online only to ask GitHub for new versions when you want it to, and to check a Pro key with Polar. The source is on GitHub, and every release is built from its tag with a provenance attestation.</p>
+          <h3>No analytics</h3>
+          <p>RemoveMacAI has no analytics. It asks GitHub for the latest version number when you check for updates or the optional weekly check runs. It contacts Polar to activate, confirm or deactivate a Pro key. Activation sends the key and this Mac's name. The source is on GitHub, and every release is built from its tag with a provenance attestation.</p>
         </div>
       </div>
     </section>
