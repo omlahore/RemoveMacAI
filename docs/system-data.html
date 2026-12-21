@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mac System Data too big? How to find and get back the space</title>
-<meta name="description" content="Why System Data is so large on macOS 27, how much of it is Apple Intelligence models, snapshots and caches, and how to see and clear each part.">
+<meta name="description" content="Why System Data is so large on a Mac, how to see the snapshots and caches in it, and how to clear them. Also how to get back the space Apple Intelligence takes.">
 <link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/system-data.html">
 <meta property="og:title" content="Mac System Data too big? How to find and get back the space">
-<meta property="og:description" content="Why System Data is so large on macOS 27, how much of it is Apple Intelligence models, snapshots and caches, and how to see and clear each part.">
+<meta property="og:description" content="Why System Data is so large on a Mac, how to see the snapshots and caches in it, and how to clear them. Also how to get back the space Apple Intelligence takes.">
 <meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
 <meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/system-data.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,14 +57,16 @@
   </header>
   <main>
     <h1>Why is System Data so big on my Mac?</h1>
-    <p class="lede">System Data is where macOS counts everything it doesn't put under Apps, Documents or Photos. On macOS 27 a large part of it can be Apple Intelligence models, local Time Machine snapshots and caches. Here is how to see each part and get the space back.</p>
+    <p class="lede">System Data is where macOS counts everything it doesn't put under Apps, Documents or Photos. A large part of it can be local Time Machine snapshots and caches. Here is how to see each part and get the space back, and how to remove the Apple Intelligence models, which macOS lists separately.</p>
 
     <h2>What System Data is made of</h2>
     <ul>
-      <li><strong>Apple Intelligence models.</strong> macOS downloads them to <code>/System/Library/AssetsV2</code>, in folders that start with <code>com_apple_MobileAsset_UAF</code>. Together they can take up to about 12 GB.</li>
       <li><strong>Local Time Machine snapshots.</strong> macOS keeps these on your disk between backups.</li>
       <li><strong>Caches and update files.</strong> App caches, iPhone and iPad update files, Xcode build data and old macOS installers.</li>
     </ul>
+
+    <h2>Apple Intelligence is a separate line</h2>
+    <p>System Settings, General, Storage lists Apple Intelligence on its own. macOS downloads its models to <code>/System/Library/AssetsV2</code>, in folders that start with <code>com_apple_MobileAsset_UAF</code>. Together they can take up to about 12 GB.</p>
 
     <h2>See how big each part is</h2>
     <p>These commands only read. Paste them into Terminal one at a time.</p>
