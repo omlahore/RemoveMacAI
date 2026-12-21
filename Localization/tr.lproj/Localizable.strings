@@ -56,16 +56,16 @@
 "See What Changed" = "Nelerin Değiştiğini Gör";
 "Done" = "Bitti";
 "Or start with a preset" = "Ya da hazır bir ayarla başlayın";
-"Review…" = "Gözden Geçir…";
+
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Apple Intelligence'ı kaldırma özelliği, 4evy'nin [pared](https://github.com/4evy/pared) projesi üzerine kuruludur.";
 "Overview" = "Genel Bakış";
 "Apple Intelligence is off" = "Apple Intelligence kapalı";
 "Apple Intelligence is partly off" = "Apple Intelligence kısmen kapalı";
 "Apple Intelligence is on" = "Apple Intelligence açık";
-"%@ of models out of %@ of storage" = "Modeller, %2$@ depolama alanının %1$@ kadarını kaplıyor";
+
 "Delete the Leftover Models…" = "Kalan Modelleri Sil…";
 "Change What's Kept On" = "Açık Kalacakları Değiştir";
-"Turn Off with Recommended Settings…" = "Önerilen Ayarlarla Kapat…";
+
 "Choose What to Turn Off" = "Neyin Kapatılacağını Seç";
 "You'll see every change first." = "Önce her değişikliği göreceksiniz.";
 "Turn off Apple Intelligence" = "Apple Intelligence'ı kapat";
@@ -122,19 +122,17 @@
 "Read the code on GitHub" = "Kodu GitHub'da okuyun";
 "How RemoveMacAI works" = "RemoveMacAI nasıl çalışır";
 "System Settings" = "Sistem Ayarları";
-"General" = "Genel";
+
 "General › Device Management" = "Genel › Aygıt Yönetimi";
-"Profiles" = "Profiller";
-"Downloaded" = "İndirilenler";
+
 "Select, then click −" = "Seçin, sonra − düğmesine tıklayın";
 "Double-click to review" = "Gözden geçirmek için çift tıklayın";
 "Remove “RemoveMacAI”?" = "“RemoveMacAI” kaldırılsın mı?";
 "“RemoveMacAI” wants to install" = "“RemoveMacAI” yüklemek istiyor";
-"Install…" = "Yükle…";
+
 "System Settings, General, Device Management. Select the RemoveMacAI profile and click the minus button to remove it." = "Sistem Ayarları, Genel, Aygıt Yönetimi. RemoveMacAI profilini seçin ve kaldırmak için eksi düğmesine tıklayın.";
 "System Settings, General, Device Management. Double-click the RemoveMacAI profile under Downloaded, then click Install." = "Sistem Ayarları, Genel, Aygıt Yönetimi. İndirilenler altındaki RemoveMacAI profiline çift tıklayın, sonra Yükle'ye tıklayın.";
-"Take Apple Intelligence off your Mac" = "Apple Intelligence'ı Mac'inizden kaldırın";
-"RemoveMacAI turns off the Apple Intelligence features you don't use, deletes the models they download, and tidies up other things macOS adds. It's free and open source." = "RemoveMacAI kullanmadığınız Apple Intelligence özelliklerini kapatır, indirdikleri modelleri siler ve macOS'un eklediği diğer şeyleri toparlar. Ücretsiz ve açık kaynaklıdır.";
+
 "How it works" = "Nasıl çalışır";
 "Three steps, and you can stop at any of them." = "Üç adım; herhangi birinde durabilirsiniz.";
 "Why does macOS ask for a profile?" = "macOS neden bir profil istiyor?";
@@ -174,13 +172,12 @@
 "It's in General › Device Management." = "Genel › Aygıt Yönetimi'nde.";
 "Click Install, then enter your password" = "Yükle'ye tıklayın, sonra parolanızı girin";
 "Settings changed" = "Değişen ayarlar";
-"See which ones" = "Hangileri olduğunu gör";
+
 "Browse settings" = "Ayarlara göz at";
 "Apps running in the background" = "Arka planda çalışan uygulamalar";
 "See what they are" = "Ne olduklarını gör";
 "Space you can get back" = "Geri kazanabileceğiniz alan";
-"Old installers and caches" = "Eski yükleyiciler ve önbellekler";
-"Check now" = "Şimdi denetle";
+
 "None" = "Yok";
 "Not checked" = "Denetlenmedi";
 "A preset adds to what's already applied and changes nothing until you review it." = "Hazır bir ayar, zaten uygulanmış olanlara eklenir ve siz gözden geçirene kadar hiçbir şeyi değiştirmez.";
@@ -386,11 +383,7 @@
 "Undo puts everything back" = "Geri Al her şeyi eski haline getirir";
 "System Integrity Protection stays on" = "Sistem Bütünlüğü Koruması açık kalır";
 "No account, no analytics" = "Hesap yok, analiz yok";
-"Wi-Fi" = "Wi-Fi";
-"Bluetooth" = "Bluetooth";
-"Network" = "Ağ";
-"Appearance" = "Görünüm";
-"Privacy & Security" = "Gizlilik ve Güvenlik";
+
 "I'll choose myself" = "Kendim seçeceğim";
 "Start with nothing selected and pick from the sidebar." = "Hiçbir şey seçili olmadan başlayın ve kenar çubuğundan seçin.";
 " and %@ of models" = " ve %@ boyutunda model";
@@ -401,7 +394,7 @@
 "You see the full list and how much space comes back. Nothing has changed yet." = "Listenin tamamını ve ne kadar yer açılacağını görürsünüz. Henüz hiçbir şey değişmedi.";
 "Approve" = "Onaylayın";
 "macOS asks you to install a profile in System Settings. Only you can make that click." = "macOS, Sistem Ayarları'nda bir profil yüklemenizi ister. O tıklamayı yalnızca siz yapabilirsiniz.";
-"Debloats macOS and can undo every change.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "macOS'u gereksiz yüklerden arındırır ve her değişikliği geri alabilir.\n\nApple Intelligence kısmı, Apple'ın varlık hizmetini ve model setlerini ilk kez haritalayan 4evy'nin pared projesi üzerine kuruludur.";
+"Changes macOS settings and can restore them.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "macOS ayarlarını değiştirir ve geri yükleyebilir.\n\nApple Intelligence kısmı, Apple'ın varlık hizmetini ve model setlerini ilk kez haritalayan 4evy'nin pared projesi üzerine kuruludur.";
 "Could not write the profile: %@" = "Profil yazılamadı: %@";
 "The profile is still installed. Remove RemoveMacAI in System Settings > General > Device Management." = "Profil hâlâ yüklü. RemoveMacAI'ı Sistem Ayarları > Genel > Aygıt Yönetimi'nden kaldırın.";
 "The profile wasn't approved, so the locked settings and Apple Intelligence didn't change." = "Profil onaylanmadı, bu yüzden kilitli ayarlar ve Apple Intelligence değişmedi.";
@@ -437,15 +430,14 @@
 "The removemacai command is installed." = "removemacai komutu yüklendi.";
 "Open a new Terminal window and run removemacai status." = "Yeni bir Terminal penceresi açın ve removemacai status komutunu çalıştırın.";
 "The removemacai command wasn't installed." = "removemacai komutu yüklenmedi.";
-"More tools, if you want them" = "İsterseniz daha fazla araç";
-"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "Analizleri ve reklamları durdurun, açılır pencereleri azaltın, Finder ve Dock ayarlarını değiştirin, diğer uygulamaların arka plan öğelerini kapatın ve disk alanı kazanın. Apple Intelligence'ı kaldırmak için bunların hiçbirine gerek yok.";
+
 "Show More Tools" = "Daha Fazla Aracı Göster";
 "Hide More Tools" = "Daha Fazla Aracı Gizle";
 "Install the new profile before you update macOS" = "macOS’i güncellemeden önce yeni profili yükleyin";
 "The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "Bu Mac’teki profil RemoveMacAI’ın eski bir sürümünden. Bu profille bir macOS güncellemesi yaklaşık 2 saat takılmış gibi görünebilir. Yenisini güncellemeden en az 3 saat önce yükleyin.";
 "Install the New Profile…" = "Yeni Profili Yükle…";
 "Read more on GitHub" = "GitHub'da daha fazlasını okuyun";
-"Turn Off Apple Intelligence…" = "Apple Intelligence'ı Kapat…";
+
 "Just Apple Intelligence" = "Yalnızca Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Özelliklerini kapatır ve modellerini siler. Mac'inizde başka hiçbir şey değişmez.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS bazı dosyalara erişimi engelledi. Tam Disk Erişimi, RemoveMacAI'ın bunları taşımasını sağlayabilir.";
@@ -454,11 +446,11 @@
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro, Mac'inizi kurduğunuz gibi tutar. Bir macOS güncellemesinden sonra güncellemenin sıfırladığı ayarları geri getirir ve her pazar kendiliğinden yeniden oluşan dosyaları Çöp Sepeti'ne taşır.";
 "License" = "Lisans";
-"License key" = "Lisans anahtarı";
+
 "Activate" = "Etkinleştir";
-"Get RemoveMacAI Pro" = "RemoveMacAI Pro'yu Edinin";
+
 "This Mac has %@ of those files right now." = "Bu Mac'te şu anda bu dosyalardan %@ var.";
-"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "Tek seferlik 49 $, yılda 19 $ veya ayda 2,99 $, en fazla üç Mac için";
+
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI, anahtarı Polar'a yalnızca Etkinleştir'e bastığınızda sorar.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro henüz satışta değil.";
 "Keep It That Way" = "Böyle Kalsın";
@@ -503,12 +495,12 @@
 "macOS updates switch things back on, and new versions of RemoveMacAI keep up with them. Once a week the app can ask GitHub for the latest version number. It sends nothing about your Mac." = "macOS güncellemeleri bazı şeyleri yeniden açar, RemoveMacAI'nin yeni sürümleri de buna ayak uydurur. Uygulama haftada bir GitHub'a en son sürüm numarasını sorabilir. Mac'iniz hakkında hiçbir şey göndermez.";
 "Check Every Week" = "Her hafta denetle";
 "No Thanks" = "Hayır, teşekkürler";
-"macOS isn't building a profile of you" = "macOS sizin hakkınızda profil oluşturmuyor";
+
 "The personal knowledge graph is stopped and empty. Pro checks it at every login and stops it again if macOS turned it back on." = "Kişisel bilgi grafiği durduruldu ve boş. Pro her girişte onu denetler ve macOS yeniden açtıysa tekrar durdurur.";
 "What macOS has collected about you" = "macOS'in sizin hakkınızda topladıkları";
 "messages, calls and other interactions" = "mesajlar, aramalar ve diğer etkileşimler";
 "facts about people, places and events" = "kişiler, yerler ve olaylarla ilgili bilgiler";
-"Most of it came from %@." = "Çoğu %@ kaynaklı.";
+
 "macOS builds this database even with Apple Intelligence off, and has no setting to stop it. RemoveMacAI counted it on this Mac and sent nothing." = "macOS bu veritabanını Apple Intelligence kapalıyken bile oluşturur ve durdurmak için bir ayarı yoktur. RemoveMacAI onu bu Mac'te saydı ve hiçbir şey göndermedi.";
 "See what macOS has collected about you" = "macOS'in sizin hakkınızda topladıklarını görün";
 "macOS keeps a database of the people, messages and places in your life, even with Apple Intelligence off. To count what's in it, RemoveMacAI needs Full Disk Access. macOS will warn that the app can read your data. It only reads this one folder and sends nothing." = "macOS, Apple Intelligence kapalıyken bile hayatınızdaki kişilerin, mesajların ve yerlerin bir veritabanını tutar. İçinde ne olduğunu saymak için RemoveMacAI'nin Tam Disk Erişimi'ne ihtiyacı var. macOS, uygulamanın verilerinizi okuyabileceği konusunda uyaracak. Uygulama yalnızca bu klasörü okur ve hiçbir şey göndermez.";
@@ -518,16 +510,15 @@
 "Pro stops it and keeps it stopped after every restart." = "Pro onu durdurur ve her yeniden başlatmadan sonra durdurulmuş tutar.";
 "Pro. Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "Pro. Tam Disk Erişimi gerekir. Siri ve Spotlight kişileri ve yerleri daha kötü önerebilir. Uygulamalar ve Siri, Mac'inizde kendi etkinlik günlüklerini tutmaya devam eder. Geri aldığınızda macOS veritabanını yeniden oluşturabilir.";
 "people" = "kişi";
-"You" = "Sen";
-"Pro" = "Pro";
+
 "conversations" = "sohbet";
 "facts" = "bilgi";
 "once" = "tek seferlik";
-"The knowledge graph on this Mac holds %@ people, %@ conversations and %@ facts." = "Bu Mac'teki bilgi grafiği %@ kişi, %@ sohbet ve %@ bilgi içeriyor.";
+
 "Personal knowledge graph" = "Kişisel bilgi grafiği";
 "macOS has logged %@ of your conversations." = "macOS sohbetlerinden %@ tanesini kaydetti.";
 "macOS has logged %@ people in your life." = "macOS hayatındaki %@ kişiyi kaydetti.";
-"RemoveMacAI counted this on your Mac and sent nothing. The numbers keep going up with Apple Intelligence off, and Apple gives you no setting to stop it." = "RemoveMacAI bunu Mac'inde saydı ve hiçbir şey göndermedi. Apple Intelligence kapalıyken de sayılar artmaya devam ediyor ve Apple bunu durduracak bir ayar sunmuyor.";
+
 "It holds who you talk to and how often, the names you gave faces in Photos, relationships like Mother or Partner, and places you have been." = "Kiminle ne sıklıkla konuştuğunu, Fotoğraflar'da yüzlere verdiğin adları, Anne veya Partner gibi ilişkileri ve gittiğin yerleri tutuyor.";
 "Your Mac keeps a record of who you talk to." = "Mac'in kiminle konuştuğunun kaydını tutuyor.";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple buna bilgi grafiği diyor. macOS, Apple Intelligence kapalıyken bile onu mesajlarından, aramalarından ve fotoğraflarından dolduruyor ve Sistem Ayarları'nda bunu durduracak bir şey yok.";
@@ -535,22 +526,20 @@
 "Open Full Disk Access Settings." = "Tam Disk Erişimi ayarlarını aç.";
 "Turn on RemoveMacAI." = "RemoveMacAI'ı aç.";
 "Free. The count never leaves your Mac." = "Ücretsiz. Sayım Mac'inden asla çıkmaz.";
-"$49 once. Pro deletes all of it and checks again every time you log in." = "Tek seferlik 49 $. Pro hepsini siler ve her oturum açışında yeniden kontrol eder.";
-"Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Mac'in %@ kişi ve %@ sohbet kaydetti. Bu, onları siler ve listenin yeniden büyümesini engeller.";
+
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri ve Spotlight kişi ve yer önerilerinde daha kötü olur. Geri al, macOS'in yeniden kayıt tutmasına izin verir.";
 "Already bought it?" = "Zaten satın aldın mı?";
 "Paste your license key" = "Lisans anahtarını yapıştır";
 "I build RemoveMacAI on my own." = "RemoveMacAI'ı tek başıma geliştiriyorum.";
-"Pro puts back what macOS updates undo." = "Pro, macOS güncellemelerinin geri aldığını geri koyar.";
+
 "Stops the knowledge graph" = "Bilgi grafiğini durdurur";
-"Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "macOS'in kaydettiği kişileri, sohbetleri ve yerleri siler ve her oturum açışında yeniden kontrol eder.";
-"New in 1.4" = "1.4'te yeni";
+
 "Fixes what updates reset" = "Güncellemelerin sıfırladığını düzeltir";
-"When a macOS update turns one of your settings back on, Pro turns it off again." = "Bir macOS güncellemesi ayarlarından birini yeniden açtığında Pro onu tekrar kapatır.";
+
 "Cleans up every Sunday" = "Her pazar temizlik yapar";
-"Moves Xcode build data, iPhone and iPad updates and old macOS installers to the Trash, where you can still get them back." = "Xcode derleme verilerini, iPhone ve iPad güncellemelerini ve eski macOS yükleyicilerini, hâlâ geri alabileceğin Çöp Sepeti'ne taşır.";
+
 "Lifetime" = "Ömür boyu";
-"Pay once, keep it" = "Bir kez öde, senin olsun";
+
 "Yearly" = "Yıllık";
 "a year" = "yılda";
 "Monthly" = "Aylık";
@@ -560,7 +549,7 @@
 "Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year." = "Bir ekip için Mac mi kuruyorsun? Pro Team yılda 99 $ karşılığında 10 Mac'i kapsar.";
 "The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again." = "Kişisel bilgi grafiği durduruldu ve boş. macOS yeniden başlatmadan sonra onu tekrar açabilir ve yalnızca Pro onu yeniden durdurur.";
 "If macOS asks, choose Quit & Reopen, then come back here." = "macOS sorarsa \"Çık ve Yeniden Aç\"ı seç, sonra buraya geri dön.";
-"macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS, uygulamanın tüm dosyalarını okuyabileceği uyarısını verecek. Uygulama yalnızca bilgi grafiğinin dosyalarını okur.";
+
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "Kişisel bilgi grafiğini durdurmak Pro'nun bir parçası, çünkü macOS her yeniden başlatmada onu açıyor ve Pro tekrar durduruyor. Pro'yu şuradan al: %@";
 "%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "Burada %2$lld özellikten %1$lld tanesi açık, bu yüzden modelleriyle birlikte açık kalıyorlar. Kullanmadıklarınızı kapatın.";
 "Confirm Subscription" = "Aboneliği Doğrula";
@@ -581,3 +570,65 @@
 "GitHub answered with HTTP %lld." = "GitHub HTTP %lld ile yanıt verdi.";
 "The latest release is tagged \"%@\", which isn't a version number." = "En son sürümün etiketi “%@”, bir sürüm numarası değil.";
 "Could not change background item %@." = "%@ arka plan öğesi değiştirilemedi.";
+
+/* Redesign */
+"Knowledge Graph" = "Bilgi Grafiği";
+"Other or unattributed" = "Diğer veya kaynağı belirsiz";
+"Not counted" = "Sayılmadı";
+"Apple Intelligence is off, but your Mac still builds its personal knowledge graph." = "Apple Intelligence kapalı, ancak Mac’iniz kişisel bilgi grafiğini oluşturmaya devam ediyor.";
+"Some records could not be checked. Count again before relying on these totals." = "Bazı kayıtlar kontrol edilemedi. Bu toplamlara güvenmeden önce yeniden sayın.";
+"Open Knowledge Graph" = "Bilgi Grafiğini Aç";
+"The knowledge graph is stopped" = "Bilgi grafiği durduruldu";
+"What macOS remembers" = "macOS’in hatırladıkları";
+"Its personal records are empty. New entries are blocked." = "Kişisel kayıtlar boş. Yeni kayıtlar engelleniyor.";
+"Counted on this Mac" = "Bu Mac’te sayıldı";
+"Counts only. No names or message text. Nothing sent." = "Yalnızca sayılar. Ad veya mesaj metni yok. Hiçbir şey gönderilmez.";
+"Apps and Siri keep their own activity logs. Undo lets macOS rebuild this graph from those logs." = "Uygulamalar ve Siri kendi etkinlik günlüklerini tutar. Geri Al, macOS’in grafiği bu günlüklerden yeniden oluşturmasını sağlar.";
+"Undo…" = "Geri Al…";
+"Counting…" = "Sayılıyor…";
+"Full Disk Access can allow access to all your files. This count reads only the graph's files. You can revoke access in System Settings." = "Tam Disk Erişimi tüm dosyalarınıza erişim sağlayabilir. Bu sayım yalnızca grafiğin dosyalarını okur. Erişimi Sistem Ayarları’ndan kaldırabilirsiniz.";
+"The graph could not be read. No counts are available." = "Grafik okunamadı. Sayılar mevcut değil.";
+"Try Again" = "Yeniden Dene";
+"Inspect…" = "İncele…";
+"See what macOS keeps in Knowledge Graph." = "macOS’in neleri sakladığını Bilgi Grafiğinde görün.";
+"Elsewhere on this Mac" = "Bu Mac’teki diğer alanlar";
+"Open Storage" = "Depolamayı Aç";
+"Turn It Off…" = "Kapat…";
+"AI models removed. Downloads blocked." = "Yapay zekâ modelleri kaldırıldı. İndirmeler engellendi.";
+"Each switch selects the action beside it. Review changes before applying them." = "Her anahtar yanındaki işlemi seçer. Uygulamadan önce değişiklikleri gözden geçirin.";
+"Choose what to remove" = "Nelerin kaldırılacağını seçin";
+"Moves to Trash" = "Çöp Sepeti’ne taşınır";
+"Deletes immediately" = "Hemen silinir";
+"Keep your Mac the way you set it." = "Mac’iniz ayarladığınız gibi kalsın.";
+"Clear its personal records and block new entries. Pro checks again at login if macOS turns it back on." = "Kişisel kayıtları siler ve yenilerini engeller. macOS yeniden açarsa Pro oturum açarken kontrol eder.";
+"At login, Pro reapplies settings an update reset. Profile changes still need your approval." = "Pro, güncellemenin sıfırladığı ayarları oturum açarken geri getirir. Profil değişiklikleri yine onayınızı gerektirir.";
+"Turn on the Pro features you want after activation." = "Etkinleştirmeden sonra istediğiniz Pro özelliklerini açın.";
+"Monthly keys need confirmation each month. Pro pauses when overdue. No automatic online license checks." = "Aylık anahtarlar her ay onaylanmalıdır. Süre dolunca Pro duraklatılır. Otomatik çevrimiçi lisans kontrolü yapılmaz.";
+
+"More tools, if you want them" = "İsterseniz daha fazla araç";
+
+"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "Analizleri ve reklamları durdurun, açılır pencereleri azaltın, Finder ve Dock ayarlarını değiştirin, diğer uygulamaların arka plan öğelerini kapatın ve disk alanı kazanın. Apple Intelligence'ı kaldırmak için bunların hiçbirine gerek yok.";
+
+"Turn Off with Recommended Settings…" = "Önerilen Ayarlarla Kapat…";
+"Siri and Spotlight may suggest people and places less well." = "Siri ve Spotlight kişi ve yer önerilerinde daha az isabetli olabilir.";
+"The knowledge graph files were not found." = "Bilgi grafiği dosyaları bulunamadı.";
+
+"Cancelled. Completed changes remain. Use Undo to restore settings." = "İptal edildi. Tamamlanan değişiklikler korunur. Ayarları geri yüklemek için Geri Al’ı kullanın.";
+"Cancel stops the remaining steps after the current step finishes." = "İptal, geçerli adım bittikten sonra kalan adımları durdurur.";
+"Quit RemoveMacAI?" = "RemoveMacAI kapatılsın mı?";
+"Changes are still running. Quitting can leave some steps unfinished. Completed changes remain in Undo." = "Değişiklikler sürüyor. Kapatmak bazı adımları yarım bırakabilir. Tamamlanan değişiklikler Geri Al’da kalır.";
+"Quit" = "Çık";
+
+"Review…" = "Gözden Geçir…";
+
+"%@ of models out of %@ of storage" = "Modeller, %2$@ depolama alanının %1$@ kadarını kaplıyor";
+
+"macOS may ask for your password." = "macOS parolanızı isteyebilir.";
+
+"Activation checks your key with Polar." = "Etkinleştirme, anahtarınızı Polar ile doğrular.";
+
+"Turn off its features and delete its models." = "Özelliklerini kapatın ve modellerini silin.";
+
+"Undo restores settings" = "Geri Al ayarları geri yükler";
+
+"The code is public on GitHub." = "Kod GitHub üzerinde herkese açıktır.";

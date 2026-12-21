@@ -1,169 +1,140 @@
 import SwiftUI
 
 struct ProView: View {
-  @State private var state = Pro.load()
+  @Environment(AppModel.self) private var model
+  @State private var state = Pro.State()
   @State private var key = ""
   @State private var busy = false
   @State private var problem: String?
   @State private var cleanable: Int64 = 0
+  private let forSale: Bool
+
+  init(key: String = "", busy: Bool = false, problem: String? = nil, forSale: Bool = Pro.forSale) {
+    self.forSale = forSale
+    _key = State(initialValue: key)
+    _busy = State(initialValue: busy)
+    _problem = State(initialValue: problem)
+  }
 
   var body: some View {
     Group {
-      if state.key == nil && Pro.forSale { sales } else { form }
+      if state.key == nil && forSale { sales } else { form }
     }
     .navigationTitle("RemoveMacAI Pro")
-    .task {
-      guard state.key == nil, Pro.forSale else { return }
+    .task(id: model.proState) {
+      state = model.proState
+      guard !SampleMode.active, state.key == nil, forSale else { return }
       cleanable = await Task.detached { Pro.sweepable(Pro.cleanable).reduce(0) { $0 + $1.bytes } }.value
     }
   }
 
-  /// Before buying: what Pro does, the prices, and the key field.
   var sales: some View {
+    GeometryReader { geometry in
     ScrollView {
-      VStack(alignment: .leading, spacing: 22) {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .top, spacing: 28) { pitch.frame(width: 380); plans.frame(width: 280) }
-          VStack(alignment: .leading, spacing: 22) { pitch; plans }
+      VStack(alignment: .leading, spacing: 24) {
+        Label {
+          Text("RemoveMacAI Pro").font(.headline)
+        } icon: {
+          Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 34, height: 34)
+        }
+        Text("Keep your Mac the way you set it.").font(.system(size: 27, weight: .semibold))
+          .fixedSize(horizontal: false, vertical: true)
+        if ProLayout.sideBySide(geometry.size.width) {
+          HStack(alignment: .top, spacing: 24) {
+            pitch.frame(minWidth: 230, maxWidth: .infinity)
+            plans.frame(width: 244)
+          }
+        } else {
+          VStack(alignment: .leading, spacing: 24) { plans.frame(maxWidth: 360); pitch }
         }
         Divider()
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("Already bought it?").font(.callout.weight(.semibold))
           HStack(spacing: 10) {
-            Text("Already bought it?").font(.callout.weight(.semibold))
-            TextField("Paste your license key", text: $key).textFieldStyle(.roundedBorder).frame(maxWidth: 380)
+            TextField("Paste your license key", text: $key).textFieldStyle(.roundedBorder)
+            if busy { ProgressView().controlSize(.small) }
             Button("Activate") { activate() }.disabled(key.trimmed.isEmpty || busy)
           }
-          Text("RemoveMacAI asks Polar about the key only when you press Activate.")
+          Text("Activation checks your key with Polar.")
             .font(.caption).foregroundStyle(.secondary)
-          if let problem { Text(problem).foregroundStyle(.orange).textSelection(.enabled) }
+          if let problem { Text(problem).foregroundStyle(AppStyle.warning).textSelection(.enabled) }
         }
         HStack(spacing: 6) {
           Text("I build RemoveMacAI on my own.").foregroundStyle(.secondary)
+          Spacer()
           Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
-        }
-        .font(.callout)
+          .buttonStyle(RoseLinkStyle())
+        }.font(.callout)
       }
-      .padding(28)
-      .frame(maxWidth: 860, alignment: .leading)
-      .frame(maxWidth: .infinity)
+      .padding(36).frame(maxWidth: 920, alignment: .leading).frame(maxWidth: .infinity)
+    }.background(AppStyle.background)
     }
   }
 
   var pitch: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Text("Pro puts back what macOS updates undo.").font(.largeTitle.weight(.bold))
-        .fixedSize(horizontal: false, vertical: true)
-      Text("Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash.")
-        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 10).padding(.bottom, 8)
-      feature("point.3.connected.trianglepath.dotted", GraphPicture.people, "Stops the knowledge graph",
-              "Deletes the people, conversations and places macOS has logged, and checks again every time you log in.", tag: "New in 1.4")
-      Divider()
-      feature("arrow.uturn.backward", GraphPicture.conversations, "Fixes what updates reset",
-              "When a macOS update turns one of your settings back on, Pro turns it off again.")
-      Divider()
-      feature("trash", GraphPicture.facts, "Cleans up every Sunday",
-              "Moves Xcode build data, iPhone and iPad updates and old macOS installers to the Trash, where you can still get them back.",
-              extra: cleanable >= 500_000_000 ? String(localized: "This Mac has \(Term.size(cleanable)) of those files right now.") : nil)
+    VStack(alignment: .leading, spacing: 24) {
+      feature("Stops the knowledge graph", "Clear its personal records and block new entries. Pro checks again at login if macOS turns it back on.")
+      feature("Fixes what updates reset", "At login, Pro reapplies settings an update reset. Profile changes still need your approval.")
+      feature("Cleans up every Sunday", "The clean-up moves Xcode build data and device support, iPhone and iPad updates, and old macOS installers to the Trash. It never asks for your password.")
+      if cleanable >= 500_000_000 {
+        Text("This Mac has \(Term.size(cleanable)) of those files right now.").font(.callout.weight(.medium))
+      }
+      Text("Turn on the Pro features you want after activation.").font(.caption).foregroundStyle(.secondary)
     }
   }
 
-  func feature(_ symbol: String, _ color: Color, _ title: LocalizedStringKey, _ detail: LocalizedStringKey,
-               tag: LocalizedStringKey? = nil, extra: String? = nil) -> some View {
-    HStack(alignment: .top, spacing: 14) {
-      Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-        .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(color))
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 3) {
-        HStack(spacing: 8) {
-          Text(title).font(.headline)
-          if let tag {
-            Text(tag).font(.caption.weight(.semibold)).foregroundStyle(.tint)
-              .padding(.horizontal, 6).padding(.vertical, 1)
-              .background(RoundedRectangle(cornerRadius: 5).fill(.tint.opacity(0.14)))
-          }
-        }
-        Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        if let extra { Text(extra).font(.callout.weight(.medium)) }
-      }
+  func feature(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+    VStack(alignment: .leading, spacing: 7) {
+      Text(title).font(.system(size: 15, weight: .semibold))
+      Text(detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
-    .padding(.vertical, 14)
   }
 
   var plans: some View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(spacing: 0) {
-        plan("Lifetime", "$49", "once", note: "Pay once, keep it", highlighted: true)
+        Divider()
+        plan("Lifetime", "$49", "once")
         Divider()
         plan("Yearly", "$19", "a year")
         Divider()
         plan("Monthly", "$2.99", "a month")
+        Divider()
       }
-      .background(RoundedRectangle(cornerRadius: 12).fill(Color(nsColor: .controlBackgroundColor)))
-      .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 0.5))
       Text("Every plan covers up to three Macs.").font(.caption).foregroundStyle(.secondary)
       Link(destination: Pro.buyURL(from: "app")) {
         Text("Buy RemoveMacAI Pro").frame(maxWidth: .infinity)
-      }
-      .buttonStyle(.borderedProminent).controlSize(.large)
+      }.buttonStyle(PrimaryActionStyle(prominent: true))
       Text("Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year.")
         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
   }
 
-  func plan(_ name: LocalizedStringKey, _ price: String, _ per: LocalizedStringKey,
-            note: LocalizedStringKey? = nil, highlighted: Bool = false) -> some View {
-    HStack(alignment: .center, spacing: 10) {
-      VStack(alignment: .leading, spacing: 1) {
-        Text(name).font(.body.weight(.semibold))
-        if let note { Text(note).font(.caption).foregroundStyle(.tint) }
-      }
+  func plan(_ name: LocalizedStringKey, _ price: String, _ per: LocalizedStringKey) -> some View {
+    HStack(spacing: 12) {
+      Text(name).fontWeight(.medium)
       Spacer()
-      Text(verbatim: price).font(.title2.weight(.bold)).monospacedDigit()
-      Text(per).font(.caption).foregroundStyle(.secondary).frame(width: 56, alignment: .leading)
+      HStack(alignment: .firstTextBaseline, spacing: 5) {
+        Text(verbatim: price).font(.system(size: 20, weight: .medium)).monospacedDigit()
+        Text(per).font(.caption).foregroundStyle(.secondary)
+      }
     }
-    .padding(.horizontal, 14).padding(.vertical, 12)
-    .background(highlighted ? Color.indigo.opacity(0.08) : .clear)
+    .padding(.horizontal, 8).frame(minHeight: 44)
+    .accessibilityElement(children: .combine)
   }
 
   var form: some View {
     Form {
-      Section {
-        Text("Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash.")
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-        if state.key == nil && Pro.forSale {
-          if cleanable >= 500_000_000 {
-            Text("This Mac has \(Term.size(cleanable)) of those files right now.").bold()
-          }
-          HStack {
-            Text("$49 once, $19 a year or $2.99 a month, for up to three Macs")
-              .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Link("Get RemoveMacAI Pro", destination: Pro.buyURL(from: "app"))
-              .buttonStyle(.borderedProminent)
-          }
-        }
-      }
       if state.key == nil {
         Section("License") {
-          if Pro.forSale {
-            HStack {
-              TextField("License key", text: $key).textFieldStyle(.roundedBorder)
-              Button("Activate") { activate() }
-                .disabled(key.trimmed.isEmpty || busy)
-            }
-            Text("RemoveMacAI asks Polar about the key only when you press Activate.")
-              .font(.caption).foregroundStyle(.secondary)
-          } else {
-            Text("RemoveMacAI Pro isn't on sale yet.").foregroundStyle(.secondary)
-          }
+          Text("RemoveMacAI Pro isn't on sale yet.").foregroundStyle(.secondary)
         }
         Section {
           Text("I make RemoveMacAI by myself in my spare time. If it was useful to you, you can sponsor it on GitHub.")
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
           Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
+          .buttonStyle(RoseLinkStyle())
         }
       } else if state.paused() {
         Section("Confirm Your Subscription") {
@@ -171,7 +142,8 @@ struct ProView: View {
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
           Button("Confirm") { confirm() }
-            .disabled(busy)
+            .buttonStyle(PrimaryActionStyle()).disabled(busy)
+          deactivate
           Text("RemoveMacAI asks Polar about the key only when you press Confirm.")
             .font(.caption).foregroundStyle(.secondary)
         }
@@ -192,8 +164,23 @@ struct ProView: View {
         Section {
           if let date = state.confirmBy {
             LabeledContent("Confirm again by", value: date.formatted(date: .abbreviated, time: .omitted))
+            Text("Monthly keys need confirmation each month. Pro pauses when overdue. No automatic online license checks.")
+              .font(.caption).foregroundStyle(.secondary)
+            Button("Confirm") { confirm() }.disabled(busy)
           }
+          deactivate
+        }
+      }
+      if let problem {
+        Section { Text(problem).foregroundStyle(AppStyle.warning).textSelection(.enabled) }
+      }
+    }
+    .pageForm("RemoveMacAI Pro")
+  }
+
+  var deactivate: some View {
           Button("Deactivate on This Mac") {
+            guard !SampleMode.active else { return }
             busy = true
             Task.detached {
               let error = Pro.deactivate()
@@ -201,16 +188,10 @@ struct ProView: View {
             }
           }
           .disabled(busy)
-        }
-      }
-      if let problem {
-        Section { Text(problem).foregroundStyle(.orange).textSelection(.enabled) }
-      }
-    }
-    .formStyle(.grouped)
   }
 
   func activate() {
+    guard !SampleMode.active else { return }
     busy = true
     let entered = key
     Task.detached {
@@ -220,6 +201,7 @@ struct ProView: View {
   }
 
   func confirm() {
+    guard !SampleMode.active else { return }
     busy = true
     Task.detached {
       let error = Pro.confirm()
@@ -228,6 +210,7 @@ struct ProView: View {
   }
 
   func change(_ body: @escaping @Sendable () -> String?) {
+    guard !SampleMode.active else { return }
     busy = true
     Task.detached {
       let error = body()
@@ -239,6 +222,7 @@ struct ProView: View {
     busy = false
     problem = error
     state = Pro.load()
+    model.cachedPro = state
     if error == nil { key = "" }
   }
 }

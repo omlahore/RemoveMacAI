@@ -9,10 +9,11 @@ struct RemoveMacAIApp: App {
     Window("RemoveMacAI", id: "main") {
       ContentView()
         .environment(model)
+        .environment(\.layoutDirection, AppStyle.direction)
         .frame(minWidth: 860, minHeight: 600)
-        .tint(.indigo)
+        .tint(AppStyle.accent).accentColor(AppStyle.accent)
     }
-    .defaultSize(width: 1000, height: 700)
+    .defaultSize(width: 1080, height: 760)
     .commands {
       CommandGroup(replacing: .newItem) {}
       CommandGroup(replacing: .appInfo) {
@@ -31,9 +32,12 @@ struct RemoveMacAIApp: App {
         Button("How RemoveMacAI Works") { model.openWelcome() }
         Divider()
         Link("RemoveMacAI on GitHub", destination: URL(string: "https://github.com/omlahore/RemoveMacAI")!)
+          .buttonStyle(RoseLinkStyle())
         Link("Report a Problem", destination: URL(string: "https://github.com/omlahore/RemoveMacAI/issues/new/choose")!)
+          .buttonStyle(RoseLinkStyle())
         Divider()
         Link("Sponsor RemoveMacAI", destination: URL(string: "https://github.com/sponsors/omlahore")!)
+          .buttonStyle(RoseLinkStyle())
       }
     }
   }
@@ -45,6 +49,7 @@ private let appVersion = version
 final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
     // A bare binary run from Terminal has no bundle, so it must ask to be a real app.
+    if SampleMode.active { atexit { print("sample-process-exited"); fflush(stdout) } }
     NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
     // Started outside Launch Services (Homebrew, Terminal), SwiftUI never opens the window on its own.
@@ -56,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
       _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
     }
-    Pro.repairAgents()
+    if !SampleMode.active { Task.detached { Pro.repairAgents() } }
     #if DEBUG
       if let dir = ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS"] { Snapshots.run(into: dir) }
     #endif
@@ -64,6 +69,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   func applicationDidBecomeActive(_ notification: Notification) {
     AppModel.shared?.loadKnowledgeGraph()
+  }
+
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if SampleMode.active { print("sample-termination-approved"); return .terminateNow }
+    guard AppModel.shared?.run?.blocksDismissal == true else { return .terminateNow }
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Quit RemoveMacAI?")
+    alert.informativeText = String(localized: "Changes are still running. Quitting can leave some steps unfinished. Completed changes remain in Undo.")
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    alert.addButton(withTitle: String(localized: "Quit"))
+    return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+  }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    if SampleMode.active { print("sample-application-terminated"); fflush(stdout) }
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -116,13 +136,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     confirm.addButton(withTitle: String(localized: "Install"))
     confirm.addButton(withTitle: String(localized: "Cancel"))
     guard confirm.runModal() == .alertFirstButtonReturn else { return }
-    let result = CommandLineTool.link(
-      to: binary, prompt: String(localized: "RemoveMacAI needs your password to install the removemacai command."))
-    if result.ok {
-      message(String(localized: "The removemacai command is installed."),
-        String(localized: "Open a new Terminal window and run removemacai status."))
-    } else {
-      message(String(localized: "The removemacai command wasn't installed."), localizedMessage(Shell.adminError(result)))
+    Task {
+      let result = await Task.detached {
+        CommandLineTool.link(to: binary, prompt: String(localized: "RemoveMacAI needs your password to install the removemacai command."))
+      }.value
+      if result.ok {
+        message(String(localized: "The removemacai command is installed."),
+          String(localized: "Open a new Terminal window and run removemacai status."))
+      } else {
+        message(String(localized: "The removemacai command wasn't installed."), localizedMessage(Shell.adminError(result)))
+      }
     }
   }
 
@@ -135,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   static func showAbout() {
     let credits = NSMutableAttributedString(
-      string: String(localized: "Debloats macOS and can undo every change.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets."),
+      string: String(localized: "Changes macOS settings and can restore them.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets."),
       attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
     NSApp.orderFrontStandardAboutPanel(options: [
       .applicationName: "RemoveMacAI",

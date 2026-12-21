@@ -24,6 +24,47 @@ func selfTest() -> Bool {
     return false
   }
 
+  for counts in [[50], [33, 17], [33, 10, 7], [3_200, 960, 480, 160], [133_300, 40_000, 20_000, 6_700], [199_999, 1]] {
+    for width in [240.0, 540.0, 764.0] {
+      let size = CGSize(width: width, height: 82)
+      let rects = SourceAreas.rects(counts: counts, size: size)
+      let total = Double(counts.reduce(0, +))
+      let accurate = zip(rects, counts).allSatisfy { rect, count in
+        abs(rect.width * rect.height / (size.width * size.height) - Double(count) / total) < 0.000001
+          && rect.minX >= 0 && rect.minY >= 0 && rect.maxX <= size.width + 0.001 && rect.maxY <= size.height + 0.001
+      }
+      check(accurate, "source block areas preserve proportions at \(width) points for \(counts.count) sources")
+      let mirrored = rects.map { SourceAreas.physical($0, width: width, rightToLeft: true) }
+      let rtlAccurate = zip(mirrored, rects).allSatisfy { rtl, ltr in
+        rtl.minX >= -0.001 && rtl.maxX <= width + 0.001 && rtl.size == ltr.size
+          && abs(rtl.midX + ltr.midX - width) < 0.001
+      }
+      check(rtlAccurate, "RTL source blocks stay inside the chart at \(width) points for \(counts.count) sources")
+    }
+  }
+  check(SourceAreas.rects(counts: [], size: .zero).isEmpty, "no source data produces no invented areas")
+  let sourceScan = KnowledgeGraph.Scan(interactions: 50, apps: [("Messages", 33), ("Mail", 10), ("FaceTime", 5)])
+  check(GraphSource.sources(sourceScan).map(\.count) == [33, 10, 5, 2], "source remainder includes unattributed conversations")
+  check(GraphSource.sources(.init(interactions: 50)).map(\.count) == [50], "unknown sources retain the exact total")
+  check(GraphSource.sources(.init(people: 240)).isEmpty, "people without conversations never create source areas")
+
+  check(!RunState.finished(problems: [], freed: nil).blocksDismissal
+    && !RunState.finished(problems: ["sample failure"], freed: nil).blocksDismissal,
+    "finished sheets allow dismissal and Quit, including partial failure")
+  check(RunState.working("sample").blocksDismissal && RunState.approveProfile(remove: false).blocksDismissal,
+    "running and approval sheets retain dismissal protection")
+  check(ProLayout.sideBySide(836) && ProLayout.sideBySide(596) && !ProLayout.sideBySide(500),
+    "Pro keeps prices beside benefits at default and 840-point windows, stacks only when narrow")
+  let onlySnapshots = [StorageItem(id: "sample", title: "sample", detail: "sample", kind: .snapshots, count: 2)]
+  check(StorageSelection.summary(onlySnapshots) == String(localized: "\(2) snapshots"),
+    "snapshot-only selection reports the count rather than zero bytes")
+  check(StorageSelection.summary(onlySnapshots + [.init(id: "files", title: "sample", detail: "sample", bytes: 1000000000)])
+    == UISize.of(1000000000) + ", " + String(localized: "\(2) snapshots"),
+    "mixed storage selection retains both bytes and unknown-size snapshot count")
+  check(GraphInfo.read(journaled: true, access: { .denied }).status == .denied
+    && GraphInfo.read(journaled: true, access: { .denied }).scan == nil,
+    "denied graph access never supplies zero counts or claims stopped, even with an undo entry")
+
   check(unknownOption(in: ["RemoveMacAI.mobileconfig", "--bogus"]) == "--bogus"
     && unknownOption(in: ["RemoveMacAI.mobileconfig", "analytics"]) == nil,
     "export distinguishes unknown options from tweak names")
@@ -959,6 +1000,7 @@ func selfTest() -> Bool {
     (KnowledgeGraph.folder, KnowledgeGraph.entities) = (root, root + "/entities.sqlite3")
     (KnowledgeGraph.stopServices, KnowledgeGraph.startService) = ({}, {})
     check(KnowledgeGraph.state(journaled: false) == .notApplied, "a Mac without a knowledge graph shows the switch as off")
+    check(GraphInfo.read(journaled: false).status == .missing, "a missing graph is not shown as empty")
     try? FileManager.default.createDirectory(atPath: root + "/Artifacts/siri", withIntermediateDirectories: true)
     for name in ["views.db", "graph.db", "keyvalue.db", "Artifacts/siri/view.db", "entities.sqlite3"] {
       FileManager.default.createFile(atPath: root + "/" + name, contents: nil)
@@ -1001,6 +1043,25 @@ func selfTest() -> Bool {
       check(scan?.people == 2 && scan?.interactions == 4 && scan?.facts == 3
         && scan?.apps.map(\.count) == [2, 1] && scan?.apps.first?.name.lowercased().contains("whatsapp") == true,
         "the scan counts the people, interactions and facts macOS collected, and the apps they came from")
+      let report = GraphInfo.read(journaled: false)
+      check(report.status == .counted && report.scan == scan && report.unknown.isEmpty,
+        "the presentation reports verified graph counts")
+      try graph.run("ALTER TABLE stable_graph RENAME TO unreadable_graph")
+      let partialReport = GraphInfo.read(journaled: true)
+      check(partialReport.status == .partial && partialReport.unknown == ["facts"] && !partialReport.stopped,
+        "a failed count is unknown, never a verified zero or stopped graph")
+      try graph.run("ALTER TABLE unreadable_graph RENAME TO stable_graph")
+      try remembers.run("ALTER TABLE interactions RENAME TO unreadable_interactions")
+      let unreadableConversations = GraphInfo.read(journaled: true)
+      check(unreadableConversations.status == .partial && unreadableConversations.unknown.contains("conversations")
+        && !unreadableConversations.stopped, "failed conversation reads cannot be reported as stopped")
+      try remembers.run("ALTER TABLE unreadable_interactions RENAME TO interactions")
+      try remembers.run("ALTER TABLE interactions RENAME COLUMN bundleId TO unavailableBundle")
+      let unreadableSources = GraphInfo.read(journaled: false)
+      check(unreadableSources.status == .partial && unreadableSources.unknown.contains("sources")
+        && !unreadableSources.unknown.contains("conversations"), "source-query failures preserve verified conversation totals")
+      try remembers.run("ALTER TABLE interactions RENAME COLUMN unavailableBundle TO bundleId")
+
       try views.run("UPDATE viewState SET enabledStatus = 1 WHERE viewOrderedId = 0")
       let natural = KnowledgeGraph.state(journaled: false)
       let untouched = KnowledgeGraph.revert()
@@ -1012,6 +1073,7 @@ func selfTest() -> Bool {
       let before = KnowledgeGraph.state(journaled: false)
       let problems = KnowledgeGraph.apply()
       let after = KnowledgeGraph.state(journaled: true)
+      check(GraphInfo.read(journaled: true).status == .stopped, "only a verified empty and protected graph is shown as stopped")
       // What macOS does on its own: re-enable a view, and write to the graph.
       try views.run("UPDATE viewState SET enabledStatus = 0")
       try graph.run("INSERT INTO entity VALUES ('person'); INSERT INTO phase_status VALUES ('done')")

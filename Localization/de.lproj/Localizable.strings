@@ -56,16 +56,16 @@
 "See What Changed" = "Änderungen ansehen";
 "Done" = "Fertig";
 "Or start with a preset" = "Oder mit einer Vorgabe beginnen";
-"Review…" = "Prüfen…";
+
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Das Entfernen von Apple Intelligence baut auf [pared](https://github.com/4evy/pared) von 4evy auf.";
 "Overview" = "Übersicht";
 "Apple Intelligence is off" = "Apple Intelligence ist aus";
 "Apple Intelligence is partly off" = "Apple Intelligence ist teilweise aus";
 "Apple Intelligence is on" = "Apple Intelligence ist an";
-"%@ of models out of %@ of storage" = "%1$@ Modelle von %2$@ Speicher";
+
 "Delete the Leftover Models…" = "Übrige Modelle löschen…";
 "Change What's Kept On" = "Ändern, was eingeschaltet bleibt";
-"Turn Off with Recommended Settings…" = "Mit empfohlenen Einstellungen ausschalten…";
+
 "Choose What to Turn Off" = "Auswählen, was ausgeschaltet wird";
 "You'll see every change first." = "Du siehst jede Änderung zuerst.";
 "Turn off Apple Intelligence" = "Apple Intelligence ausschalten";
@@ -122,19 +122,17 @@
 "Read the code on GitHub" = "Den Code auf GitHub lesen";
 "How RemoveMacAI works" = "So funktioniert RemoveMacAI";
 "System Settings" = "Systemeinstellungen";
-"General" = "Allgemein";
+
 "General › Device Management" = "Allgemein › Geräteverwaltung";
-"Profiles" = "Profile";
-"Downloaded" = "Geladen";
+
 "Select, then click −" = "Auswählen, dann auf − klicken";
 "Double-click to review" = "Zum Prüfen doppelklicken";
 "Remove “RemoveMacAI”?" = "„RemoveMacAI“ entfernen?";
 "“RemoveMacAI” wants to install" = "„RemoveMacAI“ möchte installieren";
-"Install…" = "Installieren…";
+
 "System Settings, General, Device Management. Select the RemoveMacAI profile and click the minus button to remove it." = "Systemeinstellungen, Allgemein, Geräteverwaltung. Wähle das RemoveMacAI-Profil aus und klicke auf die Minus-Taste, um es zu entfernen.";
 "System Settings, General, Device Management. Double-click the RemoveMacAI profile under Downloaded, then click Install." = "Systemeinstellungen, Allgemein, Geräteverwaltung. Doppelklicke unter „Geladen“ auf das RemoveMacAI-Profil und klicke dann auf „Installieren“.";
-"Take Apple Intelligence off your Mac" = "Nimm Apple Intelligence von deinem Mac";
-"RemoveMacAI turns off the Apple Intelligence features you don't use, deletes the models they download, and tidies up other things macOS adds. It's free and open source." = "RemoveMacAI schaltet die Apple-Intelligence-Funktionen aus, die du nicht nutzt, löscht die Modelle, die sie laden, und räumt andere Dinge auf, die macOS hinzufügt. Es ist kostenlos und quelloffen.";
+
 "How it works" = "So funktioniert es";
 "Three steps, and you can stop at any of them." = "Drei Schritte, und du kannst bei jedem aufhören.";
 "Why does macOS ask for a profile?" = "Warum verlangt macOS ein Profil?";
@@ -174,13 +172,12 @@
 "It's in General › Device Management." = "Es liegt in Allgemein › Geräteverwaltung.";
 "Click Install, then enter your password" = "Auf „Installieren“ klicken und das Passwort eingeben";
 "Settings changed" = "Geänderte Einstellungen";
-"See which ones" = "Ansehen, welche";
+
 "Browse settings" = "Einstellungen durchsehen";
 "Apps running in the background" = "Apps im Hintergrund";
 "See what they are" = "Ansehen, was das ist";
 "Space you can get back" = "Speicher, den du zurückbekommst";
-"Old installers and caches" = "Alte Installationsprogramme und Caches";
-"Check now" = "Jetzt prüfen";
+
 "None" = "Keine";
 "Not checked" = "Nicht geprüft";
 "A preset adds to what's already applied and changes nothing until you review it." = "Eine Vorgabe ergänzt, was schon angewendet ist, und ändert nichts, bis du sie prüfst.";
@@ -386,11 +383,7 @@
 "Undo puts everything back" = "„Widerrufen“ stellt alles wieder her";
 "System Integrity Protection stays on" = "Der Systemintegritätsschutz bleibt an";
 "No account, no analytics" = "Kein Account, keine Analyse";
-"Wi-Fi" = "WLAN";
-"Bluetooth" = "Bluetooth";
-"Network" = "Netzwerk";
-"Appearance" = "Erscheinungsbild";
-"Privacy & Security" = "Datenschutz & Sicherheit";
+
 "I'll choose myself" = "Ich wähle selbst";
 "Start with nothing selected and pick from the sidebar." = "Mit nichts ausgewählt beginnen und in der Seitenleiste auswählen.";
 " and %@ of models" = " und %@ Modelle";
@@ -401,7 +394,7 @@
 "You see the full list and how much space comes back. Nothing has changed yet." = "Du siehst die vollständige Liste und wie viel Speicher zurückkommt. Noch hat sich nichts geändert.";
 "Approve" = "Bestätigen";
 "macOS asks you to install a profile in System Settings. Only you can make that click." = "macOS bittet dich, ein Profil in den Systemeinstellungen zu installieren. Diesen Klick kannst nur du machen.";
-"Debloats macOS and can undo every change.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "Räumt macOS auf und kann jede Änderung widerrufen.\n\nDer Teil zu Apple Intelligence baut auf pared von 4evy auf, das Apples Asset-Dienst und die Modellsätze zuerst kartiert hat.";
+"Changes macOS settings and can restore them.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "Ändert macOS-Einstellungen und kann sie wiederherstellen.\n\nDer Teil zu Apple Intelligence baut auf pared von 4evy auf, das Apples Asset-Dienst und die Modellsätze zuerst kartiert hat.";
 "Could not write the profile: %@" = "Das Profil konnte nicht geschrieben werden: %@";
 "The profile is still installed. Remove RemoveMacAI in System Settings > General > Device Management." = "Das Profil ist noch installiert. Entferne RemoveMacAI unter Systemeinstellungen > Allgemein > Geräteverwaltung.";
 "The profile wasn't approved, so the locked settings and Apple Intelligence didn't change." = "Das Profil wurde nicht bestätigt, deshalb haben sich die gesperrten Einstellungen und Apple Intelligence nicht geändert.";
@@ -438,15 +431,14 @@
 "The removemacai command is installed." = "Der Befehl removemacai ist installiert.";
 "Open a new Terminal window and run removemacai status." = "Öffne ein neues Terminalfenster und führe removemacai status aus.";
 "The removemacai command wasn't installed." = "Der Befehl removemacai wurde nicht installiert.";
-"More tools, if you want them" = "Weitere Werkzeuge, falls du sie möchtest";
-"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "Analysen und Werbung stoppen, Pop-ups reduzieren, Finder- und Dock-Einstellungen ändern, Hintergrundobjekte anderer Apps ausschalten und Speicherplatz zurückholen. Nichts davon brauchst du, um Apple Intelligence zu entfernen.";
+
 "Show More Tools" = "Weitere Werkzeuge einblenden";
 "Hide More Tools" = "Weitere Werkzeuge ausblenden";
 "Install the new profile before you update macOS" = "Installiere das neue Profil, bevor du macOS aktualisierst";
 "The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "Das Profil auf diesem Mac stammt aus einer älteren Version von RemoveMacAI. Damit kann ein macOS-Update etwa 2 Stunden lang festzuhängen scheinen. Installiere das neue mindestens 3 Stunden vor dem Update.";
 "Install the New Profile…" = "Neues Profil installieren …";
 "Read more on GitHub" = "Mehr dazu auf GitHub";
-"Turn Off Apple Intelligence…" = "Apple Intelligence ausschalten…";
+
 "Just Apple Intelligence" = "Nur Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Schaltet die Funktionen aus und löscht die Modelle. Sonst ändert sich nichts auf deinem Mac.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS hat einige Dateien gesperrt. Mit Festplattenvollzugriff kann RemoveMacAI sie bewegen.";
@@ -455,11 +447,11 @@
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro hält deinen Mac so, wie du ihn eingerichtet hast. Nach einem macOS-Update stellt es die Einstellungen wieder her, die das Update zurückgesetzt hat, und jeden Sonntag legt es Dateien, die sich selbst neu aufbauen, in den Papierkorb.";
 "License" = "Lizenz";
-"License key" = "Lizenzschlüssel";
+
 "Activate" = "Aktivieren";
-"Get RemoveMacAI Pro" = "RemoveMacAI Pro holen";
+
 "This Mac has %@ of those files right now." = "Auf diesem Mac liegen gerade %@ solcher Dateien.";
-"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "Einmalig 49 $, 19 $ pro Jahr oder 2,99 $ pro Monat, für bis zu drei Macs";
+
 "RemoveMacAI asks Polar about the key only when you press Activate." = "RemoveMacAI fragt Polar nur dann nach dem Schlüssel, wenn du auf „Aktivieren“ klickst.";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro ist noch nicht erhältlich.";
 "Keep It That Way" = "So soll es bleiben";
@@ -504,12 +496,12 @@
 "macOS updates switch things back on, and new versions of RemoveMacAI keep up with them. Once a week the app can ask GitHub for the latest version number. It sends nothing about your Mac." = "macOS-Updates schalten Dinge wieder ein, und neue Versionen von RemoveMacAI halten damit Schritt. Einmal pro Woche kann die App GitHub nach der neuesten Versionsnummer fragen. Dabei wird nichts über deinen Mac gesendet.";
 "Check Every Week" = "Jede Woche suchen";
 "No Thanks" = "Nein danke";
-"macOS isn't building a profile of you" = "macOS legt kein Profil über dich an";
+
 "The personal knowledge graph is stopped and empty. Pro checks it at every login and stops it again if macOS turned it back on." = "Der persönliche Wissensgraph ist gestoppt und leer. Pro prüft ihn bei jeder Anmeldung und stoppt ihn erneut, falls macOS ihn wieder eingeschaltet hat.";
 "What macOS has collected about you" = "Was macOS über dich gesammelt hat";
 "messages, calls and other interactions" = "Nachrichten, Anrufe und andere Interaktionen";
 "facts about people, places and events" = "Fakten über Personen, Orte und Ereignisse";
-"Most of it came from %@." = "Das meiste stammt aus %@.";
+
 "macOS builds this database even with Apple Intelligence off, and has no setting to stop it. RemoveMacAI counted it on this Mac and sent nothing." = "macOS baut diese Datenbank auch bei ausgeschalteter Apple Intelligence auf und bietet keine Einstellung, um das zu stoppen. RemoveMacAI hat sie auf diesem Mac gezählt und nichts gesendet.";
 "See what macOS has collected about you" = "Sieh dir an, was macOS über dich gesammelt hat";
 "macOS keeps a database of the people, messages and places in your life, even with Apple Intelligence off. To count what's in it, RemoveMacAI needs Full Disk Access. macOS will warn that the app can read your data. It only reads this one folder and sends nothing." = "macOS führt eine Datenbank über die Personen, Nachrichten und Orte in deinem Leben, auch bei ausgeschalteter Apple Intelligence. Um zu zählen, was darin steht, braucht RemoveMacAI Festplattenvollzugriff. macOS warnt, dass die App deine Daten lesen kann. Sie liest nur diesen einen Ordner und sendet nichts.";
@@ -519,16 +511,15 @@
 "Pro stops it and keeps it stopped after every restart." = "Pro stoppt ihn und hält ihn nach jedem Neustart gestoppt.";
 "Pro. Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "Pro. Benötigt Festplattenvollzugriff. Siri und Spotlight schlagen Personen und Orte eventuell schlechter vor. Apps und Siri führen weiterhin eigene Aktivitätsprotokolle auf deinem Mac. Nach dem Rückgängigmachen kann macOS die Datenbank neu aufbauen.";
 "people" = "Personen";
-"You" = "Du";
-"Pro" = "Pro";
+
 "conversations" = "Unterhaltungen";
 "facts" = "Fakten";
 "once" = "einmalig";
-"The knowledge graph on this Mac holds %@ people, %@ conversations and %@ facts." = "Der Wissensgraph auf diesem Mac enthält %@ Personen, %@ Unterhaltungen und %@ Fakten.";
+
 "Personal knowledge graph" = "Persönlicher Wissensgraph";
 "macOS has logged %@ of your conversations." = "macOS hat %@ deiner Unterhaltungen protokolliert.";
 "macOS has logged %@ people in your life." = "macOS hat %@ Personen aus deinem Leben protokolliert.";
-"RemoveMacAI counted this on your Mac and sent nothing. The numbers keep going up with Apple Intelligence off, and Apple gives you no setting to stop it." = "RemoveMacAI hat das auf deinem Mac gezählt und nichts gesendet. Die Zahlen steigen auch mit ausgeschalteter Apple Intelligence weiter, und Apple bietet keine Einstellung, um das zu stoppen.";
+
 "It holds who you talk to and how often, the names you gave faces in Photos, relationships like Mother or Partner, and places you have been." = "Er enthält, mit wem du wie oft sprichst, die Namen, die du Gesichtern in Fotos gegeben hast, Beziehungen wie Mutter oder Partner und Orte, an denen du warst.";
 "Your Mac keeps a record of who you talk to." = "Dein Mac führt Buch darüber, mit wem du sprichst.";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple nennt das den Wissensgraphen. macOS füllt ihn aus deinen Nachrichten, Anrufen und Fotos, auch wenn Apple Intelligence aus ist, und die Systemeinstellungen haben nichts, um das zu stoppen.";
@@ -536,22 +527,20 @@
 "Open Full Disk Access Settings." = "Öffne die Einstellungen für Festplattenvollzugriff.";
 "Turn on RemoveMacAI." = "Schalte RemoveMacAI ein.";
 "Free. The count never leaves your Mac." = "Kostenlos. Die Zählung verlässt deinen Mac nie.";
-"$49 once. Pro deletes all of it and checks again every time you log in." = "49 $ einmalig. Pro löscht alles und prüft bei jeder Anmeldung erneut.";
-"Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "Dein Mac hat %@ Personen und %@ Unterhaltungen protokolliert. Das löscht sie und verhindert, dass die Liste wieder wächst.";
+
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri und Spotlight schlagen Personen und Orte schlechter vor. Mit Widerrufen kann macOS wieder protokollieren.";
 "Already bought it?" = "Schon gekauft?";
 "Paste your license key" = "Lizenzschlüssel einfügen";
 "I build RemoveMacAI on my own." = "Ich entwickle RemoveMacAI allein.";
-"Pro puts back what macOS updates undo." = "Pro stellt wieder her, was macOS-Updates rückgängig machen.";
+
 "Stops the knowledge graph" = "Stoppt den Wissensgraphen";
-"Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "Löscht die Personen, Unterhaltungen und Orte, die macOS protokolliert hat, und prüft bei jeder Anmeldung erneut.";
-"New in 1.4" = "Neu in 1.4";
+
 "Fixes what updates reset" = "Behebt, was Updates zurücksetzen";
-"When a macOS update turns one of your settings back on, Pro turns it off again." = "Wenn ein macOS-Update eine deiner Einstellungen wieder einschaltet, schaltet Pro sie wieder aus.";
+
 "Cleans up every Sunday" = "Räumt jeden Sonntag auf";
-"Moves Xcode build data, iPhone and iPad updates and old macOS installers to the Trash, where you can still get them back." = "Verschiebt Xcode-Builddaten, iPhone- und iPad-Updates und alte macOS-Installer in den Papierkorb, wo du sie noch zurückholen kannst.";
+
 "Lifetime" = "Lebenslang";
-"Pay once, keep it" = "Einmal zahlen, behalten";
+
 "Yearly" = "Jährlich";
 "a year" = "pro Jahr";
 "Monthly" = "Monatlich";
@@ -561,7 +550,7 @@
 "Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year." = "Macs für ein Team einrichten? Pro Team deckt 10 Macs für 99 $ pro Jahr ab.";
 "The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again." = "Der persönliche Wissensgraph ist gestoppt und leer. macOS kann ihn nach einem Neustart wieder einschalten, und nur Pro stoppt ihn erneut.";
 "If macOS asks, choose Quit & Reopen, then come back here." = "Wenn macOS fragt, wähle „Beenden & erneut öffnen“ und komm dann hierher zurück.";
-"macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS warnt, dass die App alle deine Dateien lesen könnte. Sie liest nur die Dateien des Wissensgraphen.";
+
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "Den persönlichen Wissensgraphen zu stoppen ist Teil von Pro, weil macOS ihn bei jedem Neustart wieder einschaltet und Pro ihn wieder stoppt. Pro gibt es unter %@";
 "%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "%1$lld von %2$lld Funktionen sind hier eingeschaltet, also bleiben sie samt ihren Modellen an. Schalte die aus, die du nicht nutzt.";
 "Confirm Subscription" = "Abonnement bestätigen";
@@ -582,3 +571,65 @@
 "GitHub answered with HTTP %lld." = "GitHub hat mit HTTP %lld geantwortet.";
 "The latest release is tagged \"%@\", which isn't a version number." = "Die neueste Veröffentlichung hat das Tag „%@“, das keine Versionsnummer ist.";
 "Could not change background item %@." = "Das Hintergrundobjekt %@ konnte nicht geändert werden.";
+
+/* Redesign */
+"Knowledge Graph" = "Wissensgraph";
+"Other or unattributed" = "Andere oder nicht zugeordnet";
+"Not counted" = "Nicht gezählt";
+"Apple Intelligence is off, but your Mac still builds its personal knowledge graph." = "Apple Intelligence ist aus, aber dein Mac erstellt weiter seinen persönlichen Wissensgraphen.";
+"Some records could not be checked. Count again before relying on these totals." = "Einige Einträge konnten nicht geprüft werden. Zähle erneut, bevor du dich auf diese Zahlen verlässt.";
+"Open Knowledge Graph" = "Wissensgraph öffnen";
+"The knowledge graph is stopped" = "Der Wissensgraph ist gestoppt";
+"What macOS remembers" = "Was macOS sich merkt";
+"Its personal records are empty. New entries are blocked." = "Die persönlichen Einträge sind leer. Neue Einträge werden blockiert.";
+"Counted on this Mac" = "Auf diesem Mac gezählt";
+"Counts only. No names or message text. Nothing sent." = "Nur Zahlen. Keine Namen oder Nachrichtentexte. Nichts wird gesendet.";
+"Apps and Siri keep their own activity logs. Undo lets macOS rebuild this graph from those logs." = "Apps und Siri führen eigene Aktivitätsprotokolle. Mit „Rückgängig“ kann macOS den Graphen daraus neu aufbauen.";
+"Undo…" = "Rückgängig…";
+"Counting…" = "Wird gezählt…";
+"Full Disk Access can allow access to all your files. This count reads only the graph's files. You can revoke access in System Settings." = "Festplattenvollzugriff kann Zugriff auf alle Dateien erlauben. Diese Zählung liest nur die Dateien des Graphen. Du kannst den Zugriff in den Systemeinstellungen widerrufen.";
+"The graph could not be read. No counts are available." = "Der Graph konnte nicht gelesen werden. Es sind keine Zahlen verfügbar.";
+"Try Again" = "Erneut versuchen";
+"Inspect…" = "Ansehen…";
+"See what macOS keeps in Knowledge Graph." = "Im Wissensgraphen siehst du, was macOS speichert.";
+"Elsewhere on this Mac" = "Weitere Bereiche auf diesem Mac";
+"Open Storage" = "Speicher öffnen";
+"Turn It Off…" = "Ausschalten…";
+"AI models removed. Downloads blocked." = "KI-Modelle entfernt. Downloads blockiert.";
+"Each switch selects the action beside it. Review changes before applying them." = "Jeder Schalter wählt die Aktion daneben aus. Prüfe die Änderungen vor dem Anwenden.";
+"Choose what to remove" = "Wähle, was entfernt werden soll";
+"Moves to Trash" = "Wird in den Papierkorb verschoben";
+"Deletes immediately" = "Wird sofort gelöscht";
+"Keep your Mac the way you set it." = "Dein Mac bleibt so, wie du ihn eingerichtet hast.";
+"Clear its personal records and block new entries. Pro checks again at login if macOS turns it back on." = "Löscht persönliche Einträge und blockiert neue. Pro prüft bei der Anmeldung erneut, ob macOS den Graphen wieder aktiviert hat.";
+"At login, Pro reapplies settings an update reset. Profile changes still need your approval." = "Bei der Anmeldung stellt Pro Einstellungen wieder her, die ein Update zurückgesetzt hat. Profiländerungen brauchen weiter deine Zustimmung.";
+"Turn on the Pro features you want after activation." = "Schalte nach der Aktivierung die gewünschten Pro-Funktionen ein.";
+"Monthly keys need confirmation each month. Pro pauses when overdue. No automatic online license checks." = "Monatsschlüssel müssen jeden Monat bestätigt werden. Bei Überfälligkeit pausiert Pro. Keine automatischen Online-Lizenzprüfungen.";
+
+"More tools, if you want them" = "Weitere Werkzeuge, falls du sie möchtest";
+
+"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "Analysen und Werbung stoppen, Pop-ups reduzieren, Finder- und Dock-Einstellungen ändern, Hintergrundobjekte anderer Apps ausschalten und Speicherplatz zurückholen. Nichts davon brauchst du, um Apple Intelligence zu entfernen.";
+
+"Turn Off with Recommended Settings…" = "Mit empfohlenen Einstellungen ausschalten…";
+"Siri and Spotlight may suggest people and places less well." = "Siri und Spotlight schlagen Personen und Orte möglicherweise weniger passend vor.";
+"The knowledge graph files were not found." = "Die Dateien des Wissensgraphen wurden nicht gefunden.";
+
+"Cancelled. Completed changes remain. Use Undo to restore settings." = "Abgebrochen. Ausgeführte Änderungen bleiben bestehen. Nutze Rückgängig, um Einstellungen wiederherzustellen.";
+"Cancel stops the remaining steps after the current step finishes." = "Abbrechen stoppt die übrigen Schritte, sobald der aktuelle Schritt beendet ist.";
+"Quit RemoveMacAI?" = "RemoveMacAI beenden?";
+"Changes are still running. Quitting can leave some steps unfinished. Completed changes remain in Undo." = "Änderungen werden noch ausgeführt. Beim Beenden können Schritte unvollständig bleiben. Ausgeführte Änderungen bleiben unter Rückgängig verfügbar.";
+"Quit" = "Beenden";
+
+"Review…" = "Prüfen…";
+
+"%@ of models out of %@ of storage" = "%1$@ Modelle von %2$@ Speicher";
+
+"macOS may ask for your password." = "macOS fragt möglicherweise nach deinem Passwort.";
+
+"Activation checks your key with Polar." = "Bei der Aktivierung wird dein Schlüssel bei Polar geprüft.";
+
+"Turn off its features and delete its models." = "Schalte die Funktionen aus und lösche ihre Modelle.";
+
+"Undo restores settings" = "Widerrufen stellt Einstellungen wieder her";
+
+"The code is public on GitHub." = "Der Code ist auf GitHub öffentlich.";

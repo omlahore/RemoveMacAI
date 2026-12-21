@@ -5,112 +5,94 @@ import SwiftUI
 
 struct OverviewView: View {
   @Environment(AppModel.self) private var model
-  @State private var graph: GraphInfo?
+  @State private var graph = GraphInfo(status: .loading)
   @State private var graphLoads = 0
 
-  /// Apple Intelligence is off and nothing is left to do, so it gets one line, not the big card.
-  var quietStatus: Bool { model.currentAI?.isEmpty == true && model.leftoverBytes == 0 && !model.loadingModels }
+  var quietStatus: Bool { model.currentAI?.isEmpty == true && model.leftoverBytes == 0 && !model.loadingModels && model.modelsAvailable && model.modelCountsComplete }
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 18) {
-        if quietStatus { QuietStatus() } else { StatusHero() }
+      VStack(alignment: .leading, spacing: 24) {
+        if model.currentAI != nil, graph.scan != nil {
+          KnowledgeGraphHero(info: graph)
+          Divider()
+          if quietStatus { QuietStatus() } else { StatusHero() }
+        } else {
+          StatusHero()
+          Button("See what macOS keeps in Knowledge Graph.") { model.page = .graph }
+            .buttonStyle(RoseLinkStyle())
+        }
         if model.snapshot.profile.retries { OldProfileNotice() }
-        if let graph { KnowledgeGraphHero(info: graph) }
+        Divider()
+        if model.showMoreTools { tools } else {
+          Button("Show More Tools") { model.setMoreTools(true) }
+            .buttonStyle(RoseLinkStyle())
+        }
         UpdatesQuestion()
-        if model.showMoreTools { tools } else { moreTools }
         SafetyCard { model.openWelcome() }
-          .padding(16)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .card()
         Text("Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy.")
-          .font(.caption)
-          .foregroundStyle(.tertiary)
-          .tint(.secondary)
+          .font(.caption).foregroundStyle(.secondary).tint(AppStyle.link)
       }
-      .padding(24)
-      .frame(maxWidth: 820)
-      .frame(maxWidth: .infinity)
+      .padding(36).frame(maxWidth: 920, alignment: .leading).frame(maxWidth: .infinity)
     }
     .navigationTitle("Overview")
     .task(id: model.graphRefresh) { await loadGraph() }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       Task { await loadGraph() }
     }
+    .toolbar {
+      ToolbarItem { Button { model.reload(resetChoices: true); Task { await loadGraph() } } label: { Label("Reload", systemImage: "arrow.clockwise") } }
+    }
   }
 
   func loadGraph() async {
     graphLoads += 1
     let load = graphLoads
-    let info = await GraphInfo.load()
-    if load == graphLoads && info != graph { graph = info }
+    let info: GraphInfo
+    if let sample = model.sampleGraph { info = sample } else { info = await GraphInfo.load() }
+    if load == graphLoads { graph = info }
   }
 
-  var moreTools: some View {
-    HStack(alignment: .top, spacing: 14) {
-      Image(systemName: "square.grid.2x2")
-        .font(.title2).foregroundStyle(.tint).frame(width: 28)
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 3) {
-        Text("More tools, if you want them").font(.headline)
-        Text("Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence.")
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      Spacer()
-      Button("Show More Tools") { model.setMoreTools(true) }
-    }
-    .padding(16)
-    .card()
-  }
-
-  @ViewBuilder
   var tools: some View {
-    HStack(spacing: 0) {
-      StatTile(title: "Settings changed", value: String(localized: "\(model.appliedCount) of \(model.availableCount)"), link: model.appliedCount > 0 ? "See which ones" : "Browse settings") {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("Elsewhere on this Mac").font(.system(size: 15, weight: .semibold)).padding(.bottom, 10)
+      summary("Settings changed", String(localized: "\(model.appliedCount) of \(model.availableCount)"), "Browse settings") {
         model.page = .group(TweakGroup.allCases.first { model.switchedOn(in: $0).on > 0 } ?? .privacy)
       }
-      Divider()
-      StatTile(title: "Apps running in the background", value: model.background.isEmpty ? L("None") : "\(model.background.count)", link: "See what they are") {
-        model.page = .background
-      }
-      Divider()
-      StatTile(
-        title: "Space you can get back",
-        value: model.scanned ? UISize.of(model.storage.reduce(0) { $0 + $1.bytes }) : L("Not checked"),
-        link: model.scanned ? "Old installers and caches" : "Check now"
-      ) {
+      summary("Apps running in the background", model.background.count.formatted(), "See what they are") { model.page = .background }
+      summary("Space you can get back", model.scanned ? UISize.of(model.storage.reduce(0) { $0 + $1.bytes }) : L("Not checked"), "Open Storage") {
         model.page = .storage
         if !model.scanned && !model.scanning { model.scan() }
       }
-    }
-    .fixedSize(horizontal: false, vertical: true)
-    .card()
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Or start with a preset").font(.headline)
-      VStack(spacing: 0) {
-        ForEach(Array(Preset.allCases.enumerated()), id: \.element) { i, preset in
-          if i > 0 { Divider().padding(.leading, 56) }
-          HStack(alignment: .top, spacing: 14) {
-            Image(systemName: preset == .recommended ? "checkmark.seal" : "hand.raised")
-              .font(.title2).foregroundStyle(.tint).frame(width: 28)
-            VStack(alignment: .leading, spacing: 3) {
-              Text(L(preset.title)).font(.headline)
-              Text(L(preset.summary)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-              Text("\(Tweaks.preset(preset).count) settings and Apple Intelligence off")
-                .font(.caption).foregroundStyle(.tertiary)
-            }
-            Spacer()
-            Button("Review…") {
-              model.choose(preset)
-              model.reviewing = true
-            }
+      Text("Or start with a preset").font(.headline).padding(.top, 20)
+      ForEach(Preset.allCases, id: \.self) { preset in
+        HStack(spacing: 16) {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(L(preset.title)).fontWeight(.medium)
+            Text(L(preset.summary)).font(.callout).foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+            Text("\(Tweaks.preset(preset).count) settings and Apple Intelligence off")
+              .font(.caption).foregroundStyle(.secondary)
           }
-          .padding(14)
-        }
+          Spacer()
+          Button("Review…") { model.choose(preset); model.reviewing = true }
+            .controlSize(.large)
+        }.padding(.vertical, 12)
+        Divider()
       }
-      .card()
-      Footer("A preset adds to what's already applied and changes nothing until you review it.")
+      Footer("A preset adds to what's already applied and changes nothing until you review it.").padding(.top, 8)
+    }
+  }
+
+  func summary(_ title: LocalizedStringKey, _ value: String, _ link: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 16) {
+        Text(title).fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 12)
+        Text(value).monospacedDigit().fontWeight(.medium).fixedSize()
+        Button(action: action) { Text(link) }.buttonStyle(RoseLinkStyle())
+      }.padding(.vertical, 13)
+      Divider()
     }
   }
 }
@@ -122,7 +104,7 @@ struct UpdatesQuestion: View {
   @AppStorage("UpdatesAsked") private var asked = false
 
   var body: some View {
-    if !asked && !model.weeklyUpdates {
+    if !(SampleMode.active ? model.sampleUpdatesAsked : asked) && !model.weeklyUpdates {
       HStack(alignment: .top, spacing: 14) {
         Image(systemName: "arrow.down.circle")
           .font(.title2).foregroundStyle(.tint).frame(width: 28)
@@ -139,9 +121,9 @@ struct UpdatesQuestion: View {
             model.weeklyUpdates = true
           }
           .disabled(model.changingWeeklyUpdates)
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(PrimaryActionStyle())
           Button("No Thanks") { asked = true }
-            .buttonStyle(.link)
+            .buttonStyle(RoseLinkStyle())
         }
       }
       .padding(16)
@@ -163,8 +145,9 @@ struct OldProfileNotice: View {
         .fixedSize(horizontal: false, vertical: true)
       HStack(spacing: 14) {
         Button("Install the New Profile…") { model.installNewProfile() }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(PrimaryActionStyle())
         Link("Read more on GitHub", destination: URL(string: "https://github.com/omlahore/RemoveMacAI/issues/109")!)
+          .buttonStyle(RoseLinkStyle())
           .font(.callout)
       }
     }
@@ -182,61 +165,36 @@ struct StatusHero: View {
   var keepsSome: Bool { model.currentAI?.isEmpty == false }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      HStack(spacing: 16) {
-        ZStack {
-          RoundedRectangle(cornerRadius: 12).fill((off ? Color.green : Color.orange).opacity(0.15))
-          Image(systemName: off ? "checkmark.shield.fill" : "apple.intelligence")
-            .font(.system(size: 24))
-            .foregroundStyle(off ? Color.green : Color.orange)
-        }
-        .frame(width: 52, height: 52)
-        .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 3) {
-          Text(!off ? "Apple Intelligence is on" : keepsSome ? "Apple Intelligence is partly off" : "Apple Intelligence is off")
-            .font(.title2.weight(.bold))
-          Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-        Spacer(minLength: 0)
-      }
-      if !off && model.modelTotal > 0, let disk = DiskSize.total {
+    VStack(alignment: .leading, spacing: 18) {
+      Text(!off ? "Apple Intelligence is on" : keepsSome ? "Apple Intelligence is partly off" : "Apple Intelligence is off")
+        .font(AppStyle.heading).fixedSize(horizontal: false, vertical: true)
+      Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      if !off, model.modelCountsComplete, model.modelTotal > 0, let disk = model.diskCapacity {
         ProgressView(value: Double(model.modelTotal), total: Double(max(disk, model.modelTotal)))
-          .tint(.orange)
+          .tint(.secondary)
           .accessibilityLabel("\(UISize.of(model.modelTotal)) of models out of \(UISize.of(disk)) of storage")
       }
-      HStack(spacing: 10) {
-        if off {
-          if model.leftoverBytes > 0 {
-            Button("Delete the Leftover Models…") { model.deleteLeftoverModels() }
-              .buttonStyle(.borderedProminent)
-          }
-          Button("Change What's Kept On") { model.page = .intelligence }
-        } else {
-          if model.showMoreTools {
-            Button("Turn Off with Recommended Settings…") {
-              model.choose(.recommended)
-              model.reviewing = true
-            }
-            .buttonStyle(.borderedProminent)
-          } else {
-            Button("Turn Off Apple Intelligence…") {
-              model.chooseAppleIntelligence()
-              model.reviewing = true
-            }
-            .buttonStyle(.borderedProminent)
-          }
-          Button("Choose What to Turn Off") { model.page = .intelligence }
-          Text("You'll see every change first.").font(.callout).foregroundStyle(.secondary)
+      if off {
+        if model.leftoverBytes > 0 {
+          Button("Delete the Leftover Models…") { model.deleteLeftoverModels() }.buttonStyle(PrimaryActionStyle())
         }
+        Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(RoseLinkStyle())
+      } else {
+        Button("Turn It Off…") { model.chooseAppleIntelligence(); model.reviewing = true }
+          .buttonStyle(PrimaryActionStyle()).controlSize(.large)
+        if model.showMoreTools {
+          Button("Turn Off with Recommended Settings…") { model.choose(.recommended); model.reviewing = true }
+            .buttonStyle(RoseLinkStyle())
+        }
+        Text("You'll see every change first.").font(.callout).foregroundStyle(.secondary)
+        Button("Choose What to Turn Off") { model.page = .intelligence }.buttonStyle(RoseLinkStyle())
       }
-      .controlSize(.large)
-    }
-    .padding(20)
-    .card()
+    }.frame(maxWidth: .infinity, alignment: .leading)
   }
 
   var subtitle: String {
     if model.loadingModels { return String(localized: "Checking how much space its models take…") }
+    if !model.modelsAvailable || !model.modelCountsComplete { return L("Apple's asset service didn't answer, so the sizes are unknown.") }
     if off {
       let needed = model.modelTotal - model.leftoverBytes
       let keptModels = needed > 0 ? " " + String(localized: "The features you kept need \(UISize.of(needed)) of models.") : ""
@@ -259,77 +217,24 @@ struct StatusHero: View {
   }
 }
 
-/// One line in place of the big status card once there's nothing left to do.
 struct QuietStatus: View {
   @Environment(AppModel.self) private var model
-
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        dot
-        Text("Apple Intelligence is off").font(.callout.weight(.medium))
-        Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
-          .fixedSize()
-        Spacer(minLength: 8)
-        change
-      }
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        dot
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Apple Intelligence is off").font(.callout.weight(.medium))
-          Text("Its models are gone and macOS won't download them again.").font(.callout).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        Spacer(minLength: 8)
-        change
-      }
-    }
-    .padding(.horizontal, 4)
-  }
-
-  var dot: some View {
-    Circle().fill(Color.green).frame(width: 8, height: 8).accessibilityHidden(true)
-  }
-
-  var change: some View {
-    Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(.link).fixedSize()
-  }
-}
-
-struct StatTile: View {
-  let title: LocalizedStringKey
-  let value: String
-  let link: LocalizedStringKey
-  let action: () -> Void
-
-  var body: some View {
-    Button(action: action) {
+    HStack(spacing: 14) {
+      Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 36, height: 36).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
-        Text(title).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-        Text(value).font(.title2.weight(.bold)).monospacedDigit()
-        Text(link).font(.callout).foregroundStyle(.tint)
+        Text("AI models removed. Downloads blocked.").fontWeight(.medium)
+        Text("Apple Intelligence is off").font(.callout).foregroundStyle(.secondary)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(14)
-      .contentShape(Rectangle())
+      Spacer(minLength: 12)
+      Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(RoseLinkStyle())
     }
-    .buttonStyle(.plain)
-  }
-}
-
-enum DiskSize {
-  /// The capacity of the startup disk.
-  static var total: Int64? {
-    let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeTotalCapacityKey])
-    return values?.volumeTotalCapacity.map(Int64.init)
   }
 }
 
 extension View {
-  /// A grouped-box background that matches System Settings.
   func card() -> some View {
-    background(RoundedRectangle(cornerRadius: 12).fill(Color(nsColor: .controlBackgroundColor)))
-      .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 0.5))
+    background(.quaternary.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
   }
 }
 
@@ -362,7 +267,7 @@ struct IntelligenceView: View {
         let keptCount = Catalog.availableFeatures.filter { model.aiKept.contains($0.id) }.count
         if model.aiOff, keptCount > 0, keptCount * 2 >= featureCount {
           Label("\(keptCount) of \(featureCount) features are switched on here, so they stay on with their models. Switch off the ones you don't use.", systemImage: "exclamationmark.triangle.fill")
-            .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(AppStyle.warning).fixedSize(horizontal: false, vertical: true)
         }
         ForEach(Catalog.availableFeatures, id: \.id) { feature in
           Toggle(isOn: Binding(
@@ -399,11 +304,12 @@ struct IntelligenceView: View {
         } else {
           ForEach(Catalog.availableModelSets, id: \.name) { set in
             LabeledContent(L(set.title)) {
-              let bytes = model.modelBytes[set.name] ?? 0
-              Text(bytes > 0 ? UISize.of(bytes) : L("None")).foregroundStyle(bytes > 0 ? .primary : .secondary)
+              if let bytes = model.modelBytes[set.name] {
+                Text(bytes > 0 ? UISize.of(bytes) : L("None")).foregroundStyle(bytes > 0 ? .primary : .secondary)
+              } else { Text("Not counted").foregroundStyle(.secondary) }
             }
           }
-          LabeledContent("Total") { Text(UISize.of(model.modelTotal)).fontWeight(.semibold) }
+          LabeledContent("Total") { Text(model.modelCountsComplete ? UISize.of(model.modelTotal) : L("Not counted")).fontWeight(.semibold) }
           if let kept = model.currentAI, model.leftoverBytes > 0 {
             HStack {
               Text(kept.isEmpty
@@ -424,7 +330,7 @@ struct IntelligenceView: View {
         Footer("macOS deletes the files on its own schedule, so Storage settings can count them for a while after removal.")
       }
     }
-    .formStyle(.grouped)
+    .pageForm("Apple Intelligence")
     .navigationTitle("Apple Intelligence")
   }
 
@@ -452,10 +358,11 @@ struct TweakGroupView: View {
       if let graphTweak {
         Section { KnowledgeGraphPrivacyRow(tweak: graphTweak) }
       }
+
       Section {
         ForEach(tweaks.filter { $0.id != graphTweak?.id }) { TweakRow(tweak: $0) }
       } header: {
-        Text(L(group.summary)).font(.body).foregroundStyle(.secondary).textCase(nil)
+        Text(group == .privacy ? L("Each switch selects the action beside it. Review changes before applying them.") : L(group.summary)).font(.body).foregroundStyle(.secondary).textCase(nil)
       } footer: {
         if tweaks.contains(where: \.inProfile) {
           HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -465,7 +372,7 @@ struct TweakGroupView: View {
         }
       }
     }
-    .formStyle(.grouped)
+    .pageForm(group.title)
     .navigationTitle(L(group.title))
     .toolbar {
       ToolbarItem {
@@ -502,7 +409,7 @@ struct TweakRow: View {
         HStack(spacing: 6) {
           Text(L(tweak.title))
           if tweak.inProfile {
-            Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.tertiary)
+            Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
               .help("Kept in place by the RemoveMacAI profile")
           }
           if let note = pendingNote(state: state, wanted: wanted, undoes: model.undoes(tweak)) {
@@ -511,7 +418,7 @@ struct TweakRow: View {
         }
         Text(L(tweak.detail)).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         if let caveat = tweak.caveat {
-          Label(L(caveat), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+          Label(L(caveat), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(AppStyle.warning)
         }
         if state == .managed {
           Text("Managed by another profile on this Mac.").font(.caption).foregroundStyle(.secondary)
@@ -561,20 +468,20 @@ struct BackgroundView: View {
                   }
                 }
                 Text(item.label).font(.caption.monospaced()).foregroundStyle(.secondary)
-                Text(item.program).font(.caption2.monospaced()).foregroundStyle(.tertiary)
+                Text(item.program).font(.caption2.monospaced()).foregroundStyle(.secondary)
                   .lineLimit(1).truncationMode(.middle)
-                if item.isLeftover {
+                if model.backgroundLeftovers.contains(item.id) {
                   Label("What it runs is gone, so it's left over from a deleted app.", systemImage: "questionmark.folder").font(.caption).foregroundStyle(.secondary)
                 } else if item.warning != nil {
-                  Label(String(localized: "Not an updater. Turning it off can stop \(item.owner) working."), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                  Label(String(localized: "Not an updater. Turning it off can stop \(item.owner) working."), systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(AppStyle.warning)
                 }
               }
             }
             .toggleStyle(.switch)
-            if item.isLeftover {
+            if model.backgroundLeftovers.contains(item.id) {
               Button { trashing = item } label: { Image(systemName: "minus.circle") }
                 .buttonStyle(.borderless)
-                .help("Move to Trash")
+                .help("Move to Trash").accessibilityLabel("Move to Trash")
             }
           }
           .disabled(model.backgroundBusy)
@@ -586,7 +493,7 @@ struct BackgroundView: View {
         Footer("Items marked All users ask for your password. Apple's own background services are protected by System Integrity Protection, so RemoveMacAI leaves them alone.")
       }
     }
-    .formStyle(.grouped)
+    .pageForm("Background Items")
     .navigationTitle("Background Items")
     .confirmationDialog(
       "Move this leftover background item to the Trash?",
@@ -620,94 +527,94 @@ struct StorageView: View {
     Form {
       if !model.scanned {
         Section {
-          HStack(spacing: 14) {
-            Image(systemName: "internaldrive").font(.title).foregroundStyle(.tint)
-            VStack(alignment: .leading, spacing: 3) {
-              Text("Find space you can get back").font(.headline)
-              Text("Looks for old installers, aerial videos, Xcode leftovers, app caches and Time Machine snapshots. Nothing moves until you choose.")
-                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-            if model.scanning { ProgressView().controlSize(.small) } else { Button("Scan") { model.scan() } }
-          }
-          .padding(.vertical, 4)
+          Text("Find space you can get back").font(.headline)
+          Text("Looks for old installers, aerial videos, Xcode leftovers, app caches and Time Machine snapshots. Nothing moves until you choose.")
+            .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          if model.scanning { ProgressView() } else { Button("Scan") { model.scan() }.buttonStyle(PrimaryActionStyle()) }
         }
       } else {
-        Section {
-          if model.storage.isEmpty {
-            Text("Nothing to clean up.").foregroundStyle(.secondary)
-          }
-          ForEach(model.storage) { item in
-            HStack(alignment: .top, spacing: 10) {
-              Toggle("", isOn: Binding(
-                get: { model.storageChosen.contains(item.id) },
-                set: { if $0 { model.storageChosen.insert(item.id) } else { model.storageChosen.remove(item.id) } }
-              ))
-              .toggleStyle(.checkbox)
-              .labelsHidden()
-              VStack(alignment: .leading, spacing: 3) {
-                Text(L(item.title))
-                Text(L(item.detail)).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                if let caveat = item.caveat {
-                  Label(localizedMessage(caveat), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
-                }
-              }
-              Spacer()
-              Text(item.kind == .snapshots
-                ? (item.count == 1 ? L("1 snapshot") : String(localized: "\(item.count) snapshots"))
-                : UISize.of(item.bytes))
-                .monospacedDigit().foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 2)
-          }
-        } header: {
-          HStack {
-            Text("Files go to the Trash, so they aren't gone until you empty it. Simulators and snapshots are deleted right away.").textCase(nil)
-            Spacer()
-            if model.scanning { ProgressView().controlSize(.small) } else { Button("Scan Again") { model.scan() }.buttonStyle(.link) }
+        if model.storage.isEmpty { Text("Nothing to clean up.").foregroundStyle(.secondary) }
+        Section("Moves to Trash") {
+          ForEach(model.storage.filter { !$0.permanent }) { storageRow($0) }
+        }
+        if model.storage.contains(where: \.permanent) {
+          Section {
+            ForEach(model.storage.filter(\.permanent)) { storageRow($0) }
+          } header: {
+            Label("Deletes immediately", systemImage: "exclamationmark.triangle")
+          } footer: {
+            Footer("Files go to the Trash, so they aren't gone until you empty it. Simulators and snapshots are deleted right away.")
           }
         }
-        Section {
-          HStack {
-            if let message = model.cleanMessage {
-              VStack(alignment: .leading, spacing: 4) {
-                Text(message).foregroundStyle(.secondary)
-                if model.cleanThanks && !Pro.unlocked {
-                  Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
-                }
-              }
-            } else {
-              Text(model.storageChosen.isEmpty ? "Nothing selected" : "Selected: \(UISize.of(model.chosenBytes))").monospacedDigit()
+        if let message = model.cleanMessage {
+          Section {
+            Text(message).foregroundStyle(.secondary).textSelection(.enabled)
+            if model.cleanThanks && !model.proState.on() {
+              Link("Sponsor on GitHub", destination: URL(string: "https://github.com/sponsors/omlahore")!)
+          .buttonStyle(RoseLinkStyle())
             }
-            Spacer()
-            if model.cleaning { ProgressView().controlSize(.small) }
-            Button(permanentChosen.isEmpty ? "Move to Trash…" : "Remove…") { confirming = true }
-              .buttonStyle(.borderedProminent)
-              .disabled(model.storageChosen.isEmpty || model.cleaning)
-          }
-          if model.cleanProtected {
-            HStack {
+            if model.cleanProtected {
               Text("macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them.")
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-              Spacer()
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
               Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
             }
           }
         }
       }
     }
-    .formStyle(.grouped)
+    .pageForm(model.scanned ? "Choose what to remove" : "Storage")
     .navigationTitle("Storage")
+    .toolbar {
+      ToolbarItem {
+        if model.scanning { ProgressView().controlSize(.small) }
+        else { Button("Scan Again") { model.scan() }.disabled(model.cleaning) }
+      }
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if model.scanned {
+        HStack(spacing: 16) {
+          Text(model.storageChosen.isEmpty ? "Nothing selected" : "Selected: \(model.chosenSummary)").monospacedDigit()
+          Spacer()
+          if model.cleaning { ProgressView().controlSize(.small) }
+          Button(permanentChosen.isEmpty ? "Move to Trash…" : "Remove…") { confirming = true }
+            .buttonStyle(PrimaryActionStyle())
+            .disabled(model.storageChosen.isEmpty || model.cleaning)
+        }
+        .padding(.horizontal, 36).padding(.vertical, 20).frame(maxWidth: 920).frame(maxWidth: .infinity)
+        .background(.bar).overlay(alignment: .top) { Divider() }
+      }
+    }
     .confirmationDialog(
       permanentChosen.isEmpty ? "Move the selected items to the Trash?" : "Remove the selected items?",
       isPresented: $confirming
     ) {
       Button(permanentChosen.isEmpty ? "Move to Trash" : "Remove") { model.clean() }
     } message: {
-      Text(String(localized: "About \(UISize.of(model.chosenBytes)). Items only an administrator can move ask for your password.")
+      Text(String(localized: "About \(model.chosenSummary). Items only an administrator can move ask for your password.")
         + (permanentChosen.isEmpty ? "" : " " + String(localized: "\(permanentChosen.map(L).joined(separator: L(" and "))) are deleted right away, not moved to the Trash.")))
     }
+  }
+
+  func storageRow(_ item: StorageItem) -> some View {
+    HStack(alignment: .top, spacing: 12) {
+      Toggle(isOn: Binding(
+        get: { model.storageChosen.contains(item.id) },
+        set: { if $0 { model.storageChosen.insert(item.id) } else { model.storageChosen.remove(item.id) } }
+      )) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(L(item.title)).fontWeight(.medium)
+          Text(L(item.detail)).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+          if let caveat = item.caveat {
+            Label(localizedMessage(caveat), systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+          }
+        }
+      }
+      .toggleStyle(.checkbox).disabled(model.cleaning)
+      Spacer(minLength: 8)
+      Text(item.kind == .snapshots
+        ? (item.count == 1 ? L("1 snapshot") : String(localized: "\(item.count) snapshots"))
+        : UISize.of(item.bytes)).monospacedDigit().fixedSize()
+    }.padding(.vertical, 4)
   }
 }
 
@@ -741,22 +648,23 @@ struct ChangesView: View {
           } label: {
             VStack(alignment: .leading, spacing: 2) {
               Text(title(entry.tweak))
-              Text(key).font(.caption.monospaced()).foregroundStyle(.tertiary)
+              Text(key).font(.caption.monospaced()).foregroundStyle(.secondary)
             }
           }
         }
       }
-      Section {
-        HStack {
-          Text("Puts every setting back as it was before RemoveMacAI changed it, and removes the profile.")
-            .foregroundStyle(.secondary)
-          Spacer()
-          Button("Undo Everything…", role: .destructive) { confirming = true }
-            .disabled(!model.snapshot.profile.on && model.journal.entries.isEmpty)
-        }
-      }
     }
-    .formStyle(.grouped)
+    .pageForm("Undo")
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      HStack(spacing: 16) {
+        Text("Puts every setting back as it was before RemoveMacAI changed it, and removes the profile.")
+          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Spacer()
+        Button("Undo Everything…", role: .destructive) { confirming = true }
+          .buttonStyle(PrimaryActionStyle())
+          .disabled(!model.snapshot.profile.on && model.journal.entries.isEmpty)
+      }.padding(20).frame(maxWidth: 920).frame(maxWidth: .infinity).background(.bar)
+    }
     .navigationTitle("Undo")
     .confirmationDialog("Undo everything RemoveMacAI changed?", isPresented: $confirming) {
       Button("Undo Everything", role: .destructive) { model.undoEverything() }

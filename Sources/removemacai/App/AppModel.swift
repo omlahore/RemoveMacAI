@@ -3,11 +3,12 @@ import Observation
 import SwiftUI
 
 enum Page: Hashable {
-  case overview, intelligence, group(TweakGroup), background, storage, changes, pro
+  case overview, graph, intelligence, group(TweakGroup), background, storage, changes, pro
 
   var title: String {
     switch self {
     case .overview: return "Overview"
+    case .graph: return "Knowledge Graph"
     case .intelligence: return "Apple Intelligence"
     case .group(let g): return g.title
     case .background: return "Background Items"
@@ -20,6 +21,7 @@ enum Page: Hashable {
   var symbol: String {
     switch self {
     case .overview: return "gauge.with.dots.needle.33percent"
+    case .graph: return "rectangle.stack"
     case .intelligence: return "apple.intelligence"
     case .group(let g): return g.symbol
     case .background: return "gearshape.2"
@@ -35,19 +37,30 @@ enum RunState: Equatable {
   case working(String)
   case approveProfile(remove: Bool)
   case finished(problems: [String], freed: Int64?)
+
+  var blocksDismissal: Bool {
+    if case .finished = self { return false }
+    return true
+  }
 }
 
 @MainActor @Observable
 final class AppModel {
   var page: Page? = .overview
+  var sampleGraph: GraphInfo?
+  var samplePro: Pro.State?
+  var sampleUpdatesAsked = true
+  var cachedPro = Pro.State()
+  var proState: Pro.State { samplePro ?? cachedPro }
 
   // What the Mac looks like now.
-  var snapshot = Snapshot()
+  var snapshot = Snapshot(profile: .init(), disabledServices: [], dockApps: [], knowledgeGraph: .notApplied)
   var featureStates: [String: FeatureState] = [:]
   var modelBytes: [String: Int64] = [:]
+  var diskCapacity: Int64?
   var modelsAvailable = true
   var loadingModels = true
-  var journal = Engine.loadJournal()
+  var journal = Engine.Journal()
 
   // What the person wants.
   var wanted: Set<String> = []
@@ -58,6 +71,7 @@ final class AppModel {
 
   var background: [BackgroundItem] = []
   var backgroundOff: Set<String> = []
+  var backgroundLeftovers: Set<String> = []
   var backgroundBusy = false
 
   var storage: [StorageItem] = []
@@ -72,7 +86,7 @@ final class AppModel {
 
   var reviewing = false
   var run: RunState?
-  private var cancelWait = false
+  private(set) var cancelWait = false
 
   var showingWelcome = false
   var welcomePage = 0
@@ -87,6 +101,13 @@ final class AppModel {
   var updateReset: [Tweak] = []
 
   init() {
+    if SampleMode.active {
+      samplePro = Pro.State()
+      sampleGraph = .init(status: .denied)
+      states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, TweakState.notApplied) })
+      AppModel.shared = self
+      return
+    }
     reload(resetChoices: true)
     AppModel.shared = self
     if !UserDefaults.standard.bool(forKey: Self.welcomeSeenKey) { showingWelcome = true }
@@ -96,16 +117,16 @@ final class AppModel {
 
   func setMoreTools(_ on: Bool) {
     showMoreTools = on
-    UserDefaults.standard.set(on, forKey: Self.moreToolsKey)
-    if !on, let page, page != .overview, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
+    if !SampleMode.active { UserDefaults.standard.set(on, forKey: Self.moreToolsKey) }
+    if !on, let page, page != .overview, page != .graph, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
   }
 
-  private var weeklyUpdatesEnabled = Updates.weekly
+  private var weeklyUpdatesEnabled = SampleMode.active ? false : Updates.weekly
   private(set) var changingWeeklyUpdates = false
   var weeklyUpdates: Bool {
     get { weeklyUpdatesEnabled }
     set {
-      guard !changingWeeklyUpdates else { return }
+      guard !SampleMode.active, !changingWeeklyUpdates else { return }
       changingWeeklyUpdates = true
       Task.detached {
         let problem = Updates.setWeekly(newValue)
@@ -132,7 +153,7 @@ final class AppModel {
 
   func closeWelcome() {
     showingWelcome = false
-    UserDefaults.standard.set(true, forKey: Self.welcomeSeenKey)
+    if !SampleMode.active { UserDefaults.standard.set(true, forKey: Self.welcomeSeenKey) }
   }
 
   // MARK: reading
@@ -143,32 +164,62 @@ final class AppModel {
   /// Each tweak's state, read once per reload; the views ask for it on every redraw.
   var states: [String: TweakState] = [:]
 
+  private var reloadGeneration = 0
+  private(set) var reloading = false
+  private(set) var loaded = SampleMode.active
+
   func reload(resetChoices: Bool) {
-    journal = Engine.loadJournal()
-    snapshot = Snapshot(knowledgeGraph: states[KnowledgeGraph.key] ?? .notApplied)
-    states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, snapshot.state($0)) })
-    if resetChoices {
-      wanted = Set(states.filter { $0.value == .applied }.map(\.key))
-      touched = []
-      aiOff = currentAI != nil
-      aiKept = snapshot.profile.ai ? snapshot.profile.kept : []
+    guard !SampleMode.active else { return }
+    reloadGeneration += 1
+    let generation = reloadGeneration
+    let graphState = states[KnowledgeGraph.key] ?? .notApplied
+    reloading = true
+    Task {
+      let result = await Task.detached(priority: .userInitiated) {
+        let journal = Engine.loadJournal()
+        let snapshot = Snapshot(knowledgeGraph: graphState)
+        let states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, snapshot.state($0)) })
+        let disk = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeTotalCapacityKey]).volumeTotalCapacity
+        return (journal, snapshot, states, Pro.load(), disk.map(Int64.init))
+      }.value
+      guard generation == reloadGeneration else { return }
+      (journal, snapshot, states, cachedPro, diskCapacity) = result
+      reloading = false
+      loaded = true
+      if resetChoices {
+        wanted = Set(states.filter { $0.value == .applied }.map(\.key))
+        touched = []
+        aiOff = currentAI != nil
+        aiKept = snapshot.profile.ai ? snapshot.profile.kept : []
+      }
+      if UserDefaults.standard.object(forKey: Self.moreToolsKey) == nil {
+        showMoreTools = !journal.entries.isEmpty || !snapshot.profile.tweaks.isEmpty
+      }
+      checkUpdateReset()
+      loadBackground()
+      loadModels()
+      loadKnowledgeGraph()
     }
-    loadBackground()
-    loadModels()
-    loadKnowledgeGraph()
   }
 
   private var graphReads = 0
 
   func loadKnowledgeGraph() {
-    guard let tweak = Tweaks.tweak(KnowledgeGraph.key), tweak.supported else { return }
-    journal = Engine.loadJournal()
-    let journaled = journal.entries[KnowledgeGraph.key] != nil
+    guard !SampleMode.active else { return }
+    let tweak = Tweaks.tweak(KnowledgeGraph.key)
+    let supported = tweak?.supported == true
     graphReads += 1
     let read = graphReads
     Task {
-      let state = await Task.detached { KnowledgeGraph.state(journaled: journaled) }.value
+      let result = await Task.detached {
+        let journal = Engine.loadJournal()
+        let state = supported ? KnowledgeGraph.state(journaled: journal.entries[KnowledgeGraph.key] != nil) : nil
+        return (state, journal, Pro.load())
+      }.value
       guard read == graphReads else { return }
+      journal = result.1
+      cachedPro = result.2
+      guard let state = result.0, let tweak else { return }
       snapshot.knowledgeGraph = state
       states[tweak.id] = state
       if !touched.contains(tweak.id) {
@@ -178,6 +229,7 @@ final class AppModel {
   }
 
   func loadModels() {
+    guard !SampleMode.active else { return }
     loadingModels = true
     Task.detached(priority: .userInitiated) {
       let available = Models.available()
@@ -196,6 +248,8 @@ final class AppModel {
     }
   }
 
+  var modelCountsComplete: Bool { modelBytes(Catalog.availableModelSets.map(\.name)) != nil }
+
   var modelTotal: Int64 { modelBytes.values.reduce(0, +) }
 
   /// Models on disk that no kept feature needs, so they can go.
@@ -208,23 +262,26 @@ final class AppModel {
   func modelBytes(_ sets: [String]) -> Int64? { Models.total(sets, read: { self.modelBytes[$0] }) }
 
   func loadBackground() {
+    guard !SampleMode.active else { return }
     Task.detached(priority: .userInitiated) {
       let items = BackgroundItems.scan()
       let labels = BackgroundItems.disabledLabels()
       let off = Set(items.filter { BackgroundItems.isDisabled($0, labels) }.map(\.id))
+      let leftovers = Set(items.filter(\.isLeftover).map(\.id))
       await MainActor.run {
         self.background = items
         self.backgroundOff = off
+        self.backgroundLeftovers = leftovers
       }
     }
   }
 
-  func state(_ tweak: Tweak) -> TweakState { states[tweak.id] ?? snapshot.state(tweak) }
+  func state(_ tweak: Tweak) -> TweakState { states[tweak.id] ?? (tweak.supported ? .notApplied : .unsupported) }
 
   func isOn(_ tweak: Tweak) -> Bool { wanted.contains(tweak.id) }
 
   func toggle(_ tweak: Tweak, _ on: Bool) {
-    guard !on || tweak.changes != [.knowledgeGraph] || Pro.unlocked else { return }
+    guard !on || tweak.changes != [.knowledgeGraph] || proState.on() else { return }
     guard wanted.contains(tweak.id) != on else { return }
     touched.insert(tweak.id)
     if on { wanted.insert(tweak.id) } else { wanted.remove(tweak.id) }
@@ -244,7 +301,7 @@ final class AppModel {
   }
 
   func choose(_ preset: Preset) {
-    wanted.formUnion(Tweaks.preset(preset).filter { $0.changes != [.knowledgeGraph] || Pro.unlocked }.map(\.id))
+    wanted.formUnion(Tweaks.preset(preset).filter { $0.changes != [.knowledgeGraph] || proState.on() }.map(\.id))
     aiOff = true
   }
 
@@ -255,7 +312,7 @@ final class AppModel {
 
   var appliedCount: Int { states.values.filter { $0 == .applied }.count }
   /// Changes when the knowledge graph views should count again.
-  var graphRefresh: [String] { [String(appliedCount), String(describing: states[KnowledgeGraph.key]), String(run == nil)] }
+  var graphRefresh: [String] { [String(appliedCount), String(describing: states[KnowledgeGraph.key]), String(run == nil), String(describing: sampleGraph)] }
   var availableCount: Int { Tweaks.all.filter { let s = state($0); return s != .unsupported && s != .managed }.count }
 
   /// Tweaks whose wanted state differs from the Mac.
@@ -280,7 +337,15 @@ final class AppModel {
     return (tweaks.filter { wanted.contains($0.id) }.count, tweaks.count)
   }
 
-  func checkUpdateReset() { updateReset = Pro.resetByUpdate(state: state) }
+  func checkUpdateReset() {
+    guard !SampleMode.active else { return }
+    let current = states
+    Task {
+      updateReset = await Task.detached {
+        Pro.resetByUpdate { current[$0.id] ?? .notApplied }
+      }.value
+    }
+  }
 
   func putBackUpdateReset() {
     updateReset.forEach { toggle($0, true) }
@@ -294,17 +359,20 @@ final class AppModel {
     if pendingCount == 0 { apply() } else { reviewing = true }
   }
 
-  func plan() -> Plan { Plan.make(wanted: wanted, ai: targetAI, undo: touched, snapshot: snapshot) }
 
   // MARK: applying
 
   func apply() {
-    let plan = plan()
+    guard !SampleMode.active else { return }
+    let wanted = wanted, ai = targetAI, undo = touched, snapshot = snapshot
     reviewing = false
     run = .working("Changing settings")
     cancelWait = false
     Task.detached(priority: .userInitiated) {
+      let plan = Plan.make(wanted: wanted, ai: ai, undo: undo, snapshot: snapshot)
+      if await self.finishCancellation() { return }
       var problems = Engine.runLocal(plan)
+      if await self.finishCancellation(problems) { return }
       if Engine.journalBlocked != nil {
         let outcome = RunState.finished(problems: problems, freed: nil)
         await MainActor.run {
@@ -340,6 +408,7 @@ final class AppModel {
               : String(localized: "The profile wasn't approved, so the locked settings and Apple Intelligence didn't change."))
         }
       }
+      if await self.finishCancellation(problems) { return }
       // Models only go once the profile blocks their download.
       if approved && !plan.models.isEmpty && Profile.installed().ai
         && plan.profile.map({ Profile.matches($0) }) != false {
@@ -389,11 +458,21 @@ final class AppModel {
 
   func cancel() { cancelWait = true }
 
+  private func finishCancellation(_ problems: [String] = []) -> Bool {
+    guard cancelWait else { return false }
+    run = .finished(problems: problems + [L("Cancelled. Completed changes remain. Use Undo to restore settings.")], freed: nil)
+    reload(resetChoices: true)
+    return true
+  }
+
   /// Deletes models left on disk while Apple Intelligence is already off.
   func deleteLeftoverModels() {
+    guard !SampleMode.active else { return }
     guard let kept = currentAI else { return }
+    cancelWait = false
     run = .working("Deleting Apple Intelligence models")
     Task.detached(priority: .userInitiated) {
+      if await self.finishCancellation() { return }
       let sets = Catalog.setsToRemove(keeping: kept).filter { Models.present($0) }
       let result = Self.deleteModels(sets)
       let outcome = RunState.finished(problems: result.problems, freed: result.freed)
@@ -409,10 +488,12 @@ final class AppModel {
   // MARK: undo
 
   func undoEverything() {
+    guard !SampleMode.active else { return }
     run = .working("Undoing changes")
     cancelWait = false
     Task.detached(priority: .userInitiated) {
       var problems = Engine.revertAll()
+      if await self.finishCancellation(problems) { return }
       if Profile.installed().on {
         await MainActor.run {
           self.run = .approveProfile(remove: true)
@@ -433,6 +514,7 @@ final class AppModel {
   // MARK: background items
 
   func trashBackground(_ item: BackgroundItem) {
+    guard !SampleMode.active else { return }
     backgroundBusy = true
     Task.detached(priority: .userInitiated) {
       let problems = BackgroundItems.trash([item])
@@ -446,6 +528,7 @@ final class AppModel {
   }
 
   func setBackground(_ item: BackgroundItem, off: Bool) {
+    guard !SampleMode.active else { return }
     backgroundBusy = true
     Task.detached(priority: .userInitiated) {
       let problems = BackgroundItems.set([item], disabled: off)
@@ -461,6 +544,7 @@ final class AppModel {
   // MARK: storage
 
   func scan() {
+    guard !SampleMode.active else { return }
     scanning = true
     cleanMessage = nil
     cleanProtected = false
@@ -476,9 +560,12 @@ final class AppModel {
     }
   }
 
+  var chosenSummary: String { StorageSelection.summary(storage.filter { storageChosen.contains($0.id) }) }
+
   var chosenBytes: Int64 { storage.filter { storageChosen.contains($0.id) }.reduce(0) { $0 + $1.bytes } }
 
   func clean() {
+    guard !SampleMode.active else { return }
     let chosen = storage.filter { storageChosen.contains($0.id) }
     cleaning = true
     Task.detached(priority: .userInitiated) {
@@ -498,7 +585,7 @@ final class AppModel {
       }
       if !result.problems.isEmpty { message += "\n" + result.problems.joined(separator: "\n") }
       let finalMessage = message
-      let thanks = result.problems.isEmpty && (result.movedBytes > 0 || !permanent.isEmpty)
+      let thanks = result.problems.isEmpty && result.protected == 0 && (result.movedBytes > 0 || !permanent.isEmpty)
       await MainActor.run {
         self.cleaning = false
         self.storage = items

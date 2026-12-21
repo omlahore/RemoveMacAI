@@ -52,16 +52,16 @@
 "See What Changed" = "查看更改内容";
 "Done" = "完成";
 "Or start with a preset" = "或从预设开始";
-"Review…" = "查看…";
+
 "Apple Intelligence removal builds on [pared](https://github.com/4evy/pared) by 4evy." = "Apple Intelligence 移除功能基于 4evy 的 [pared](https://github.com/4evy/pared)。";
 "Overview" = "概览";
 "Apple Intelligence is off" = "Apple Intelligence 已关闭";
 "Apple Intelligence is partly off" = "Apple Intelligence 已部分关闭";
 "Apple Intelligence is on" = "Apple Intelligence 已开启";
-"%@ of models out of %@ of storage" = "模型 %@，共 %@ 存储空间";
+
 "Delete the Leftover Models…" = "删除残留模型…";
 "Change What's Kept On" = "更改保留的功能";
-"Turn Off with Recommended Settings…" = "使用推荐设置关闭…";
+
 "Choose What to Turn Off" = "选择要关闭的内容";
 "You'll see every change first." = "你会先看到每项更改。";
 "Turn off Apple Intelligence" = "关闭 Apple Intelligence";
@@ -118,19 +118,17 @@
 "Read the code on GitHub" = "在 GitHub 上阅读代码";
 "How RemoveMacAI works" = "RemoveMacAI 的工作原理";
 "System Settings" = "系统设置";
-"General" = "通用";
+
 "General › Device Management" = "通用 › 设备管理";
-"Profiles" = "描述文件";
-"Downloaded" = "已下载";
+
 "Select, then click −" = "选中，然后点击 −";
 "Double-click to review" = "双击以查看";
 "Remove “RemoveMacAI”?" = "移除“RemoveMacAI”？";
 "“RemoveMacAI” wants to install" = "“RemoveMacAI”想要安装";
-"Install…" = "安装…";
+
 "System Settings, General, Device Management. Select the RemoveMacAI profile and click the minus button to remove it." = "系统设置 › 通用 › 设备管理。选中 RemoveMacAI 描述文件，然后点击减号按钮将其移除。";
 "System Settings, General, Device Management. Double-click the RemoveMacAI profile under Downloaded, then click Install." = "系统设置 › 通用 › 设备管理。在“已下载”下双击 RemoveMacAI 描述文件，然后点击“安装”。";
-"Take Apple Intelligence off your Mac" = "将 Apple Intelligence 从你的 Mac 上移除";
-"RemoveMacAI turns off the Apple Intelligence features you don't use, deletes the models they download, and tidies up other things macOS adds. It's free and open source." = "RemoveMacAI 会关闭你不需要的 Apple Intelligence 功能，删除它们下载的模型，并清理 macOS 添加的其他内容。它免费且开源。";
+
 "How it works" = "工作原理";
 "Three steps, and you can stop at any of them." = "三个步骤，你可以随时停下。";
 "Why does macOS ask for a profile?" = "为什么 macOS 要求安装描述文件？";
@@ -170,13 +168,12 @@
 "It's in General › Device Management." = "它位于“通用” › “设备管理”中。";
 "Click Install, then enter your password" = "点击“安装”，然后输入你的密码";
 "Settings changed" = "已更改的设置";
-"See which ones" = "查看是哪些";
+
 "Browse settings" = "浏览设置";
 "Apps running in the background" = "在后台运行的应用";
 "See what they are" = "查看它们是什么";
 "Space you can get back" = "可回收的空间";
-"Old installers and caches" = "旧安装程序和缓存";
-"Check now" = "立即检查";
+
 "None" = "无";
 "Not checked" = "未检查";
 "A preset adds to what's already applied and changes nothing until you review it." = "预设会追加到已应用的设置上，并且在你查看之前不会更改任何内容。";
@@ -382,11 +379,7 @@
 "Undo puts everything back" = "“撤销”会恢复一切";
 "System Integrity Protection stays on" = "“系统完整性保护”保持开启";
 "No account, no analytics" = "无需账户、无分析数据";
-"Wi-Fi" = "Wi-Fi";
-"Bluetooth" = "蓝牙";
-"Network" = "网络";
-"Appearance" = "外观";
-"Privacy & Security" = "隐私与安全";
+
 "I'll choose myself" = "我自己选择";
 "Start with nothing selected and pick from the sidebar." = "从空选择开始，然后在侧边栏中选择。";
 " and %@ of models" = " 和 %@ 的模型";
@@ -397,7 +390,7 @@
 "You see the full list and how much space comes back. Nothing has changed yet." = "你会看到完整列表和可回收的空间。目前尚未发生任何更改。";
 "Approve" = "批准";
 "macOS asks you to install a profile in System Settings. Only you can make that click." = "macOS 会要求你在“系统设置”中安装描述文件。只有你能完成这一步点击。";
-"Debloats macOS and can undo every change.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "精简 macOS，并可撤销每项更改。\n\nApple Intelligence 部分基于 4evy 的 pared，该项目最先摸清了 Apple 的资源服务和模型集。";
+"Changes macOS settings and can restore them.\n\nThe Apple Intelligence part builds on pared by 4evy, which first mapped Apple's asset service and model sets." = "更改 macOS 设置并可恢复设置。\n\nApple Intelligence 部分基于 4evy 的 pared，该项目最先摸清了 Apple 的资源服务和模型集。";
 "Could not write the profile: %@" = "无法写入描述文件：%@";
 "The profile is still installed. Remove RemoveMacAI in System Settings > General > Device Management." = "描述文件仍然安装着。请在“系统设置” › “通用” › “设备管理”中移除 RemoveMacAI。";
 "The profile wasn't approved, so the locked settings and Apple Intelligence didn't change." = "描述文件未获批准，因此被锁定的设置和 Apple Intelligence 未发生更改。";
@@ -435,15 +428,14 @@
 "Open a new Terminal window and run removemacai status." = "打开新的“终端”窗口并运行 removemacai status。";
 "The removemacai command wasn't installed." = "removemacai 命令未安装。";
 "RemoveMacAI needs your password to move background items only an administrator can change." = "RemoveMacAI 需要你的密码才能移动只有管理员可更改的后台项目。";
-"More tools, if you want them" = "更多工具（按需使用）";
-"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "停止分析和广告、减少弹窗、更改访达和程序坞设置、关闭其他应用的后台项目并回收磁盘空间。移除 Apple Intelligence 不需要这些功能。";
+
 "Show More Tools" = "显示更多工具";
 "Hide More Tools" = "隐藏更多工具";
 "Install the new profile before you update macOS" = "更新 macOS 前，请先安装新的描述文件";
 "The profile on this Mac is from an older version of RemoveMacAI. With it, a macOS update can look stuck for about 2 hours. Install the new one at least 3 hours before you update." = "这台 Mac 上的描述文件来自旧版 RemoveMacAI。使用它时，macOS 更新可能会看起来卡住约 2 小时。请在更新前至少 3 小时安装新的描述文件。";
 "Install the New Profile…" = "安装新的描述文件…";
 "Read more on GitHub" = "在 GitHub 上了解更多";
-"Turn Off Apple Intelligence…" = "关闭 Apple Intelligence…";
+
 "Just Apple Intelligence" = "仅 Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "关闭其功能并删除其模型。Mac 上的其他内容不会改变。";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS 阻止了对部分文件的访问。授予“完全磁盘访问权限”后，RemoveMacAI 或可移动这些文件。";
@@ -452,11 +444,11 @@
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro 会让你的 Mac 保持你设置好的样子。macOS 更新后，它会恢复被更新重置的设置；每个星期日，它会把能自行重建的文件移到废纸篓。";
 "License" = "许可证";
-"License key" = "许可证密钥";
+
 "Activate" = "激活";
-"Get RemoveMacAI Pro" = "获取 RemoveMacAI Pro";
+
 "This Mac has %@ of those files right now." = "这台 Mac 上现在有 %@ 这类文件。";
-"$49 once, $19 a year or $2.99 a month, for up to three Macs" = "一次性购买 $49，或每年 $19、每月 $2.99，最多可用于三台 Mac";
+
 "RemoveMacAI asks Polar about the key only when you press Activate." = "只有在你点按“激活”时，RemoveMacAI 才会向 Polar 查询密钥。";
 "RemoveMacAI Pro isn't on sale yet." = "RemoveMacAI Pro 尚未开售。";
 "Keep It That Way" = "保持现状";
@@ -501,12 +493,12 @@
 "macOS updates switch things back on, and new versions of RemoveMacAI keep up with them. Once a week the app can ask GitHub for the latest version number. It sends nothing about your Mac." = "macOS 更新会重新打开一些功能,RemoveMacAI 的新版本会跟上这些变化。App 可以每周向 GitHub 查询一次最新版本号,不会发送关于你的 Mac 的任何信息。";
 "Check Every Week" = "每周检查";
 "No Thanks" = "不用了";
-"macOS isn't building a profile of you" = "macOS 没有在为你建立档案";
+
 "The personal knowledge graph is stopped and empty. Pro checks it at every login and stops it again if macOS turned it back on." = "个人知识图谱已停止且为空。Pro 会在每次登录时检查,如果 macOS 重新打开了它,就再次停止。";
 "What macOS has collected about you" = "macOS 收集了关于你的哪些信息";
 "messages, calls and other interactions" = "信息、通话和其他互动";
 "facts about people, places and events" = "关于人物、地点和事件的事实";
-"Most of it came from %@." = "大部分来自 %@。";
+
 "macOS builds this database even with Apple Intelligence off, and has no setting to stop it. RemoveMacAI counted it on this Mac and sent nothing." = "即使关闭了 Apple Intelligence,macOS 也会建立这个数据库,而且没有设置可以停止它。RemoveMacAI 只在这台 Mac 上统计了数量,没有发送任何内容。";
 "See what macOS has collected about you" = "看看 macOS 收集了关于你的哪些信息";
 "macOS keeps a database of the people, messages and places in your life, even with Apple Intelligence off. To count what's in it, RemoveMacAI needs Full Disk Access. macOS will warn that the app can read your data. It only reads this one folder and sends nothing." = "即使关闭了 Apple Intelligence,macOS 也会保存一个记录你生活中的人物、信息和地点的数据库。要统计其中的内容,RemoveMacAI 需要“完全磁盘访问权限”。macOS 会提示该 App 可以读取你的数据。它只读取这一个文件夹,不发送任何内容。";
@@ -516,16 +508,15 @@
 "Pro stops it and keeps it stopped after every restart." = "Pro 会停止它,并在每次重启后保持停止。";
 "Pro. Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again." = "Pro. 需要“完全磁盘访问权限”。Siri 和聚焦对人物和地点的建议可能会变差。App 和 Siri 仍会在这台 Mac 上保留各自的活动记录。撤销后，macOS 可以重新建立数据库。";
 "people" = "人";
-"You" = "你";
-"Pro" = "Pro";
+
 "conversations" = "条对话";
 "facts" = "条信息";
 "once" = "一次性";
-"The knowledge graph on this Mac holds %@ people, %@ conversations and %@ facts." = "这台 Mac 上的知识图谱包含 %@ 个人、%@ 条对话和 %@ 条信息。";
+
 "Personal knowledge graph" = "个人知识图谱";
 "macOS has logged %@ of your conversations." = "macOS 已记录你的 %@ 条对话。";
 "macOS has logged %@ people in your life." = "macOS 已记录你生活中的 %@ 个人。";
-"RemoveMacAI counted this on your Mac and sent nothing. The numbers keep going up with Apple Intelligence off, and Apple gives you no setting to stop it." = "RemoveMacAI 在你的 Mac 上完成统计，没有发送任何内容。即使关闭 Apple Intelligence，这些数字仍在增长，而 Apple 没有提供停止它的设置。";
+
 "It holds who you talk to and how often, the names you gave faces in Photos, relationships like Mother or Partner, and places you have been." = "其中包括你和谁聊天、多久聊一次，你在“照片”中给人脸起的名字，母亲或伴侣等关系，以及你去过的地方。";
 "Your Mac keeps a record of who you talk to." = "你的 Mac 记录着你和谁聊天。";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple 称之为知识图谱。即使关闭 Apple Intelligence，macOS 也会用你的信息、通话和照片来填充它，而系统设置里没有办法停止它。";
@@ -533,22 +524,20 @@
 "Open Full Disk Access Settings." = "打开完全磁盘访问权限设置。";
 "Turn on RemoveMacAI." = "打开 RemoveMacAI。";
 "Free. The count never leaves your Mac." = "免费。统计结果不会离开你的 Mac。";
-"$49 once. Pro deletes all of it and checks again every time you log in." = "一次性 49 美元。Pro 会全部删除，并在每次登录时重新检查。";
-"Your Mac has logged %@ people and %@ conversations. This deletes them and keeps the list from growing back." = "你的 Mac 已记录 %@ 个人和 %@ 条对话。这会删除它们，并阻止列表再次增长。";
+
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri 和 Spotlight 推荐人和地点的效果会变差。撤销后 macOS 会重新开始记录。";
 "Already bought it?" = "已经购买了？";
 "Paste your license key" = "粘贴你的许可证密钥";
 "I build RemoveMacAI on my own." = "RemoveMacAI 由我一个人开发。";
-"Pro puts back what macOS updates undo." = "Pro 会恢复被 macOS 更新撤销的设置。";
+
 "Stops the knowledge graph" = "停止知识图谱";
-"Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "删除 macOS 记录的人、对话和地点，并在每次登录时重新检查。";
-"New in 1.4" = "1.4 新功能";
+
 "Fixes what updates reset" = "修复更新重置的设置";
-"When a macOS update turns one of your settings back on, Pro turns it off again." = "当 macOS 更新重新打开你的某项设置时，Pro 会再次关闭它。";
+
 "Cleans up every Sunday" = "每周日清理";
-"Moves Xcode build data, iPhone and iPad updates and old macOS installers to the Trash, where you can still get them back." = "将 Xcode 构建数据、iPhone 和 iPad 更新以及旧的 macOS 安装器移到废纸篓，你仍可从中找回。";
+
 "Lifetime" = "终身";
-"Pay once, keep it" = "一次付费，永久使用";
+
 "Yearly" = "年付";
 "a year" = "每年";
 "Monthly" = "月付";
@@ -558,7 +547,7 @@
 "Setting up Macs for a team? Pro Team covers 10 Macs for $99 a year." = "要为团队设置 Mac？Pro Team 每年 99 美元，可用于 10 台 Mac。";
 "The personal knowledge graph is stopped and empty. macOS may turn it back on after a restart, and only Pro stops it again." = "个人知识图谱已停止且为空。重启后 macOS 可能会重新打开它，只有 Pro 能再次停止它。";
 "If macOS asks, choose Quit & Reopen, then come back here." = "如果 macOS 询问，请选择“退出并重新打开”，然后回到这里。";
-"macOS will warn that the app could read all your files. It only reads the knowledge graph's own files." = "macOS 会警告该 App 可以读取你的所有文件。它只读取知识图谱自己的文件。";
+
 "Stopping the personal knowledge graph is part of Pro, because macOS turns it back on at every restart and Pro puts it back. Get Pro at %@" = "停止个人知识图谱是 Pro 功能，因为 macOS 每次重启都会重新打开它，而 Pro 会再次停止它。获取 Pro：%@";
 "%lld of %lld features are switched on here, so they stay on with their models. Switch off the ones you don't use." = "这里开启了 %2$lld 项中的 %1$lld 项功能，它们会连同模型一起保留。请关闭你不用的功能。";
 "Confirm Subscription" = "确认订阅";
@@ -579,3 +568,65 @@
 "GitHub answered with HTTP %lld." = "GitHub 返回了 HTTP %lld。";
 "The latest release is tagged \"%@\", which isn't a version number." = "最新发布的标签“%@”不是版本号。";
 "Could not change background item %@." = "无法更改后台项目 %@。";
+
+/* Redesign */
+"Knowledge Graph" = "知识图谱";
+"Other or unattributed" = "其他或来源不明";
+"Not counted" = "未统计";
+"Apple Intelligence is off, but your Mac still builds its personal knowledge graph." = "Apple Intelligence 已关闭，但 Mac 仍在构建个人知识图谱。";
+"Some records could not be checked. Count again before relying on these totals." = "部分记录无法检查。请重新统计后再使用这些总数。";
+"Open Knowledge Graph" = "打开知识图谱";
+"The knowledge graph is stopped" = "知识图谱已停止";
+"What macOS remembers" = "macOS 记住了什么";
+"Its personal records are empty. New entries are blocked." = "个人记录已清空。新记录已被阻止。";
+"Counted on this Mac" = "在此 Mac 上统计";
+"Counts only. No names or message text. Nothing sent." = "仅显示数量，不显示姓名或消息内容，不发送任何数据。";
+"Apps and Siri keep their own activity logs. Undo lets macOS rebuild this graph from those logs." = "App 和 Siri 仍保留各自的活动日志。撤销后，macOS 可根据这些日志重建图谱。";
+"Undo…" = "撤销…";
+"Counting…" = "正在统计…";
+"Full Disk Access can allow access to all your files. This count reads only the graph's files. You can revoke access in System Settings." = "完全磁盘访问权限可能允许访问所有文件。此次统计只读取图谱文件。你可以在系统设置中撤销权限。";
+"The graph could not be read. No counts are available." = "无法读取图谱，暂无统计结果。";
+"Try Again" = "重试";
+"Inspect…" = "查看…";
+"See what macOS keeps in Knowledge Graph." = "在知识图谱中查看 macOS 保存的内容。";
+"Elsewhere on this Mac" = "此 Mac 的其他项目";
+"Open Storage" = "打开储存空间";
+"Turn It Off…" = "关闭…";
+"AI models removed. Downloads blocked." = "AI 模型已删除，下载已阻止。";
+"Each switch selects the action beside it. Review changes before applying them." = "每个开关选择旁边的操作。应用前请检查更改。";
+"Choose what to remove" = "选择要移除的项目";
+"Moves to Trash" = "移到废纸篓";
+"Deletes immediately" = "立即删除";
+"Keep your Mac the way you set it." = "让 Mac 保持你的设置。";
+"Clear its personal records and block new entries. Pro checks again at login if macOS turns it back on." = "清除个人记录并阻止新记录。Pro 会在登录时检查 macOS 是否重新启用了图谱。";
+"At login, Pro reapplies settings an update reset. Profile changes still need your approval." = "登录时，Pro 会恢复被更新重置的设置。描述文件更改仍需你批准。";
+"Turn on the Pro features you want after activation." = "激活后，开启所需的 Pro 功能。";
+"Monthly keys need confirmation each month. Pro pauses when overdue. No automatic online license checks." = "月付密钥需要每月确认。逾期后 Pro 会暂停。不会自动联网检查许可证。";
+
+"More tools, if you want them" = "更多工具（按需使用）";
+
+"Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence." = "停止分析和广告、减少弹窗、更改访达和程序坞设置、关闭其他应用的后台项目并回收磁盘空间。移除 Apple Intelligence 不需要这些功能。";
+
+"Turn Off with Recommended Settings…" = "使用推荐设置关闭…";
+"Siri and Spotlight may suggest people and places less well." = "Siri 和 Spotlight 推荐人物和地点的准确性可能会降低。";
+"The knowledge graph files were not found." = "未找到知识图谱文件。";
+
+"Cancelled. Completed changes remain. Use Undo to restore settings." = "已取消。已完成的更改会保留。使用“撤销”恢复设置。";
+"Cancel stops the remaining steps after the current step finishes." = "取消会在当前步骤完成后停止剩余步骤。";
+"Quit RemoveMacAI?" = "退出 RemoveMacAI？";
+"Changes are still running. Quitting can leave some steps unfinished. Completed changes remain in Undo." = "更改仍在进行中。退出可能导致部分步骤未完成。已完成的更改会保留在“撤销”中。";
+"Quit" = "退出";
+
+"Review…" = "查看…";
+
+"%@ of models out of %@ of storage" = "模型 %@，共 %@ 存储空间";
+
+"macOS may ask for your password." = "macOS 可能会要求输入密码。";
+
+"Activation checks your key with Polar." = "激活时会向 Polar 验证密钥。";
+
+"Turn off its features and delete its models." = "关闭其功能并删除模型。";
+
+"Undo restores settings" = "撤销可恢复设置";
+
+"The code is public on GitHub." = "代码在 GitHub 上公开。";

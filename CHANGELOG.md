@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0
+
+- The whole app has a new design, in light and dark.
+- Overview shows how many conversations macOS has logged and which apps they came from. Bigger blocks mean more conversations.
+- The knowledge graph has its own page in the sidebar.
+- If RemoveMacAI can't read part of the knowledge graph, it says so.
+- You can cancel while RemoveMacAI is making changes. It finishes the step it's on first.
+- The first screen is shorter. It says Apple Intelligence is on and has one button to turn it off.
+- RemoveMacAI Pro shows the prices next to the Buy button.
+- Checking your settings and scanning storage now happen in the background, so the window doesn't freeze.
+- New for companies: a [monthly check of up to 25 Macs](https://omlahore.github.io/RemoveMacAI/teams.html).
+
 ## 1.4.2
 
 - If a setting can't be put back, Undo now keeps it in the list so you can try again.

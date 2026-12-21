@@ -48,7 +48,7 @@ struct StepBadge: View {
 
   var body: some View {
     ZStack {
-      Circle().fill(done ? Color.green : (active ? Color.accentColor : Color.secondary.opacity(0.25)))
+      Circle().fill(done ? Color.green : (active ? AppStyle.accent : Color.secondary.opacity(0.25)))
       if done {
         Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.white)
       } else {
@@ -72,9 +72,9 @@ struct Promise: Identifiable {
 enum Promises {
   static let all: [Promise] = [
     Promise(symbol: "eye", title: "You see every change first", detail: "Nothing happens until you review the list and click Apply."),
-    Promise(symbol: "arrow.uturn.backward", title: "Everything can be undone", detail: "Undo puts every setting back. Deleted models download again when a feature needs them."),
+    Promise(symbol: "arrow.uturn.backward", title: "Undo", detail: "Undo puts every setting back. Deleted models download again when a feature needs them."),
     Promise(symbol: "checkmark.shield", title: "Your Mac stays protected", detail: "System Integrity Protection stays on. Nothing inside /System is touched.", tint: .green),
-    Promise(symbol: "wifi.slash", title: "No account, no analytics", detail: "No account, no analytics. The code is public on GitHub.", tint: .green),
+    Promise(symbol: "wifi.slash", title: "No account, no analytics", detail: "The code is public on GitHub.", tint: .green),
   ]
 }
 
@@ -85,7 +85,7 @@ struct PromiseCard: View {
     HStack(alignment: .top, spacing: 12) {
       Image(systemName: promise.symbol)
         .font(.title2)
-        .foregroundStyle(promise.tint)
+        .foregroundStyle(.secondary)
         .frame(width: 28)
       VStack(alignment: .leading, spacing: 3) {
         Text(L(promise.title)).font(.headline)
@@ -93,9 +93,8 @@ struct PromiseCard: View {
       }
       Spacer(minLength: 0)
     }
-    .padding(14)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.5)))
+    .padding(.vertical, 6)
+    .frame(maxWidth: .infinity, alignment: .topLeading)
     .accessibilityElement(children: .combine)
   }
 }
@@ -112,7 +111,7 @@ struct SafetyCard: View {
       Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 8) {
         GridRow {
           check("You review every change before it happens")
-          check("Undo puts everything back")
+          check("Undo restores settings")
         }
         GridRow {
           check("System Integrity Protection stays on")
@@ -123,7 +122,7 @@ struct SafetyCard: View {
         Button("Read the code on GitHub") { openURL(URL(string: "https://github.com/omlahore/RemoveMacAI")!) }
         Button("How RemoveMacAI works") { showWelcome() }
       }
-      .buttonStyle(.link)
+      .buttonStyle(RoseLinkStyle())
       .font(.callout)
     }
   }
@@ -138,86 +137,22 @@ struct SafetyCard: View {
   }
 }
 
-/// A drawing of System Settings at General > Device Management, with the
-/// RemoveMacAI profile and its Install button marked. Drawn, not a
-/// screenshot, so it stays sharp and follows light and dark mode.
 struct SettingsGuide: View {
   var remove = false
-  @State private var pulse = false
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   var body: some View {
-    VStack(spacing: 0) {
-      HStack(spacing: 6) {
-        Circle().fill(Color(red: 1, green: 0.37, blue: 0.34)).frame(width: 10, height: 10)
-        Circle().fill(Color(red: 1, green: 0.74, blue: 0.18)).frame(width: 10, height: 10)
-        Circle().fill(Color(red: 0.16, green: 0.78, blue: 0.25)).frame(width: 10, height: 10)
-        Text("System Settings").font(.caption).foregroundStyle(.secondary).padding(.leading, 6)
-        Spacer()
-      }
-      .padding(.horizontal, 10)
-      .frame(height: 28)
-      .background(.quaternary.opacity(0.6))
-      HStack(alignment: .top, spacing: 0) {
-        VStack(alignment: .leading, spacing: 7) {
-          ForEach(["Wi-Fi", "Bluetooth", "Network"], id: \.self) { Text(L($0)) }
-          Text("General")
-            .foregroundStyle(.white)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor))
-          ForEach(["Appearance", "Privacy & Security"], id: \.self) { Text(L($0)) }
-        }
-        .font(.caption)
-        .padding(10)
-        .frame(width: 120, alignment: .leading)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(.quaternary.opacity(0.35))
-        VStack(alignment: .leading, spacing: 9) {
-          Text("General › Device Management").font(.caption).foregroundStyle(.secondary)
-          Text(remove ? "Profiles" : "Downloaded").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-          HStack(spacing: 8) {
-            Image(systemName: "checkmark.shield")
-            VStack(alignment: .leading, spacing: 1) {
-              Text("RemoveMacAI").font(.caption.weight(.semibold))
-              Text(remove ? "Select, then click −" : "Double-click to review").font(.caption2).foregroundStyle(.secondary)
-            }
-            Spacer()
-          }
-          .padding(8)
-          .background(RoundedRectangle(cornerRadius: 7).fill(.background))
-          .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: pulse ? 3 : 1.5))
-          VStack(alignment: .leading, spacing: 8) {
-            Text(remove ? "Remove “RemoveMacAI”?" : "“RemoveMacAI” wants to install").font(.caption2).foregroundStyle(.secondary)
-            HStack(spacing: 6) {
-              Spacer()
-              Text("Cancel").font(.caption2)
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5).stroke(.tertiary))
-              Text(remove ? "Remove" : "Install…").font(.caption2.weight(.semibold)).foregroundStyle(.white)
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor))
-                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor.opacity(0.5), lineWidth: pulse ? 4 : 0).padding(-3))
-            }
-          }
-          .padding(8)
-          .background(RoundedRectangle(cornerRadius: 7).fill(.background))
-          Spacer(minLength: 0)
-        }
-        .padding(10)
-      }
-      .frame(height: 200)
+    VStack(alignment: .leading, spacing: 18) {
+      Label("System Settings", systemImage: "gearshape").font(.headline)
+      Text("General › Device Management").foregroundStyle(.secondary)
+      Divider()
+      Label("RemoveMacAI", systemImage: "checkmark.shield").font(.headline)
+      Text(remove ? "Select, then click −" : "Double-click to review").foregroundStyle(.secondary)
+      Text(remove ? "Remove “RemoveMacAI”?" : "“RemoveMacAI” wants to install").font(.callout).foregroundStyle(.secondary)
     }
-    .background(RoundedRectangle(cornerRadius: 10).fill(.background.secondary))
-    .clipShape(RoundedRectangle(cornerRadius: 10))
-    .overlay(RoundedRectangle(cornerRadius: 10).stroke(.separator))
+    .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+    .background(.quaternary.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      remove
-        ? "System Settings, General, Device Management. Select the RemoveMacAI profile and click the minus button to remove it."
-        : "System Settings, General, Device Management. Double-click the RemoveMacAI profile under Downloaded, then click Install.")
-    .onAppear {
-      guard !reduceMotion else { return }
-      withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { pulse = true }
-    }
+    .accessibilityLabel(remove
+      ? "System Settings, General, Device Management. Select the RemoveMacAI profile and click the minus button to remove it."
+      : "System Settings, General, Device Management. Double-click the RemoveMacAI profile under Downloaded, then click Install.")
   }
 }

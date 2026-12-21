@@ -1,112 +1,279 @@
 #if DEBUG
-  import AppKit
+import AppKit
+import SwiftUI
 
-  /// Debug builds only: renders each page to PNG for checking the layout
-  /// without screen-recording permission. REMOVEMACAI_SNAPSHOTS=<folder>.
-  @MainActor
-  enum Snapshots {
-    static func run(into dir: String) {
-      let pages: [(String, Page)] =
-        [("overview", .overview), ("intelligence", .intelligence)]
-        + TweakGroup.allCases.map { ($0.rawValue, Page.group($0)) }
-        + [("background", .background), ("storage", .storage), ("changes", .changes), ("pro", .pro)]
-      if let look = ProcessInfo.processInfo.environment["REMOVEMACAI_APPEARANCE"] {
-        NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua)
+@MainActor
+enum Snapshots {
+  static let graph = KnowledgeGraph.Scan(people: 240, interactions: 4_800, facts: 1_120,
+    apps: [("Messages", 3_200), ("Mail", 960), ("FaceTime", 480)])
+
+  static func seed(_ model: AppModel) {
+    model.showingWelcome = false
+    model.reviewing = false
+    model.run = nil
+    model.page = .overview
+    model.showMoreTools = true
+    model.sampleUpdatesAsked = true
+    model.samplePro = Pro.State()
+    model.sampleGraph = .init(status: .counted, scan: graph)
+    model.snapshot = Snapshot(profile: .init(on: true, ai: true, features: Set(Catalog.availableFeatures.map(\.id))),
+                              disabledServices: [], dockApps: [], knowledgeGraph: .notApplied)
+    model.states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, TweakState.notApplied) })
+    for group in [TweakGroup.privacy, .apps, .finder, .windows] {
+      let count = group == .privacy ? 6 : group == .apps ? 1 : group == .finder ? 6 : 4
+      for tweak in Tweaks.all.filter({ $0.group == group && $0.id != KnowledgeGraph.key }).prefix(count) {
+        model.states[tweak.id] = .applied
+        if tweak.inProfile { model.snapshot.profile.tweaks.insert(tweak.id) }
       }
-      Task { @MainActor in
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-        guard let model = AppModel.shared else { return }
-        model.showingWelcome = false
-        model.showMoreTools = false
-        try? await Task.sleep(nanoseconds: 800_000_000)
-        save("overview-lite", dir)
-        model.showMoreTools = true
-        model.scan()
-        while model.scanning || !model.scanned { try? await Task.sleep(nanoseconds: 300_000_000) }
-        for (name, page) in pages {
-          model.page = page
-          try? await Task.sleep(nanoseconds: 1_200_000_000)
-          save(name, dir)
-        }
-        if ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS_WELCOME"] != nil {
-          for i in 0..<3 {
-            model.welcomePage = i
-            model.showingWelcome = true
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            save("welcome-\(i + 1)", dir)
-          }
-          model.showingWelcome = false
-          try? await Task.sleep(nanoseconds: 800_000_000)
-        }
-        if ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS_REVIEW"] != nil {
-          model.page = .overview
-          model.choose(.privacy)
-          // Tweaks to show as pending, so the review sheet has something to list on a debloated Mac.
-          for id in (ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS_PENDING"] ?? "").split(separator: ",") {
-            if let t = Tweaks.tweak(String(id)) { model.toggle(t, true) }
-          }
-          try? await Task.sleep(nanoseconds: 800_000_000)
-          save("pending", dir)
-          model.reviewing = true
-          try? await Task.sleep(nanoseconds: 4_000_000_000)
-          save("review", dir)
-          model.reviewing = false
-          model.run = .approveProfile(remove: false)
-          try? await Task.sleep(nanoseconds: 1_200_000_000)
-          save("approve", dir)
-          model.run = .finished(problems: [], freed: 6_400_000_000)
-          try? await Task.sleep(nanoseconds: 1_200_000_000)
-          save("finished", dir)
-          model.run = nil
-          model.discard()
-        }
-        if let ids = ProcessInfo.processInfo.environment["REMOVEMACAI_TEST_APPLY"] {
-          let tweaks = ids.split(separator: ",").compactMap { Tweaks.tweak(String($0)) }
-          for on in [true, false] {
-            for t in tweaks { model.toggle(t, on) }
-            model.apply()
-            while true {
-              if case .finished? = model.run { break }
-              try? await Task.sleep(nanoseconds: 300_000_000)
-            }
-            save(on ? "applied" : "reverted", dir)
-            let states = tweaks.map { "\($0.id)=\(model.state($0))" }.joined(separator: " ")
-            print((on ? "applied: " : "reverted: ") + states + " run=\(String(describing: model.run!))")
-            model.dismissRun()
-          }
-        }
+    }
+    model.wanted = Set(model.states.filter { $0.value == .applied }.map(\.key))
+    model.touched = []
+    model.aiOff = true
+    model.aiKept = []
+    model.loadingModels = false
+    model.modelsAvailable = true
+    model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
+    model.featureStates = Dictionary(uniqueKeysWithValues: Catalog.availableFeatures.map { ($0.id, FeatureState.lockedOff) })
+    model.journal = Engine.Journal()
+    for id in model.wanted where !(Tweaks.tweak(id)?.inProfile ?? false) {
+      model.journal.entries[id] = .init(tweak: id, date: Date(timeIntervalSince1970: 1_780_000_000), previous: .pref(nil))
+    }
+    model.background = [
+      .init(label: "sample.updater", plist: "/Sample/updater.plist", program: "/Sample/Updater.app/Contents/MacOS/update", system: false),
+      .init(label: "sample.helper", plist: "/Sample/helper.plist", program: "/bin/sh", arguments: ["sh", "-c", "sample"], system: true),
+      .init(label: "sample.sync", plist: "/Sample/sync.plist", program: "/bin/sh", arguments: ["sh", "-c", "sample"], system: false),
+      .init(label: "sample.leftover", plist: "/Sample/leftover.plist", program: "/Sample/Removed.app/Contents/MacOS/helper", system: false),
+    ]
+    model.backgroundOff = []
+    model.backgroundLeftovers = Set(model.background.filter { $0.program.hasPrefix("/Sample/") }.map(\.id))
+    model.backgroundBusy = false
+    model.storage = [
+      .init(id: "installers", title: "macOS installers", detail: "Old \"Install macOS\" apps left in Applications after an upgrade.", bytes: 12_600_000_000),
+      .init(id: "derived-data", title: "Xcode build data", detail: "Xcode's DerivedData folder. Xcode rebuilds it on the next build.", bytes: 4_800_000_000),
+      .init(id: "device-support", title: "Xcode device support", detail: "Debug symbols Xcode copied from each iPhone, iPad and Watch you connected. They copy again on the next connection.", bytes: 2_400_000_000),
+      .init(id: "aerials", title: "Aerial wallpaper videos", detail: "Videos for the moving aerial wallpapers and screen savers. macOS downloads one again when you choose it.", caveat: "You use an aerial wallpaper or screen saver now, so macOS will download it again.", bytes: 1_600_000_000),
+      .init(id: "caches", title: "App caches", detail: "Files apps keep to load faster. Apps rebuild them, so the first launch afterwards can be slower.", caveat: "Quit your apps first. The macOS caches RemoveMacAI knows about are left alone.", bytes: 900_000_000),
+      .init(id: "imovie", title: "iMovie", detail: "One of Apple's optional apps. It reinstalls free from the App Store.", bytes: 800_000_000),
+      .init(id: "simulators", title: "Unavailable simulators", detail: "Simulators for runtimes that are no longer installed, so they can't run.", caveat: "Deleted right away, not moved to the Trash.", kind: .simulators, bytes: 3_200_000_000),
+      .init(id: "snapshots", title: "Time Machine local snapshots", detail: "Hourly copies Time Machine keeps on this disk between backups. macOS counts them as System Data.", caveat: "Deleted right away, not moved to the Trash. Your backups on the backup disk aren't touched.", kind: .snapshots, count: 2),
+    ]
+    model.storageChosen = ["installers", "derived-data", "device-support"]
+    model.scanned = true
+    model.scanning = false
+    model.cleaning = false
+    model.cleanMessage = nil
+    model.cleanProtected = false
+    model.cleanThanks = false
+    model.updateReset = []
+  }
+
+  static func run(into dir: String) {
+    guard SampleMode.active else { return }
+    if let icon = NSImage(contentsOf: (Bundle.main.url(forResource: "AppIcon", withExtension: "png") ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath + "/tools/AppIcon.png"))) {
+      NSApp.applicationIconImage = icon
+    }
+    let env = ProcessInfo.processInfo.environment
+    NSApp.appearance = NSAppearance(named: env["REMOVEMACAI_APPEARANCE"] == "light" ? .aqua : .darkAqua)
+    Task { @MainActor in
+      try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+      try? await Task.sleep(for: .milliseconds(300))
+      guard let model = AppModel.shared, let window = NSApp.windows.first(where: { $0.contentView != nil && $0.canBecomeMain }) else {
+        print("No sample window available")
         NSApp.terminate(nil)
+        return
       }
-    }
-
-    typealias CreateImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
-    static let createImage: CreateImage? = {
-      guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil }
-      return unsafeBitCast(sym, to: CreateImage.self)
-    }()
-
-    /// The window as the compositor draws it, glass and all. An app may
-    /// capture its own windows without screen-recording permission.
-    static func capture(_ window: NSWindow) -> NSBitmapImageRep? {
-      // optionIncludingWindow = 8; boundsIgnoreFraming = 1, bestResolution = 8
-      guard let image = createImage?(.null, 8, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue() else { return nil }
-      return NSBitmapImageRep(cgImage: image)
-    }
-
-    static func save(_ name: String, _ dir: String) {
-      for (i, window) in NSApp.windows.enumerated() where window.isVisible {
-        if ProcessInfo.processInfo.environment["REMOVEMACAI_REAL"] != nil, let rep = capture(window) {
-          let file = "\(dir)/\(name)\(i == 0 ? "" : "-\(i)").png"
-          try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: file))
-          continue
+      let small = env["REMOVEMACAI_SMALL"] != nil
+      window.setContentSize(NSSize(width: small ? 860 : 1080, height: small ? 600 : 760))
+      window.makeKeyAndOrderFront(nil)
+      NSApp.activate(ignoringOtherApps: true)
+      seed(model)
+      let pages: [(String, Page)] = [("overview", .overview), ("graph", .graph), ("intelligence", .intelligence)]
+        + TweakGroup.allCases.map { ($0.rawValue, .group($0)) }
+        + [("background", .background), ("storage", .storage), ("undo", .changes), ("pro", .pro)]
+      for (name, page) in pages {
+        model.page = page
+        await save(name, window, dir)
+        await saveScrolled(name, window, dir)
+      }
+      for status in [GraphInfo.Status.loading, .denied, .missing, .unsupported, .failed, .partial, .empty, .stopped] {
+        seed(model)
+        model.page = .graph
+        let counted = status == .partial || status == .empty || status == .stopped
+        model.sampleGraph = .init(status: status, scan: counted ? (status == .partial ? graph : .init()) : nil,
+                                  unknown: status == .partial ? ["facts"] : [])
+        if status == .stopped { model.samplePro?.key = "sample" }
+        await save("graph-\(status)", window, dir)
+      }
+      for count in [50, 200_000] {
+        for sources in 0...4 {
+          seed(model)
+          var scan = graph
+          scan.interactions = count
+          scan.apps = sources == 0 ? [] : Array(zip(["Messages", "Mail", "FaceTime", "Sample"], [count * 2 / 3, count / 5, count / 10, 1])).prefix(min(3, sources)).map { ($0, $1) }
+          if sources == 1 { scan.apps[0].count = count }
+          if sources == 2 { scan.apps[1].count = count - scan.apps[0].count }
+          if sources == 3 { scan.apps[2].count = count - scan.apps[0].count - scan.apps[1].count }
+          model.sampleGraph = .init(status: .counted, scan: scan)
+          await save("overview-\(count)-sources-\(sources)", window, dir)
+          model.page = .graph
+          await save("graph-\(count)-sources-\(sources)", window, dir)
         }
-        guard let view = window.contentView?.superview ?? window.contentView,
-          let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
-        else { continue }
-        view.cacheDisplay(in: view.bounds, to: rep)
-        let file = "\(dir)/\(name)\(i == 0 ? "" : "-\(i)").png"
-        try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: file))
       }
+      seed(model)
+      model.sampleGraph = .init(status: .counted, scan: .init(people: 240, interactions: 0, facts: 1_120))
+      await save("overview-people-only", window, dir)
+      seed(model)
+      model.sampleGraph = .init(status: .counted, scan: .init(people: 240, interactions: 50, facts: 1_120,
+        apps: [("Nachrichten und Unterhaltungen aus anderen Anwendungen", 48), ("とても長いアプリケーションの名前", 1)]))
+      await save("overview-long-sources", window, dir)
+      for state in ["first", "lite", "partly-off", "leftovers", "models-loading", "models-unavailable", "old-profile", "updates-question"] {
+        seed(model)
+        switch state {
+        case "first":
+          model.snapshot.profile = .init(); model.aiOff = false
+          model.states = model.states.mapValues { _ in .notApplied }; model.wanted = []
+          model.sampleGraph = .init(status: .denied)
+          model.modelBytes[Catalog.foundationModels] = 6_400_000_000
+        case "lite": model.showMoreTools = false
+        case "partly-off": model.snapshot.profile.kept = ["siri"]; model.aiKept = ["siri"]
+        case "leftovers": model.modelBytes[Catalog.foundationModels] = 6_400_000_000
+        case "models-loading": model.loadingModels = true
+        case "models-unavailable": model.modelsAvailable = false; model.page = .intelligence
+        case "old-profile": model.snapshot.profile.retries = true
+        default: model.sampleUpdatesAsked = false
+        }
+        await save("overview-\(state)", window, dir)
+        await saveScrolled("overview-\(state)", window, dir)
+      }
+      for state in ["empty", "busy"] {
+        seed(model); model.page = .background
+        if state == "empty" { model.background = [] } else { model.backgroundBusy = true }
+        await save("background-\(state)", window, dir)
+      }
+      for state in ["unscanned", "scanning", "empty", "none-selected", "permanent", "cleaning", "success", "protected", "error"] {
+        seed(model); model.page = .storage
+        switch state {
+        case "unscanned": model.scanned = false
+        case "scanning": model.scanned = false; model.scanning = true
+        case "empty": model.storage = []; model.storageChosen = []
+        case "none-selected": model.storageChosen = []
+        case "permanent": model.storageChosen = ["simulators", "snapshots"]
+        case "cleaning": model.cleaning = true
+        case "success": model.cleanMessage = String(localized: "Moved \(UISize.of(19_800_000_000)) to the Trash. Empty the Trash to free the space."); model.cleanThanks = true
+        case "protected": model.cleanMessage = L("1 item macOS protects stayed where it was."); model.cleanProtected = true
+        default: model.cleanMessage = L("Could not save Pro settings.")
+        }
+        await save("storage-\(state)", window, dir)
+        await saveScrolled("storage-\(state)", window, dir)
+      }
+      seed(model); model.page = .changes; model.snapshot.profile = .init(); model.journal = .init()
+      await save("undo-empty", window, dir)
+      seed(model); model.page = .group(.privacy)
+      for (index, tweak) in Tweaks.all.filter({ $0.group == .privacy }).prefix(3).enumerated() {
+        model.states[tweak.id] = [TweakState.partial, .managed, .unsupported][index]
+      }
+      await save("privacy-states", window, dir)
+      for state in ["active", "monthly", "paused"] {
+        seed(model); model.page = .pro
+        var pro = Pro.State(); pro.key = "sample"; pro.watch = true; pro.weeklyClean = Pro.cleanable
+        if state != "active" { pro.confirmBy = Date().addingTimeInterval(state == "paused" ? -86_400 : 86_400 * 10) }
+        model.samplePro = pro
+        await save("pro-\(state)", window, dir)
+      }
+      seed(model)
+      await sheet("pro-unavailable", ProView(forSale: false), model, dir, size: .init(width: 820, height: 700))
+      await sheet("pro-busy", ProView(key: "sample", busy: true), model, dir, size: .init(width: 820, height: 700))
+      await sheet("pro-error", ProView(key: "sample", problem: Pro.LicenseError.notFound.localizedDescription), model, dir, size: .init(width: 820, height: 700))
+      model.snapshot.profile = .init(); model.aiOff = false
+      for index in 0..<3 {
+        model.welcomePage = index
+        await sheet("welcome-\(index + 1)", WelcomeSheet(), model, dir, size: .init(width: 680, height: 540))
+      }
+      seed(model)
+      for tweak in Tweaks.all.filter({ !$0.inProfile }).prefix(3) { model.states[tweak.id] = .notApplied; model.wanted.insert(tweak.id) }
+      for tweak in Tweaks.all.filter(\.inProfile).suffix(2) { model.states[tweak.id] = .notApplied; model.wanted.insert(tweak.id) }
+      await save("pending", window, dir)
+      await sheet("review", ReviewSheet(), model, dir, size: .init(width: 730, height: 560))
+      await sheet("review-commands", ReviewSheet(showCommands: true), model, dir, size: .init(width: 730, height: 560))
+      for remove in [false, true] {
+        await sheet(remove ? "approve-remove" : "approve", ApproveProfileView(remove: remove), model, dir, size: .init(width: 730, height: 560))
+      }
+      await sheet("approve-details", ApproveProfileView(remove: false, showContents: true, showTrouble: true), model, dir, size: .init(width: 730, height: 560))
+      for name in ["working", "finished", "finished-problems"] {
+        model.run = name == "working" ? .working("Changing settings") : .finished(problems: name == "finished" ? [] : [KnowledgeGraph.needsAccess], freed: 6_400_000_000)
+        await sheet(name, RunSheet(), model, dir, size: .init(width: 560, height: 540))
+      }
+      print("Sample renders complete: \(dir)"); fflush(stdout)
+      model.run = nil
+      model.reviewing = false
+      model.showingWelcome = false
+      for openWindow in NSApp.windows {
+        if let sheet = openWindow.attachedSheet { openWindow.endSheet(sheet) }
+      }
+      try? await Task.sleep(for: .milliseconds(600))
+      NSApp.terminate(nil)
     }
   }
+
+  typealias CreateImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+  static let createImage: CreateImage? = {
+    guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil }
+    return unsafeBitCast(symbol, to: CreateImage.self)
+  }()
+
+  static func save(_ name: String, _ window: NSWindow, _ dir: String) async {
+    if window.styleMask.contains(.resizable) {
+      for (suffix, size) in [("small", NSSize(width: 860, height: 600)), ("large", NSSize(width: 1440, height: 960))] {
+        window.setContentSize(size)
+        await saveFrame(name + "-" + suffix, window, dir)
+      }
+      window.setContentSize(NSSize(width: 1080, height: 760))
+    }
+    await saveFrame(name, window, dir)
+  }
+
+  static func saveFrame(_ name: String, _ window: NSWindow, _ dir: String) async {
+    try? await Task.sleep(for: .milliseconds(50))
+    guard SampleMode.active, let view = window.contentView else { return }
+    view.layoutSubtreeIfNeeded()
+    try? await Task.sleep(for: .milliseconds(30))
+    if let captured = createImage?(.null, 8, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue() {
+      let rep = NSBitmapImageRep(cgImage: captured)
+      try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+      return
+    }
+    print("compositor-unavailable: \(name)")
+    guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+    view.cacheDisplay(in: view.bounds, to: rep)
+    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+  }
+
+  static func scrollViews(_ view: NSView) -> [NSScrollView] {
+    (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+  }
+
+  static func saveScrolled(_ name: String, _ window: NSWindow, _ dir: String) async {
+    guard let content = window.contentView else { return }
+    let scrolls = scrollViews(content).filter { $0.bounds.width > content.bounds.width * 0.45 }
+    for scroll in scrolls {
+      guard let document = scroll.documentView, document.bounds.height > scroll.bounds.height + 20 else { continue }
+      let original = scroll.contentView.bounds.origin
+      scroll.contentView.scroll(to: NSPoint(x: original.x, y: document.isFlipped ? max(0, document.bounds.height - scroll.contentView.bounds.height) : 0))
+      scroll.reflectScrolledClipView(scroll.contentView)
+      await saveFrame(name + "-bottom", window, dir)
+      scroll.contentView.scroll(to: original)
+      scroll.reflectScrolledClipView(scroll.contentView)
+    }
+  }
+
+  static func sheet<V: View>(_ name: String, _ view: V, _ model: AppModel, _ dir: String, size: NSSize) async {
+    let window = NSWindow(contentRect: .init(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: view.environment(model).environment(\.layoutDirection, AppStyle.direction).tint(AppStyle.accent).accentColor(AppStyle.accent))
+    window.orderFront(nil)
+    await save(name, window, dir)
+    await saveScrolled(name, window, dir)
+    window.close()
+  }
+}
 #endif

@@ -6,6 +6,7 @@ import SwiftUI
 struct WelcomeSheet: View {
   @Environment(AppModel.self) private var model
   @Environment(\.openURL) private var openURL
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var start: Start = .appleIntelligence
 
   enum Start: CaseIterable, Identifiable {
@@ -16,7 +17,8 @@ struct WelcomeSheet: View {
   var body: some View {
     @Bindable var model = model
     VStack(spacing: 0) {
-      Group {
+      ScrollView {
+        Group {
         switch model.welcomePage {
         case 0: intro
         case 1: howItWorks
@@ -26,10 +28,14 @@ struct WelcomeSheet: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: model.welcomePage == 1 ? .top : .center)
       .padding(.horizontal, 36)
       .padding(.top, 30)
+      .padding(.bottom, 24)
+      }
       footer
     }
-    .frame(width: 680, height: 600)
-    .animation(.easeOut(duration: 0.2), value: model.welcomePage)
+    .frame(width: 680, height: 540)
+    .background(AppStyle.background)
+    .disabled(model.reloading)
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.welcomePage)
   }
 
   var intro: some View {
@@ -38,26 +44,21 @@ struct WelcomeSheet: View {
         Image(nsImage: NSApp.applicationIconImage)
           .resizable().frame(width: 72, height: 72)
           .accessibilityHidden(true)
-        Text("Take Apple Intelligence off your Mac")
+        Text(model.currentAI == nil ? "Apple Intelligence is on" : model.currentAI?.isEmpty == true ? "Apple Intelligence is off" : "Apple Intelligence is partly off")
           .font(.title.weight(.bold))
           .multilineTextAlignment(.center)
-        Text("RemoveMacAI turns off the Apple Intelligence features you don't use, deletes the models they download, and tidies up other things macOS adds. It's free and open source.")
+        Text("Turn off its features and delete its models.")
           .font(.body).foregroundStyle(.secondary)
           .multilineTextAlignment(.center)
           .frame(maxWidth: 500)
           .fixedSize(horizontal: false, vertical: true)
       }
-      Grid(horizontalSpacing: 12, verticalSpacing: 12) {
-        GridRow {
-          PromiseCard(promise: Promises.all[0])
-          PromiseCard(promise: Promises.all[1])
-        }
-        GridRow {
-          PromiseCard(promise: Promises.all[2])
-          PromiseCard(promise: Promises.all[3])
-        }
+      VStack(alignment: .leading, spacing: 10) {
+        ForEach(Promises.all) { PromiseCard(promise: $0) }
       }
-      .fixedSize(horizontal: false, vertical: true)
+      Button("How RemoveMacAI Works") { model.welcomePage = 1 }.buttonStyle(RoseLinkStyle())
+      Button("See what macOS keeps in Knowledge Graph.") { model.closeWelcome(); model.page = .graph }.buttonStyle(RoseLinkStyle())
+
     }
   }
 
@@ -74,9 +75,8 @@ struct WelcomeSheet: View {
         stepCard(3, "Approve", "macOS asks you to install a profile in System Settings. Only you can make that click.", highlight: true)
       }
       .fixedSize(horizontal: false, vertical: true)
-      HStack(alignment: .top, spacing: 20) {
+      VStack(alignment: .leading, spacing: 20) {
         SettingsGuide()
-          .frame(width: 340)
         VStack(alignment: .leading, spacing: 10) {
           Text("Why does macOS ask for a profile?").font(.headline)
           Text("macOS only lets these settings stay locked through a configuration profile, the same thing schools and companies use to manage their Macs. You can read what's in it before you install it.")
@@ -84,9 +84,15 @@ struct WelcomeSheet: View {
           Text("Remove it any time in System Settings › General › Device Management, or with Undo in RemoveMacAI.")
             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
           Button("Watch the demo") { openURL(URL(string: "https://github.com/omlahore/RemoveMacAI#readme")!) }
-            .buttonStyle(.link)
+            .buttonStyle(RoseLinkStyle())
         }
         .font(.callout)
+      }
+      VStack(alignment: .leading, spacing: 10) {
+        Text("More tools, if you want them").font(.headline)
+        Text("Stop analytics and ads, quiet the pop-ups, change Finder and Dock settings, switch off other apps' background items and get disk space back. You don't need any of it to remove Apple Intelligence.")
+          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Button("Show More Tools") { model.setMoreTools(true); model.closeWelcome() }
       }
     }
   }
@@ -111,7 +117,7 @@ struct WelcomeSheet: View {
     return HStack(alignment: .top, spacing: 14) {
       Image(systemName: selected ? "largecircle.fill.circle" : "circle")
         .font(.title3)
-        .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+        .foregroundStyle(selected ? AppStyle.accent : Color.secondary)
       VStack(alignment: .leading, spacing: 4) {
         HStack(spacing: 8) {
           Text(title(option)).font(.headline)
@@ -123,15 +129,15 @@ struct WelcomeSheet: View {
         }
         Text(summary(option)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         if !detail(option).isEmpty {
-          Text(detail(option)).font(.caption).foregroundStyle(.tertiary)
+          Text(detail(option)).font(.caption).foregroundStyle(.secondary)
         }
       }
       Spacer(minLength: 0)
     }
     .padding(16)
     .contentShape(Rectangle())
-    .background(RoundedRectangle(cornerRadius: 12).fill(selected ? Color.accentColor.opacity(0.10) : Color.secondary.opacity(0.07)))
-    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Color.accentColor : .clear, lineWidth: 2))
+    .background(RoundedRectangle(cornerRadius: 12).fill(selected ? AppStyle.accent.opacity(0.10) : Color.secondary.opacity(0.07)))
+    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? AppStyle.accent : .clear, lineWidth: 2))
   }
 
   func title(_ option: Start) -> String {
@@ -144,9 +150,9 @@ struct WelcomeSheet: View {
 
   func summary(_ option: Start) -> String {
     switch option {
-    case .appleIntelligence: return String(localized: "Turn off its features and delete its models. Nothing else on your Mac changes.")
+    case .appleIntelligence: return String(localized: "Turn off its features and delete its models.")
     case .recommended: return L(Preset.recommended.summary)
-    case .own: return String(localized: "Start with nothing selected and pick from the sidebar.")
+    case .own: return L("Each switch selects the action beside it. Review changes before applying them.")
     }
   }
 
@@ -155,7 +161,7 @@ struct WelcomeSheet: View {
     switch option {
     case .appleIntelligence: return model.modelTotal > 0 ? String(localized: "Frees about \(UISize.of(model.modelTotal))") : ""
     case .recommended: return String(localized: "\(Tweaks.preset(.recommended).count) settings") + models
-    case .own: return String(localized: "Nothing is selected for you")
+    case .own: return ""
     }
   }
 
@@ -168,8 +174,8 @@ struct WelcomeSheet: View {
     }
     .padding(14)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? Color.accentColor.opacity(0.10) : Color.secondary.opacity(0.07)))
-    .overlay(RoundedRectangle(cornerRadius: 12).stroke(highlight ? Color.accentColor.opacity(0.5) : .clear))
+    .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? AppStyle.accent.opacity(0.10) : Color.secondary.opacity(0.07)))
+    .overlay(RoundedRectangle(cornerRadius: 12).stroke(highlight ? AppStyle.accent.opacity(0.5) : .clear))
   }
 
   var footer: some View {
@@ -183,19 +189,22 @@ struct WelcomeSheet: View {
       Spacer()
       HStack(spacing: 7) {
         ForEach(0..<3) { i in
-          Circle().fill(i == model.welcomePage ? Color.accentColor : Color.secondary.opacity(0.3)).frame(width: 8, height: 8)
+          Circle().fill(i == model.welcomePage ? AppStyle.accent : Color.secondary.opacity(0.3)).frame(width: 8, height: 8)
         }
       }
       .accessibilityElement()
       .accessibilityLabel("Step \(model.welcomePage + 1) of 3")
       Spacer()
-      if model.welcomePage < 2 {
+      if model.welcomePage == 0 {
+        Button(model.currentAI == nil ? "Turn It Off…" : "Change What's Kept On") { finish(model.currentAI == nil ? .appleIntelligence : .own) }
+          .buttonStyle(PrimaryActionStyle()).keyboardShortcut(.defaultAction)
+      } else if model.welcomePage < 2 {
         Button("Continue") { model.welcomePage += 1 }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(PrimaryActionStyle())
           .keyboardShortcut(.defaultAction)
       } else {
         Button(start == .own ? "Start Choosing" : "Show Me the Changes") { finish(start) }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(PrimaryActionStyle())
           .keyboardShortcut(.defaultAction)
       }
     }

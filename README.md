@@ -147,6 +147,8 @@ removemacai export Privacy.mobileconfig --no-ai analytics personalized-ads spotl
 
 It holds the Apple Intelligence restrictions, the download block for removed models and the locked tweaks. Per-user tweaks such as Finder and Dock settings aren't in the profile; `removemacai apply` sets those on each Mac. `removemacai tweaks --json` reports the state of every tweak for compliance scripts.
 
+If you'd rather have someone else check, the [monthly check](https://omlahore.github.io/RemoveMacAI/teams.html) covers up to 25 Macs for $99 a month. You get a report of the Macs whose settings changed and how to fix each one.
+
 ## iPhone and iPad
 
 `export --for iphone` or `export --for ipad` writes a profile for that device:
