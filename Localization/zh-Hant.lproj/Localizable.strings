@@ -357,7 +357,7 @@
 "Xcode build data" = "Xcode 建置資料";
 "Xcode's DerivedData folder. Xcode rebuilds it on the next build." = "Xcode 的 DerivedData 資料夾。Xcode 會在下次建置時重新產生。";
 "Xcode device support" = "Xcode 裝置支援";
-"Debug symbols Xcode copied from each iPhone, iPad and Watch you connected. They copy again on the next connection." = "Xcode 從你連接過的每台 iPhone、iPad 和 Apple Watch 拷貝的除錯符號。下次連接時會再次拷貝。";
+"Debug symbols Xcode copied from each iPhone, iPad and Watch you connected. They copy again on the next connection." = "Xcode 從你連接過的每台 iPhone、iPad 和 Apple Watch 複製的除錯符號。下次連接時會再次複製。";
 "Unavailable simulators" = "無法使用的模擬器";
 "Simulators for runtimes that are no longer installed, so they can't run." = "執行環境已不再安裝的模擬器，因此無法執行。";
 "Deleted right away, not moved to the Trash." = "會立即刪除，而不是移到垃圾桶。";
@@ -366,7 +366,7 @@
 "Quit your apps first. The macOS caches RemoveMacAI knows about are left alone." = "請先結束你的 App。RemoveMacAI 已知的 macOS 快取不會被更動。";
 "One of Apple's optional apps. It reinstalls free from the App Store." = "Apple 的選用 App 之一。可從 App Store 免費重新安裝。";
 "Time Machine local snapshots" = "Time Machine 本機快照";
-"Hourly copies Time Machine keeps on this disk between backups. macOS counts them as System Data." = "Time Machine 在兩次備份之間保存在此磁碟上的每小時拷貝。macOS 會將其計入「系統資料」。";
+"Hourly copies Time Machine keeps on this disk between backups. macOS counts them as System Data." = "Time Machine 在兩次備份之間保存在此磁碟上的每小時副本。macOS 會將其計入「系統資料」。";
 "Deleted right away, not moved to the Trash. Your backups on the backup disk aren't touched." = "會立即刪除，而不是移到垃圾桶。備份磁碟上的備份不受影響。";
 "1 snapshot" = "1 個快照";
 "About %@. Items only an administrator can move ask for your password." = "約 %@。只有管理者才能移動的項目會要求輸入你的密碼。";
@@ -453,7 +453,7 @@
 "Open Full Disk Access Settings" = "打開「完整磁碟取用權限」設定";
 
 /* RemoveMacAI Pro and sponsoring */
-"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro 會讓你的 Mac 維持你設定好的樣子。macOS 更新後，它會恢復被更新重置的設定；每個星期日，它會把會自行重建的檔案移到垃圾桶。";
+"Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro 會讓你的 Mac 維持你設定好的樣子。macOS 更新後，它會恢復被更新重設的設定；每個星期日，它會把會自行重建的檔案移到垃圾桶。";
 "License" = "授權";
 "License key" = "授權碼";
 "Activate" = "啟用";
@@ -473,7 +473,7 @@
 "That license key is %@." = "此授權碼的狀態為 %@。";
 "Polar didn't accept that license key." = "Polar 不接受此授權碼。";
 "Could not write %@." = "無法寫入 %@。";
-"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOS 更新重置了你的 %lld 項設定，RemoveMacAI 已將其恢復。";
+"The macOS update reset %lld of your settings, and RemoveMacAI put them back." = "macOS 更新重設了你的 %lld 項設定，RemoveMacAI 已將其恢復。";
 "Some didn't change. Open RemoveMacAI to see them." = "有些設定未能更改。打開 RemoveMacAI 查看。";
 "This macOS has Apple Intelligence features the profile doesn't cover yet. Open RemoveMacAI to turn them off." = "此 macOS 有描述檔尚未涵蓋的 Apple Intelligence 功能。打開 RemoveMacAI 將其關閉。";
 "Moved %@ of files that rebuild themselves to the Trash. Empty the Trash to free the space." = "已將會自行重建的檔案（共 %@）移到垃圾桶。清空垃圾桶即可釋放空間。";
@@ -481,7 +481,7 @@
 "RemoveMacAI Pro" = "RemoveMacAI Pro";
 "Pro puts these settings back after every macOS update and cleans up every Sunday." = "Pro 會在每次 macOS 更新後恢復這些設定，並在每個星期日清理。";
 "See RemoveMacAI Pro" = "查看 RemoveMacAI Pro";
-"The macOS update reset %lld of your settings" = "macOS 更新重置了你的 %lld 項設定";
+"The macOS update reset %lld of your settings" = "macOS 更新重設了你的 %lld 項設定";
 "Put Them Back" = "恢復設定";
 "RemoveMacAI can put them back now. Pro puts them back by itself after every macOS update." = "RemoveMacAI 現在就能恢復它們。Pro 會在每次 macOS 更新後自動恢復。";
 "Confirm Your Subscription" = "確認你的訂閱";
@@ -546,7 +546,7 @@
 "Stops the knowledge graph" = "停止知識圖譜";
 "Deletes the people, conversations and places macOS has logged, and checks again every time you log in." = "刪除 macOS 記錄的人物、對話和地點，並在每次登入時再次檢查。";
 "New in 1.4" = "1.4 新功能";
-"Fixes what updates reset" = "修正更新重置的設定";
+"Fixes what updates reset" = "修正更新重設的設定";
 "When a macOS update turns one of your settings back on, Pro turns it off again." = "當 macOS 更新重新開啟你的某項設定時，Pro 會再次將其關閉。";
 "Cleans up every Sunday" = "每週日清理";
 "Moves Xcode build data, iPhone and iPad updates and old macOS installers to the Trash, where you can still get them back." = "將 Xcode 建置資料、iPhone 和 iPad 更新，以及舊的 macOS 安裝程式移到垃圾桶，你仍可從那裡找回。";
