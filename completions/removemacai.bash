@@ -18,7 +18,7 @@ _removemacai() {
   local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]}
   COMPREPLY=()
   if [ "$COMP_CWORD" -eq 1 ]; then
-    COMPREPLY=($(compgen -W "status off on features tweaks apply undo background clean export revert app" -- "$cur"))
+    COMPREPLY=($(compgen -W "status scan off on features tweaks apply undo background clean export revert app" -- "$cur"))
     return
   fi
   case $prev in
@@ -35,7 +35,7 @@ _removemacai() {
   local options= names= file
   case ${COMP_WORDS[1]} in
     off) options="--keep --dry-run --yes" ;;
-    features) options="--json" ;;
+    scan|features) options="--json" ;;
     tweaks) options="--json" ;;
     apply) options="--preset --dry-run --yes" names=$(_removemacai_tweaks) ;;
     undo) options="--dry-run --yes" names=$(_removemacai_tweaks) ;;
