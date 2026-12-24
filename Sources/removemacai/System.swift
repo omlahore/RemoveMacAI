@@ -7,8 +7,10 @@ enum Models {
     UAFLoad() && UAFAssetType(Catalog.foundationModels) != nil
   }
 
-  /// Bytes on disk for a set, or nil when the service does not say. The
-  /// inventory comes first: the per-set status can report 0 for installed sets.
+  /// For a catalog set, fall back to the per-set status only when UAF supplies
+  /// no inventory dictionary, including when the response has the wrong shape.
+  /// A malformed list inside a dictionary leaves the size unknown because the
+  /// per-set status can report 0 for installed sets.
   static func bytes(_ set: String) -> Int64? {
     if let model = Catalog.modelSet(set) {
       switch inventory() {
