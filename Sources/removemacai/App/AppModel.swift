@@ -259,8 +259,8 @@ final class AppModel {
 
   /// A missing size need not hide a model the asset service or its folder still reports.
   var hasLeftoverModels: Bool {
-    guard !loadingModels, modelsAvailable, let kept = currentAI else { return false }
-    return Catalog.setsToRemove(keeping: kept).contains {
+    guard !loadingModels, modelsAvailable else { return false }
+    return snapshot.profile.removableModels.contains {
       (modelBytes[$0] ?? 0) > 0 || uncountedModelsOnDisk.contains($0)
     }
   }
@@ -481,12 +481,14 @@ final class AppModel {
   /// Deletes models left on disk while Apple Intelligence is already off.
   func deleteLeftoverModels() {
     guard !SampleMode.active else { return }
-    guard let kept = currentAI else { return }
+    let candidates = snapshot.profile.removableModels
+    guard !candidates.isEmpty else { return }
     cancelWait = false
     run = .working("Deleting Apple Intelligence models")
     Task.detached(priority: .userInitiated) {
       if await self.finishCancellation() { return }
-      let sets = Catalog.setsToRemove(keeping: kept).filter { Models.present($0) }
+      // The snapshot limits the selection. Each reset checks the live profile again.
+      let sets = candidates.filter { Models.present($0) }
       let result = Self.deleteModels(sets)
       let outcome = RunState.finished(problems: result.problems, freed: result.freed)
       await MainActor.run {

@@ -9,55 +9,62 @@ enum Models {
 
   /// For a catalog set, fall back to the per-set status only when UAF supplies
   /// no inventory dictionary, including when the response has the wrong shape.
-  /// A malformed list inside a dictionary leaves the size unknown because the
-  /// per-set status can report 0 for installed sets.
+  /// An incomplete reading stays unknown because the per-set status can
+  /// report 0 for installed sets.
   static func bytes(_ set: String) -> Int64? {
-    if let model = Catalog.modelSet(set) {
-      switch inventory() {
-      case .sizes(let sizes): return sizes[model.assetType] ?? 0
-      case .malformed: return nil
-      case .unavailable: break
-      }
+    if let model = Catalog.modelSet(set), let inventory = inventory() {
+      return inventory.bytes(for: model.assetType)
     }
     var error: NSError?
     let n = UAFDownloadedBytes(set, &error)
     return n >= 0 ? n : nil
   }
 
-  enum Inventory: Equatable {
-    case unavailable, malformed(present: Set<String>), sizes([String: Int64])
+  struct Inventory {
+    fileprivate var sizes: [String: Int64] = [:]
+    fileprivate var unknownTypes: Set<String> = []
+    fileprivate var unidentified = false
+
+    func bytes(for type: String) -> Int64? {
+      guard !unidentified, !unknownTypes.contains(type) else { return nil }
+      return sizes[type] ?? 0
+    }
+
+    func reportsPresent(_ type: String) -> Bool { sizes[type] != nil }
   }
 
-  /// A broken record makes the totals unreliable. A readable present record
-  /// still tells us that the set is there, even when its size is unknown.
+  /// A bad presence flag affects only its own type. If a possibly present
+  /// record has no type, it could belong to any set. Keep positive evidence
+  /// of presence in either case, without reporting partial totals.
   static func parseInventory(_ info: [String: Any]) -> Inventory {
     let assets = info["SystemAssets"] as? [Any] ?? []
-    var complete = !assets.isEmpty
-    var bytes: [String: Int64] = [:]
+    var result = Inventory(unidentified: assets.isEmpty)
     for entry in assets {
-      guard let asset = entry as? [String: Any], let present = asset["isPresentOnDevice"] as? Bool
-      else { complete = false; continue }
-      if !present { continue }
-      guard let meta = asset["metadata"] as? [String: Any],
-        let type = meta["AssetType"] as? String, !type.isEmpty
-      else { complete = false; continue }
+      let asset = entry as? [String: Any]
+      let present = asset?["isPresentOnDevice"] as? Bool
+      if present == false { continue }
+      guard let meta = asset?["metadata"] as? [String: Any],
+        let type = meta["AssetType"] as? String, !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      else { result.unidentified = true; continue }
+      guard present == true else { result.unknownTypes.insert(type); continue }
       let size = meta["com.apple.UnifiedAssetFramework.UnarchivedSize"] ?? meta["_UnarchivedSize"]
-      bytes[type, default: 0] += Int64("\(size ?? 0)") ?? 0
+      let total = result.sizes[type] ?? 0
+      if let size, let n = Int64("\(size)"), n >= 0, n <= Int64.max - total {
+        result.sizes[type] = total + n
+      } else {
+        result.sizes[type] = total
+        result.unknownTypes.insert(type)
+      }
     }
-    return complete ? .sizes(bytes) : .malformed(present: Set(bytes.keys))
+    return result
   }
 
-  private static var cached: (at: Date, value: Inventory)?
+  private static var cached: (at: Date, value: Inventory?)?
 
-  private static func inventory() -> Inventory {
+  private static func inventory() -> Inventory? {
     if let c = cached, Date().timeIntervalSince(c.at) < 1 { return c.value }
     var error: NSError?
-    let value: Inventory
-    if UAFLoad(), let info = UAFInformation(&error) {
-      value = parseInventory(info as? [String: Any] ?? [:])
-    } else {
-      value = .unavailable
-    }
+    let value = UAFLoad() ? UAFInformation(&error).map { parseInventory($0 as? [String: Any] ?? [:]) } : nil
     cached = (Date(), value)
     return value
   }
@@ -65,9 +72,10 @@ enum Models {
   /// Whether anything of the set may still be on disk: tracked bytes, or files
   /// in its asset folder.
   static func present(_ set: String) -> Bool {
-    if (bytes(set) ?? 0) > 0 { return true }
+    let size = bytes(set)
+    if (size ?? 0) > 0 { return true }
     guard let model = Catalog.modelSet(set) else { return false }
-    if case .malformed(let types) = inventory(), types.contains(model.assetType) { return true }
+    if size == nil, inventory()?.reportsPresent(model.assetType) == true { return true }
     return folderHoldsFiles(model.assetType)
   }
 
@@ -155,6 +163,8 @@ enum Models {
     for name in matched where present(name) {
       switch retrying({ reset(name, timeout: timeout) }, delays: retryDelays) {
       case .done: break
+      case .notAllowed:
+        throw Failure("The installed profile does not allow removal of \(name). Check the features you kept and the download blocks.")
       case .locked: failed.append((name, lockedReason))
       case .noAnswer: failed.append((name, "no answer in \(Int(timeout)) seconds"))
       case .failed(let reason): if present(name) { failed.append((name, reason)) }
@@ -179,11 +189,21 @@ enum Models {
     "macOS is still using these models, so it wouldn't delete them yet. Restart your Mac, then run RemoveMacAI again to delete them."
 
   enum ResetOutcome: Equatable {
-    case done, locked, noAnswer
+    case done, locked, noAnswer, notAllowed
     case failed(String)
   }
 
-  static func reset(_ name: String, timeout: TimeInterval) -> ResetOutcome {
+  /// A profile can be replaced outside the app, even while a locked set
+  /// waits for a retry. Check its current choices and block on every attempt.
+  static func reset(
+    _ name: String, timeout: TimeInterval, installed: () -> Profile.Installed = Profile.installed,
+    send: (String, TimeInterval) -> ResetOutcome = requestReset
+  ) -> ResetOutcome {
+    guard installed().removableModels.contains(name) else { return .notAllowed }
+    return send(name, timeout)
+  }
+
+  private static func requestReset(_ name: String, timeout: TimeInterval) -> ResetOutcome {
     let done = DispatchSemaphore(value: 0)
     var failure: NSError?
     UAFResetAssetSets([name]) { error in
