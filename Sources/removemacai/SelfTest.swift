@@ -122,6 +122,11 @@ func selfTest() -> Bool {
       "scan JSON contains counts and clients without the subscription identifiers")
     let malformed: [String: Any] = ["SystemAssets": [["isPresentOnDevice": true]], "Subscriptions": ["bad": 1]]
     let unknown = ModelScan(info: malformed, folder: { _ in .unknown }, block: { _ in .unknown })
+    let empty = ModelScan(info: ["SystemAssets": [["isPresentOnDevice": false]]],
+      folder: { _ in .empty }, block: { _ in .absent })
+    check(unknown.otherAssetLines.count == 1 && unknown.otherAssetLines.first?.contains("inventory unknown") == true
+      && empty.otherAssetLines.isEmpty && scan.otherAssetLines.last?.contains(extra) == true,
+      "scan text distinguishes an unavailable inventory from an empty list of other UAF assets")
     let data = try unknown.json()
     let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
     let rows = json?["modelSets"] as? [[String: Any]]

@@ -8,6 +8,8 @@ struct ModelScan {
     var count = 0
     var bytes: Int64? = 0
 
+    var summary: String { "\(count) tracked, \(bytes.map(Term.size) ?? "size unknown")" }
+
     mutating func add(_ size: Any?) {
       count += 1
       guard let total = bytes, let size, let n = Int64("\(size)"), n >= 0, n <= Int64.max - total else {
@@ -94,6 +96,13 @@ struct ModelScan {
     return result
   }
 
+  var otherAssetLines: [String] {
+    let title = Term.bold("Other UAF assets outside the model catalog")
+    guard let otherAssetTypes else { return [title + "  inventory unknown"] }
+    guard !otherAssetTypes.isEmpty else { return [] }
+    return [title] + otherAssetTypes.map { "  \($0.type)  \($0.assets.summary)" }
+  }
+
   func json() throws -> Data {
     let rows: [[String: Any]] = modelSets.map { row in
       ["name": row.set.name, "title": row.set.title, "assetType": row.set.assetType,
@@ -127,21 +136,17 @@ extension Commands {
     }
 
     header()
-    func summary(_ assets: ModelScan.Assets?) -> String {
-      guard let assets else { return "inventory unknown" }
-      return "\(assets.count) tracked, \(assets.bytes.map(Term.size) ?? "size unknown")"
-    }
     for row in report.modelSets {
-      print(Term.bold(row.set.title) + "  " + summary(row.assets))
+      print(Term.bold(row.set.title) + "  " + (row.assets?.summary ?? "inventory unknown"))
       let note = row.possibleLeftovers == true ? " (possible leftovers)" : ""
       print("  Folder: \(row.folder.rawValue)\(note)  Download block: \(row.block.rawValue)")
       let clients = row.subscribers.map { $0.isEmpty ? "none" : $0.joined(separator: ", ") }
       print("  Subscribers: \(clients ?? "unknown")")
     }
-    if let other = report.otherAssetTypes, !other.isEmpty {
+    let other = report.otherAssetLines
+    if !other.isEmpty {
       print()
-      print(Term.bold("Other UAF assets outside the model catalog"))
-      for (type, assets) in other { print("  \(type)  \(summary(assets))") }
+      for line in other { print(line) }
     }
   }
 }
