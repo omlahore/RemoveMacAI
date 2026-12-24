@@ -129,7 +129,7 @@ enum Commands {
     let modelsBefore: Int64? = sets.isEmpty ? 0 : (modelsAvailable ? Models.total(sets) : nil)
     let profile = Profile.installed()
     let target = Profile.Contents(ai: keep, tweaks: profile.tweaks)
-    let profileReady = profile.contents == target
+    let profileReady = profile.matches(target)
     let offSummary = keep.isEmpty ? "Apple Intelligence is off." : "The selected features are off."
 
     if profileReady && modelsBefore == 0 {

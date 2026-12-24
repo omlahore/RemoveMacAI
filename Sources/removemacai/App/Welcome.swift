@@ -157,7 +157,8 @@ struct WelcomeSheet: View {
   }
 
   func detail(_ option: Start) -> String {
-    let size = model.loadingModels ? nil : model.modelTotal.flatMap { $0 > 0 ? UISize.of($0) : nil }
+    let kept = option == .recommended ? model.aiKept : []
+    let size = model.plannedModelBytes(keeping: kept).flatMap { $0 > 0 ? UISize.of($0) : nil }
     switch option {
     case .appleIntelligence: return size.map { String(localized: "Frees about \($0)") } ?? ""
     case .recommended:

@@ -138,6 +138,13 @@ enum Profile {
     }
 
     var contents: Contents? { on ? Contents(ai: ai && !stale && !retries ? kept : nil, tweaks: tweaks) : nil }
+
+    /// Matching choices alone cannot confirm that the download blocks took effect.
+    func matches(_ target: Contents) -> Bool {
+      guard contents == target, ai == (target.ai != nil) else { return false }
+      guard let kept = target.ai else { return true }
+      return blockedModels.isSuperset(of: Catalog.setsToRemove(keeping: kept))
+    }
   }
 
   /// Whether our profile is in force, and what it holds.
@@ -179,5 +186,5 @@ enum Profile {
     NSWorkspace.shared.open(file)
   }
 
-  static func matches(_ contents: Contents) -> Bool { installed().contents == contents }
+  static func matches(_ contents: Contents) -> Bool { installed().matches(contents) }
 }

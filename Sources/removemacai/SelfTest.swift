@@ -148,9 +148,9 @@ func selfTest() -> Bool {
     var live = original
     var sent: [String] = []
     func attempt(_ set: String) -> Models.ResetOutcome {
-      Models.reset(set, timeout: 1, installed: { live }) { requested, _ in
-        sent.append(requested)
-        return .locked
+      Models.reset(set, timeout: 1, installed: { live }) { requested, _, finish in
+        sent += requested
+        finish(lockError)
       }
     }
     live.kept = ["siri"]
@@ -170,6 +170,38 @@ func selfTest() -> Bool {
     live.blockedModels = [name]
     check(attempt(Catalog.visualModels) == .notAllowed && live.removableModels == [name] && sent == [name],
       "a profile without a feature list covers only models with a managed download block")
+    let target = Profile.Contents(ai: [], tweaks: [])
+    check(!live.matches(target) && original.matches(target),
+      "matching choices without the required download blocks must go through profile approval again")
+    live = original
+    live.kept = ["siri"]
+    live.blockedModels.remove(name)
+    check(live.matches(.init(ai: ["siri"], tweaks: [])),
+      "a kept model does not require a download block")
+    check(Profile.Installed(on: true, tweaks: ["analytics"]).matches(.init(ai: nil, tweaks: ["analytics"])),
+      "a tweaks-only profile needs no model blocks")
+    let refused = NSError(domain: NSCocoaErrorDomain, code: NSXPCConnectionInterrupted)
+    var routes: [Bool] = []
+    live = original
+    let denied = Models.reset(name, timeout: 1, installed: { live }) { _, fallback, finish in
+      routes.append(fallback)
+      live.kept = ["siri"]
+      finish(refused)
+    }
+    check(denied == .notAllowed && routes == [false],
+      "a replacement profile keeping Siri prevents a second request after a connection failure")
+    routes = []
+    let recovered = Models.reset(name, timeout: 1, installed: { original }) { _, fallback, finish in
+      routes.append(fallback)
+      finish(fallback ? nil : refused)
+    }
+    check(recovered == .done && routes == [false, true],
+      "an authorized reset can use the fallback once after a refused connection")
+    routes = []
+    let unanswered = Models.reset(name, timeout: 0, installed: { original }) { _, fallback, _ in
+      routes.append(fallback)
+    }
+    check(unanswered == .noAnswer && routes.isEmpty, "no reset is sent after its deadline")
     check(Profile.isDownloadBlock(Profile.blockedURL, forced: true)
       && Profile.isDownloadBlock(Profile.retriedURL + "removemacai-blocked/", forced: true)
       && !Profile.isDownloadBlock(Profile.blockedURL, forced: false)
@@ -602,6 +634,13 @@ func selfTest() -> Bool {
       "only the Visual models can go when Siri is kept and Clean Up has no download block")
     check(model.keptModelBytes == 300 && !model.unusedModelsBlocked,
       "an unblocked set does not inflate the space required by kept features")
+    check(model.plannedModelBytes(keeping: ["siri"]) == 0,
+      "reusing the same feature choices does not promise a new model removal")
+    let profile = model.snapshot.profile
+    model.snapshot.profile = .init()
+    check(model.plannedModelBytes(keeping: ["siri"]) == 170 && model.plannedModelBytes(keeping: []) == 470,
+      "the recommended estimate excludes models for kept features while turning everything off includes them")
+    model.snapshot.profile = profile
     model.snapshot.profile.kept = []
     model.modelBytes = model.modelBytes.mapValues { _ in 0 }
     check(model.keptModelBytes == 0 && !model.unusedModelsBlocked,

@@ -256,6 +256,13 @@ final class AppModel {
 
   var modelTotal: Int64? { modelBytes(Catalog.availableModelSets.map(\.name)) }
 
+  /// As in Plan.make, unchanged choices leave any earlier leftovers alone.
+  func plannedModelBytes(keeping kept: Set<String>) -> Int64? {
+    guard !loadingModels, modelsAvailable else { return nil }
+    guard snapshot.profile.contents?.ai != kept else { return 0 }
+    return modelBytes(Catalog.setsToRemove(keeping: kept))
+  }
+
   /// A missing size need not hide a model the asset service or its folder still reports.
   var hasLeftoverModels: Bool {
     guard !loadingModels, modelsAvailable else { return false }

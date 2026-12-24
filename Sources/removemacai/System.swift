@@ -208,26 +208,31 @@ enum Models {
     case failed(String)
   }
 
-  /// A profile can be replaced outside the app, even while a locked set
-  /// waits for a retry. Check its current choices and block on every attempt.
+  /// Check the live profile before every send, including the fallback after
+  /// a refused connection. Both routes share the same timeout.
   static func reset(
     _ name: String, timeout: TimeInterval, installed: () -> Profile.Installed = Profile.installed,
-    send: (String, TimeInterval) -> ResetOutcome = requestReset
+    send: ([String], Bool, @escaping (Error?) -> Void) -> Void = UAFResetAssetSets
   ) -> ResetOutcome {
-    guard installed().removableModels.contains(name) else { return .notAllowed }
-    return send(name, timeout)
-  }
-
-  private static func requestReset(_ name: String, timeout: TimeInterval) -> ResetOutcome {
-    let done = DispatchSemaphore(value: 0)
-    var failure: NSError?
-    UAFResetAssetSets([name]) { error in
-      failure = error as NSError?
-      done.signal()
+    let deadline = DispatchTime.now() + timeout
+    var fallback = false
+    while true {
+      guard installed().removableModels.contains(name) else { return .notAllowed }
+      guard DispatchTime.now() < deadline else { return .noAnswer }
+      let done = DispatchSemaphore(value: 0)
+      var failure: NSError?
+      send([name], fallback) { error in
+        failure = error as NSError?
+        done.signal()
+      }
+      guard done.wait(timeout: deadline) == .success else { return .noAnswer }
+      guard let failure else { return .done }
+      if !fallback && UAFRefusedConnection(failure) {
+        fallback = true
+        continue
+      }
+      return isLocked(failure) ? .locked : .failed("\(failure.localizedDescription) (\(failure.domain) \(failure.code))")
     }
-    if done.wait(timeout: .now() + timeout) != .success { return .noAnswer }
-    guard let failure else { return .done }
-    return isLocked(failure) ? .locked : .failed("\(failure.localizedDescription) (\(failure.domain) \(failure.code))")
   }
 
   /// The asset service refuses while something on the Mac holds the set.
