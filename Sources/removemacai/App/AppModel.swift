@@ -265,10 +265,21 @@ final class AppModel {
     }
   }
 
-  /// Models on disk that no kept feature needs, so they can go.
+  /// Count exactly the candidates used by the leftover deletion controls.
   var leftoverBytes: Int64 {
+    snapshot.profile.removableModels.reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+  }
+
+  /// A model outside the profile's download blocks need not be required by any kept feature.
+  var keptModelBytes: Int64 {
     guard let kept = currentAI else { return 0 }
-    return Catalog.setsToRemove(keeping: kept).reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+    let needed = Set(Catalog.availableFeatures.filter { kept.contains($0.id) }.flatMap(\.modelSets))
+    return needed.reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+  }
+
+  var unusedModelsBlocked: Bool {
+    guard let kept = currentAI else { return false }
+    return snapshot.profile.removableModels == Catalog.setsToRemove(keeping: kept)
   }
 
   /// The size of these sets, or nil unless every one of them has a reading.

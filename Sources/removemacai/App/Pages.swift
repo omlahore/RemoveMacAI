@@ -8,7 +8,10 @@ struct OverviewView: View {
   @State private var graph = GraphInfo(status: .loading)
   @State private var graphLoads = 0
 
-  var quietStatus: Bool { model.currentAI?.isEmpty == true && model.leftoverBytes == 0 && !model.loadingModels && model.modelsAvailable && model.modelCountsComplete }
+  var quietStatus: Bool {
+    model.currentAI?.isEmpty == true && model.unusedModelsBlocked && model.modelTotal == 0
+      && !model.loadingModels && model.modelsAvailable && model.modelCountsComplete
+  }
 
   var body: some View {
     ScrollView {
@@ -196,8 +199,15 @@ struct StatusHero: View {
     if model.loadingModels { return String(localized: "Checking how much space its models take…") }
     if !model.modelsAvailable || !model.modelCountsComplete { return L("Apple's asset service didn't answer, so the sizes are unknown.") }
     if off {
-      let needed = model.modelTotal - model.leftoverBytes
-      let keptModels = needed > 0 ? " " + String(localized: "The features you kept need \(UISize.of(needed)) of models.") : ""
+      let needed = model.keptModelBytes
+      let keptModels = String(localized: "The features you kept need \(UISize.of(needed)) of models.")
+      if !model.unusedModelsBlocked {
+        var summary = L("Models on disk") + "  " + UISize.of(model.modelTotal)
+        if model.leftoverBytes > 0 {
+          summary += " · " + String(localized: "Frees about \(UISize.of(model.leftoverBytes))")
+        }
+        return needed > 0 ? keptModels + "\n" + summary : summary
+      }
       if model.leftoverBytes > 0 {
         let left = String(localized: "\(UISize.of(model.leftoverBytes)) of models are still on disk. macOS won't download more.")
         guard let kept = model.currentAI, !kept.isEmpty else { return left }
@@ -206,9 +216,10 @@ struct StatusHero: View {
           : String(localized: "Features kept on: \(kept.count).") + " " + left
       }
       if let kept = model.currentAI, !kept.isEmpty {
-        return (kept.count == 1
+        let summary = kept.count == 1
           ? String(localized: "1 feature is kept on. Everything else is off and its models are gone.")
-          : String(localized: "\(kept.count) features are kept on. Everything else is off and its models are gone.")) + keptModels
+          : String(localized: "\(kept.count) features are kept on. Everything else is off and its models are gone.")
+        return needed > 0 ? summary + " " + keptModels : summary
       }
       return String(localized: "Its models are gone and macOS won't download them again.")
     }

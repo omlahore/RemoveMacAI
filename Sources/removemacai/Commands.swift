@@ -222,6 +222,10 @@ enum Commands {
     guard Profile.matches(target) else { return false }
     let removalComplete = deleteModels(sets, step: "Step 2 of 2")
     print()
+    guard Profile.matches(target) else {
+      print(Term.yellow("Incomplete.") + " The selected profile could not be confirmed. Run removemacai status to check the current settings.")
+      return false
+    }
     if removalComplete {
       print(Term.green("Done.") + " " + offSummary)
       proLine()

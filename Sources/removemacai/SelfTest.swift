@@ -300,6 +300,24 @@ func selfTest() -> Bool {
       failures: [("second", "reset rejected")])
     check(!partial.complete && partial.deletedBytes == 60 && partial.failures.count == 1,
       "partial reset failures preserve measured progress without claiming success")
+
+    let batch = [Catalog.foundationModels, Catalog.visualModels, Catalog.cleanUpModels, Catalog.codeModels]
+    var requested: [String] = []
+    let interrupted = try Commands.removeModels(batch, before: 100, remove: { sets in
+      try Models.remove(sets, retryDelays: [], assetType: { types[$0] }, isPresent: { _ in true }) { name, _ in
+        requested.append(name)
+        if name == Catalog.foundationModels { return .done }
+        if name == Catalog.visualModels { return .locked }
+        return .notAllowed
+      }
+    }, total: { _ in 40 }, wait: { $0() })
+    check(requested == [Catalog.foundationModels, Catalog.visualModels, Catalog.cleanUpModels]
+      && interrupted.failures.map { $0.0 } == [Catalog.visualModels, Catalog.cleanUpModels, Catalog.codeModels]
+      && interrupted.failures.first?.1 == Models.lockedReason,
+      "a profile denial preserves earlier failures and leaves subsequent sets alone")
+    check(!interrupted.complete && interrupted.deletedBytes == 60,
+      "a profile denial still reports measured progress without claiming success")
+
     for reason in ["reset rejected", "no answer in 120 seconds"] {
       let resetFailure = try simulatedRemoval(before: 100, after: 0, failures: [("second", reason)])
       check(!resetFailure.complete && resetFailure.verified,
@@ -570,12 +588,29 @@ func selfTest() -> Bool {
     model.modelBytes = [Catalog.visualModels: 100]
     check(model.hasLeftoverModels && model.leftoverBytes == 100, "known removable model sizes still work")
     model.snapshot.profile.blockedModels.remove(Catalog.visualModels)
-    check(!model.hasLeftoverModels, "a model without a download block is not offered for removal")
+    check(!model.hasLeftoverModels && model.leftoverBytes == 0 && model.modelTotal == 100,
+      "an unblocked model stays in the disk total without being offered or counted for removal")
+    model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
+    model.modelBytes[Catalog.foundationModels] = 300
+    model.modelBytes[Catalog.visualModels] = 100
+    model.modelBytes[Catalog.cleanUpModels] = 70
+    model.snapshot.profile.blockedModels = [Catalog.visualModels]
+    check(model.hasLeftoverModels && model.leftoverBytes == 100 && model.modelTotal == 470,
+      "only the Visual models can go when Siri is kept and Clean Up has no download block")
+    check(model.keptModelBytes == 300 && !model.unusedModelsBlocked,
+      "an unblocked set does not inflate the space required by kept features")
+    model.snapshot.profile.kept = []
+    model.modelBytes = model.modelBytes.mapValues { _ in 0 }
+    check(model.keptModelBytes == 0 && !model.unusedModelsBlocked,
+      "an empty disk does not imply that every download is blocked")
+    model.snapshot.profile.blockedModels = Set(Catalog.availableModelSets.map(\.name))
+    check(model.unusedModelsBlocked, "a complete profile can confirm that all unused models are blocked")
     if Catalog.availableModelSets.contains(where: { $0.name == Catalog.spatialModels }) {
       model.snapshot.profile.features = Set(Catalog.availableFeatures.map(\.id)).subtracting(["spatial-photos"])
       model.uncountedModelsOnDisk = [Catalog.spatialModels]
       model.modelBytes = [:]
-      check(!model.hasLeftoverModels, "a pre-Spatial Photos profile cannot offer the newly supported set")
+      check(!model.hasLeftoverModels && !model.unusedModelsBlocked,
+        "a pre-Spatial Photos profile cannot offer the newly supported set or confirm its block")
     }
   }
   // The journal, in a temporary folder instead of the real one.

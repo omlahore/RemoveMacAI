@@ -155,19 +155,26 @@ enum Models {
   /// catalog, and leaves alone any set whose asset type no longer matches it.
   /// Returns the sets that stayed, with the reason.
   @discardableResult
-  static func remove(_ sets: [String], timeout: TimeInterval = 120, retryDelays: [TimeInterval] = [5, 15]) throws
-    -> [(String, String)]
-  {
+  static func remove(
+    _ sets: [String], timeout: TimeInterval = 120, retryDelays: [TimeInterval] = [5, 15],
+    assetType: (String) -> String? = UAFAssetType, isPresent: (String) -> Bool = present,
+    resetSet: (String, TimeInterval) -> ResetOutcome = { reset($0, timeout: $1) }
+  ) throws -> [(String, String)] {
     guard !sets.isEmpty else { throw Failure("no model sets selected") }
-    var (matched, failed) = try matching(sets)
-    for name in matched where present(name) {
-      switch retrying({ reset(name, timeout: timeout) }, delays: retryDelays) {
+    var (matched, failed) = try matching(sets, assetType: assetType)
+    for (index, name) in matched.enumerated() where isPresent(name) {
+      switch retrying({ resetSet(name, timeout) }, delays: retryDelays) {
       case .done: break
       case .notAllowed:
-        throw Failure("The installed profile does not allow removal of \(name). Check the features you kept and the download blocks.")
+        // Stop sending resets, but let the caller verify the work already done.
+        failed.append((name, "Could not confirm that the profile allows removal. Check the features you kept and the download blocks."))
+        for remaining in matched.dropFirst(index + 1) where isPresent(remaining) {
+          failed.append((remaining, "Removal stopped because the profile check failed."))
+        }
+        return failed
       case .locked: failed.append((name, lockedReason))
       case .noAnswer: failed.append((name, "no answer in \(Int(timeout)) seconds"))
-      case .failed(let reason): if present(name) { failed.append((name, reason)) }
+      case .failed(let reason): if isPresent(name) { failed.append((name, reason)) }
       }
     }
     return failed
