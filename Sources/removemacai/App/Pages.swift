@@ -10,7 +10,7 @@ struct OverviewView: View {
 
   var quietStatus: Bool {
     model.currentAI?.isEmpty == true && model.unusedModelsBlocked && model.modelTotal == 0
-      && !model.loadingModels && model.modelsAvailable && model.modelCountsComplete
+      && !model.loadingModels && model.modelsAvailable
   }
 
   var body: some View {
@@ -172,10 +172,10 @@ struct StatusHero: View {
       Text(!off ? "Apple Intelligence is on" : keepsSome ? "Apple Intelligence is partly off" : "Apple Intelligence is off")
         .font(AppStyle.heading).fixedSize(horizontal: false, vertical: true)
       Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-      if !off, model.modelCountsComplete, model.modelTotal > 0, let disk = model.diskCapacity {
-        ProgressView(value: Double(model.modelTotal), total: Double(max(disk, model.modelTotal)))
+      if !off, !model.loadingModels, let total = model.modelTotal, total > 0, let disk = model.diskCapacity {
+        ProgressView(value: Double(total), total: Double(max(disk, total)))
           .tint(.secondary)
-          .accessibilityLabel("\(UISize.of(model.modelTotal)) of models out of \(UISize.of(disk)) of storage")
+          .accessibilityLabel("\(UISize.of(total)) of models out of \(UISize.of(disk)) of storage")
       }
       if off {
         if model.hasLeftoverModels {
@@ -197,22 +197,24 @@ struct StatusHero: View {
 
   var subtitle: String {
     if model.loadingModels { return String(localized: "Checking how much space its models take…") }
-    if !model.modelsAvailable || !model.modelCountsComplete { return L("Apple's asset service didn't answer, so the sizes are unknown.") }
+    if !model.modelsAvailable { return L("Apple's asset service didn't answer, so the sizes are unknown.") }
+    guard let total = model.modelTotal, let needed = model.keptModelBytes, let leftover = model.leftoverBytes else {
+      return L("Models on disk") + " · " + L("Not counted")
+    }
     if off {
-      let needed = model.keptModelBytes
       let keptModels = String(localized: "The features you kept need \(UISize.of(needed)) of models.")
       if !model.unusedModelsBlocked {
-        var summary = L("Models on disk") + "  " + UISize.of(model.modelTotal)
-        if model.leftoverBytes > 0 {
-          summary += " · " + String(localized: "Frees about \(UISize.of(model.leftoverBytes))")
+        var summary = L("Models on disk") + "  " + UISize.of(total)
+        if leftover > 0 {
+          summary += " · " + String(localized: "Frees about \(UISize.of(leftover))")
         }
         return needed > 0 ? keptModels + "\n" + summary : summary
       }
-      if model.leftoverBytes > 0 {
-        let left = String(localized: "\(UISize.of(model.leftoverBytes)) of models are still on disk. macOS won't download more.")
+      if leftover > 0 {
+        let left = String(localized: "\(UISize.of(leftover)) of models are still on disk. macOS won't download more.")
         guard let kept = model.currentAI, !kept.isEmpty else { return left }
         return needed > 0
-          ? String(localized: "Features kept on: \(kept.count). They need \(UISize.of(needed)) of models, and the other \(UISize.of(model.leftoverBytes)) can go.")
+          ? String(localized: "Features kept on: \(kept.count). They need \(UISize.of(needed)) of models, and the other \(UISize.of(leftover)) can go.")
           : String(localized: "Features kept on: \(kept.count).") + " " + left
       }
       if let kept = model.currentAI, !kept.isEmpty {
@@ -223,7 +225,7 @@ struct StatusHero: View {
       }
       return String(localized: "Its models are gone and macOS won't download them again.")
     }
-    if model.modelTotal > 0 { return String(localized: "Its models take \(UISize.of(model.modelTotal)) on this Mac, whether you use them or not.") }
+    if total > 0 { return String(localized: "Its models take \(UISize.of(total)) on this Mac, whether you use them or not.") }
     return String(localized: "Its features are on. RemoveMacAI can turn off the ones you don't use.")
   }
 }
@@ -320,13 +322,14 @@ struct IntelligenceView: View {
               } else { Text("Not counted").foregroundStyle(.secondary) }
             }
           }
-          LabeledContent("Total") { Text(model.modelCountsComplete ? UISize.of(model.modelTotal) : L("Not counted")).fontWeight(.semibold) }
+          let total = model.modelTotal
+          LabeledContent("Total") { Text(total.map(UISize.of) ?? L("Not counted")).fontWeight(.semibold) }
           if let kept = model.currentAI, model.hasLeftoverModels {
             HStack {
-              if model.modelCountsComplete {
+              if total != nil, let leftover = model.leftoverBytes {
                 Text(kept.isEmpty
                   ? "Apple Intelligence is off, but these models are still on disk."
-                  : "The features you kept don't need \(UISize.of(model.leftoverBytes)) of these models.")
+                  : "The features you kept don't need \(UISize.of(leftover)) of these models.")
                   .foregroundStyle(.secondary)
               }
               Spacer()

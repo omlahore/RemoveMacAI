@@ -198,7 +198,7 @@ final class AppModel {
       }
       checkUpdateReset()
       loadBackground()
-      loadModels()
+      loadModels(generation: generation)
       loadKnowledgeGraph()
     }
   }
@@ -229,7 +229,7 @@ final class AppModel {
     }
   }
 
-  func loadModels() {
+  private func loadModels(generation: Int) {
     guard !SampleMode.active else { return }
     loadingModels = true
     Task.detached(priority: .userInitiated) {
@@ -244,6 +244,7 @@ final class AppModel {
         available && sizes[$0] == nil && Models.present($0)
       })
       await MainActor.run {
+        guard generation == self.reloadGeneration else { return }
         self.modelsAvailable = available
         self.modelBytes = sizes
         self.uncountedModelsOnDisk = uncounted
@@ -253,9 +254,7 @@ final class AppModel {
     }
   }
 
-  var modelCountsComplete: Bool { modelBytes(Catalog.availableModelSets.map(\.name)) != nil }
-
-  var modelTotal: Int64 { modelBytes.values.reduce(0, +) }
+  var modelTotal: Int64? { modelBytes(Catalog.availableModelSets.map(\.name)) }
 
   /// A missing size need not hide a model the asset service or its folder still reports.
   var hasLeftoverModels: Bool {
@@ -266,15 +265,13 @@ final class AppModel {
   }
 
   /// Count exactly the candidates used by the leftover deletion controls.
-  var leftoverBytes: Int64 {
-    snapshot.profile.removableModels.reduce(0) { $0 + (modelBytes[$1] ?? 0) }
-  }
+  var leftoverBytes: Int64? { modelBytes(snapshot.profile.removableModels) }
 
-  /// A model outside the profile's download blocks need not be required by any kept feature.
-  var keptModelBytes: Int64 {
+  /// Sum the sizes of the model sets required by kept features, counting shared sets once.
+  var keptModelBytes: Int64? {
     guard let kept = currentAI else { return 0 }
     let needed = Set(Catalog.availableFeatures.filter { kept.contains($0.id) }.flatMap(\.modelSets))
-    return needed.reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+    return modelBytes(Array(needed))
   }
 
   var unusedModelsBlocked: Bool {
@@ -282,7 +279,7 @@ final class AppModel {
     return snapshot.profile.removableModels == Catalog.setsToRemove(keeping: kept)
   }
 
-  /// The size of these sets, or nil unless every one of them has a reading.
+  /// The size of these sets, or nil for a missing reading or overflow.
   func modelBytes(_ sets: [String]) -> Int64? { Models.total(sets, read: { self.modelBytes[$0] }) }
 
   func loadBackground() {

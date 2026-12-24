@@ -59,14 +59,20 @@ enum Models {
     return result
   }
 
-  private static var cached: (at: Date, value: Inventory?)?
+  private static let inventoryLock = NSLock()
+  private static var cached: (started: ContinuousClock.Instant, expires: ContinuousClock.Instant, value: Inventory?)?
 
   private static func inventory() -> Inventory? {
-    if let c = cached, Date().timeIntervalSince(c.at) < 1 { return c.value }
+    let start = ContinuousClock.now
+    if let c = inventoryLock.withLock({ cached }), start < c.expires { return c.value }
     var error: NSError?
     let value = UAFLoad() ? UAFInformation(&error).map { parseInventory($0 as? [String: Any] ?? [:]) } : nil
-    cached = (Date(), value)
-    return value
+    // Read outside the lock. A slower request must not replace a newer inventory.
+    return inventoryLock.withLock {
+      if let c = cached, c.started > start { return c.value }
+      cached = (start, .now + .seconds(1), value)
+      return value
+    }
   }
 
   /// Whether anything of the set may still be on disk: tracked bytes, or files
@@ -119,12 +125,14 @@ enum Models {
     return (info.st_mtimespec.tv_sec, info.st_mtimespec.tv_nsec)
   }
 
-  /// A total is only known when every selected set answered.
+  /// A total is only known when every selected set answered and the sum fits.
   static func total(_ sets: [String], read: (String) -> Int64? = bytes) -> Int64? {
     var total: Int64 = 0
     for set in sets {
       guard let bytes = read(set) else { return nil }
-      total += bytes
+      let (sum, overflow) = total.addingReportingOverflow(bytes)
+      guard !overflow else { return nil }
+      total = sum
     }
     return total
   }

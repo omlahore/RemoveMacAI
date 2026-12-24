@@ -157,10 +157,12 @@ struct WelcomeSheet: View {
   }
 
   func detail(_ option: Start) -> String {
-    let models = model.modelTotal > 0 ? String(localized: " and \(UISize.of(model.modelTotal)) of models") : ""
+    let size = model.loadingModels ? nil : model.modelTotal.flatMap { $0 > 0 ? UISize.of($0) : nil }
     switch option {
-    case .appleIntelligence: return model.modelTotal > 0 ? String(localized: "Frees about \(UISize.of(model.modelTotal))") : ""
-    case .recommended: return String(localized: "\(Tweaks.preset(.recommended).count) settings") + models
+    case .appleIntelligence: return size.map { String(localized: "Frees about \($0)") } ?? ""
+    case .recommended:
+      let models = size.map { String(localized: " and \($0) of models") } ?? ""
+      return String(localized: "\(Tweaks.preset(.recommended).count) settings") + models
     case .own: return ""
     }
   }

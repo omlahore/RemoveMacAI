@@ -224,6 +224,10 @@ func selfTest() -> Bool {
   let sampleSets = ["first", "second"]
   check(Models.total(sampleSets, read: { ["first": Int64(5), "second": 7][$0] }) == 12,
     "known model sizes are added")
+  check(Models.total(sampleSets, read: { $0 == "first" ? Int64.max - 1 : 1 }) == Int64.max,
+    "an exact maximum model total stays known")
+  check(Models.total(sampleSets, read: { $0 == "first" ? Int64.max : 1 }) == nil,
+    "a size overflow across model sets keeps the total unknown")
   check(Models.total(sampleSets, read: { _ in 0 }) == 0,
     "known zero sizes stay zero")
   check(Models.total(sampleSets, read: { _ in nil }) == nil,
@@ -580,19 +584,18 @@ func selfTest() -> Bool {
     model.modelBytes = [:]
     check(!model.hasLeftoverModels, "an unknown size alone does not offer model deletion")
     model.uncountedModelsOnDisk = [Catalog.foundationModels]
-    check(model.hasLeftoverModels && !model.modelCountsComplete && model.leftoverBytes == 0,
+    check(model.hasLeftoverModels && model.modelTotal == nil && model.leftoverBytes == nil,
       "an uncounted model on disk keeps both deletion controls available without claiming a size")
     model.snapshot.profile.kept = ["siri"]
     check(!model.hasLeftoverModels, "a kept feature still protects an uncounted model")
     model.uncountedModelsOnDisk = []
-    model.modelBytes = [Catalog.visualModels: 100]
+    model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
+    model.modelBytes[Catalog.visualModels] = 100
     check(model.hasLeftoverModels && model.leftoverBytes == 100, "known removable model sizes still work")
     model.snapshot.profile.blockedModels.remove(Catalog.visualModels)
     check(!model.hasLeftoverModels && model.leftoverBytes == 0 && model.modelTotal == 100,
       "an unblocked model stays in the disk total without being offered or counted for removal")
-    model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
     model.modelBytes[Catalog.foundationModels] = 300
-    model.modelBytes[Catalog.visualModels] = 100
     model.modelBytes[Catalog.cleanUpModels] = 70
     model.snapshot.profile.blockedModels = [Catalog.visualModels]
     check(model.hasLeftoverModels && model.leftoverBytes == 100 && model.modelTotal == 470,
@@ -605,6 +608,17 @@ func selfTest() -> Bool {
       "an empty disk does not imply that every download is blocked")
     model.snapshot.profile.blockedModels = Set(Catalog.availableModelSets.map(\.name))
     check(model.unusedModelsBlocked, "a complete profile can confirm that all unused models are blocked")
+    model.modelBytes[Catalog.foundationModels] = Int64.max
+    model.modelBytes[Catalog.visualModels] = 1
+    check(model.modelTotal == nil && model.leftoverBytes == nil && model.hasLeftoverModels,
+      "an overflowing total does not hide removable models or advertise a size")
+    model.snapshot.profile.kept = ["siri"]
+    check(model.keptModelBytes == Int64.max && model.leftoverBytes == 1,
+      "kept and removable subtotals can be known even when the combined size overflows")
+    model.snapshot.profile.kept.insert("genmoji")
+    check(model.keptModelBytes == nil && model.leftoverBytes == 0,
+      "an overflowing kept-feature total stays unknown without changing which models are removable")
+    model.snapshot.profile.kept = []
     if Catalog.availableModelSets.contains(where: { $0.name == Catalog.spatialModels }) {
       model.snapshot.profile.features = Set(Catalog.availableFeatures.map(\.id)).subtracting(["spatial-photos"])
       model.uncountedModelsOnDisk = [Catalog.spatialModels]
