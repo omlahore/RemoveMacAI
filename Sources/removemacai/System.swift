@@ -10,34 +10,52 @@ enum Models {
   /// Bytes on disk for a set, or nil when the service does not say. The
   /// inventory comes first: the per-set status can report 0 for installed sets.
   static func bytes(_ set: String) -> Int64? {
-    if let model = Catalog.modelSet(set), let inventory = inventory() {
-      return inventory[model.assetType] ?? 0
+    if let model = Catalog.modelSet(set) {
+      switch inventory() {
+      case .sizes(let sizes): return sizes[model.assetType] ?? 0
+      case .malformed: return nil
+      case .unavailable: break
+      }
     }
     var error: NSError?
     let n = UAFDownloadedBytes(set, &error)
     return n >= 0 ? n : nil
   }
 
-  /// Bytes of present assets by asset type, from the asset service's inventory.
-  static func parseInventory(_ info: [String: Any]) -> [String: Int64] {
+  /// The inventory covers all system assets. A missing model means zero only
+  /// when we can read the list and identify every present asset.
+  static func parseInventory(_ info: [String: Any]) -> [String: Int64]? {
+    guard let assets = info["SystemAssets"] as? [[String: Any]], !assets.isEmpty else { return nil }
     var bytes: [String: Int64] = [:]
-    for asset in info["SystemAssets"] as? [[String: Any]] ?? [] {
-      guard asset["isPresentOnDevice"] as? Bool == true,
-        let meta = asset["metadata"] as? [String: Any],
-        let type = meta["AssetType"] as? String
-      else { continue }
+    for asset in assets {
+      guard let present = asset["isPresentOnDevice"] as? Bool else { return nil }
+      if !present { continue }
+      guard let meta = asset["metadata"] as? [String: Any],
+        let type = meta["AssetType"] as? String, !type.isEmpty
+      else { return nil }
       let size = meta["com.apple.UnifiedAssetFramework.UnarchivedSize"] ?? meta["_UnarchivedSize"]
       bytes[type, default: 0] += Int64("\(size ?? 0)") ?? 0
     }
     return bytes
   }
 
-  private static var cached: (at: Date, value: [String: Int64]?)?
+  // Keep the per-set fallback for systems without the inventory interface.
+  // An unexpected response must not fall back to a possibly misleading zero.
+  private enum Inventory {
+    case unavailable, malformed, sizes([String: Int64])
+  }
 
-  static func inventory() -> [String: Int64]? {
+  private static var cached: (at: Date, value: Inventory)?
+
+  private static func inventory() -> Inventory {
     if let c = cached, Date().timeIntervalSince(c.at) < 1 { return c.value }
     var error: NSError?
-    let value = UAFLoad() ? UAFInformation(&error).map { parseInventory($0 as? [String: Any] ?? [:]) } : nil
+    let value: Inventory
+    if UAFLoad(), let info = UAFInformation(&error) {
+      value = parseInventory(info as? [String: Any] ?? [:]).map(Inventory.sizes) ?? .malformed
+    } else {
+      value = .unavailable
+    }
     cached = (Date(), value)
     return value
   }

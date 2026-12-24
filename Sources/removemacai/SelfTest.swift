@@ -163,6 +163,21 @@ func selfTest() -> Bool {
     ["isPresentOnDevice": true, "metadata": ["AssetType": "b"]],
   ]])
   check(parsed == ["a": 150, "b": 0], "the inventory counts only assets that are on disk")
+  let absent: [String: Any] = ["isPresentOnDevice": false, "metadata": ["AssetType": "a"]]
+  check(Models.parseInventory(["SystemAssets": [absent]]) == [:],
+    "a readable inventory with no assets present gives a known zero")
+  let badInventories: [(String, [String: Any])] = [
+    ("missing list", [:]),
+    ("empty system list", ["SystemAssets": []]),
+    ("unexpected list type", ["SystemAssets": "unexpected"]),
+    ("missing presence flag", ["SystemAssets": [absent, ["present": true]]]),
+    ("missing metadata", ["SystemAssets": [["isPresentOnDevice": true]]]),
+    ("empty asset type", ["SystemAssets": [["isPresentOnDevice": true, "metadata": ["AssetType": ""]]]]),
+  ]
+  for (reason, info) in badInventories {
+    let sizes: [String: Int64]? = Models.parseInventory(info)
+    check(sizes == nil, "unreadable inventory keeps model sizes unknown (\(reason))")
+  }
 
   let sampleSets = ["first", "second"]
   check(Models.total(sampleSets, read: { ["first": Int64(5), "second": 7][$0] }) == 12,
