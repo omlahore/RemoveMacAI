@@ -57,6 +57,7 @@ final class AppModel {
   var snapshot = Snapshot(profile: .init(), disabledServices: [], dockApps: [], knowledgeGraph: .notApplied)
   var featureStates: [String: FeatureState] = [:]
   var modelBytes: [String: Int64] = [:]
+  var uncountedModelsOnDisk: Set<String> = []
   var diskCapacity: Int64?
   var modelsAvailable = true
   var loadingModels = true
@@ -239,9 +240,13 @@ final class AppModel {
       }
       let states = Dictionary(uniqueKeysWithValues: Catalog.availableFeatures.map { ($0.id, Settings.state($0)) })
       let sizes = bytes
+      let uncounted = Set(Catalog.availableModelSets.map(\.name).filter {
+        available && sizes[$0] == nil && Models.present($0)
+      })
       await MainActor.run {
         self.modelsAvailable = available
         self.modelBytes = sizes
+        self.uncountedModelsOnDisk = uncounted
         self.featureStates = states
         self.loadingModels = false
       }
@@ -251,6 +256,14 @@ final class AppModel {
   var modelCountsComplete: Bool { modelBytes(Catalog.availableModelSets.map(\.name)) != nil }
 
   var modelTotal: Int64 { modelBytes.values.reduce(0, +) }
+
+  /// A missing size need not hide a model the asset service or its folder still reports.
+  var hasLeftoverModels: Bool {
+    guard !loadingModels, modelsAvailable, let kept = currentAI else { return false }
+    return Catalog.setsToRemove(keeping: kept).contains {
+      (modelBytes[$0] ?? 0) > 0 || uncountedModelsOnDisk.contains($0)
+    }
+  }
 
   /// Models on disk that no kept feature needs, so they can go.
   var leftoverBytes: Int64 {

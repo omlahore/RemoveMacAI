@@ -22,27 +22,27 @@ enum Models {
     return n >= 0 ? n : nil
   }
 
-  /// The inventory covers all system assets. A missing model means zero only
-  /// when we can read the list and identify every present asset.
-  static func parseInventory(_ info: [String: Any]) -> [String: Int64]? {
-    guard let assets = info["SystemAssets"] as? [[String: Any]], !assets.isEmpty else { return nil }
+  enum Inventory: Equatable {
+    case unavailable, malformed(present: Set<String>), sizes([String: Int64])
+  }
+
+  /// A broken record makes the totals unreliable. A readable present record
+  /// still tells us that the set is there, even when its size is unknown.
+  static func parseInventory(_ info: [String: Any]) -> Inventory {
+    let assets = info["SystemAssets"] as? [Any] ?? []
+    var complete = !assets.isEmpty
     var bytes: [String: Int64] = [:]
-    for asset in assets {
-      guard let present = asset["isPresentOnDevice"] as? Bool else { return nil }
+    for entry in assets {
+      guard let asset = entry as? [String: Any], let present = asset["isPresentOnDevice"] as? Bool
+      else { complete = false; continue }
       if !present { continue }
       guard let meta = asset["metadata"] as? [String: Any],
         let type = meta["AssetType"] as? String, !type.isEmpty
-      else { return nil }
+      else { complete = false; continue }
       let size = meta["com.apple.UnifiedAssetFramework.UnarchivedSize"] ?? meta["_UnarchivedSize"]
       bytes[type, default: 0] += Int64("\(size ?? 0)") ?? 0
     }
-    return bytes
-  }
-
-  // Keep the per-set fallback for systems without the inventory interface.
-  // An unexpected response must not fall back to a possibly misleading zero.
-  private enum Inventory {
-    case unavailable, malformed, sizes([String: Int64])
+    return complete ? .sizes(bytes) : .malformed(present: Set(bytes.keys))
   }
 
   private static var cached: (at: Date, value: Inventory)?
@@ -52,7 +52,7 @@ enum Models {
     var error: NSError?
     let value: Inventory
     if UAFLoad(), let info = UAFInformation(&error) {
-      value = parseInventory(info as? [String: Any] ?? [:]).map(Inventory.sizes) ?? .malformed
+      value = parseInventory(info as? [String: Any] ?? [:])
     } else {
       value = .unavailable
     }
@@ -65,6 +65,7 @@ enum Models {
   static func present(_ set: String) -> Bool {
     if (bytes(set) ?? 0) > 0 { return true }
     guard let model = Catalog.modelSet(set) else { return false }
+    if case .malformed(let types) = inventory(), types.contains(model.assetType) { return true }
     return folderHoldsFiles(model.assetType)
   }
 

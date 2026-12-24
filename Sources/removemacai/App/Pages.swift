@@ -175,7 +175,7 @@ struct StatusHero: View {
           .accessibilityLabel("\(UISize.of(model.modelTotal)) of models out of \(UISize.of(disk)) of storage")
       }
       if off {
-        if model.leftoverBytes > 0 {
+        if model.hasLeftoverModels {
           Button("Delete the Leftover Models…") { model.deleteLeftoverModels() }.buttonStyle(PrimaryActionStyle())
         }
         Button("Change What's Kept On") { model.page = .intelligence }.buttonStyle(RoseLinkStyle())
@@ -310,12 +310,14 @@ struct IntelligenceView: View {
             }
           }
           LabeledContent("Total") { Text(model.modelCountsComplete ? UISize.of(model.modelTotal) : L("Not counted")).fontWeight(.semibold) }
-          if let kept = model.currentAI, model.leftoverBytes > 0 {
+          if let kept = model.currentAI, model.hasLeftoverModels {
             HStack {
-              Text(kept.isEmpty
-                ? "Apple Intelligence is off, but these models are still on disk."
-                : "The features you kept don't need \(UISize.of(model.leftoverBytes)) of these models.")
-                .foregroundStyle(.secondary)
+              if model.modelCountsComplete {
+                Text(kept.isEmpty
+                  ? "Apple Intelligence is off, but these models are still on disk."
+                  : "The features you kept don't need \(UISize.of(model.leftoverBytes)) of these models.")
+                  .foregroundStyle(.secondary)
+              }
               Spacer()
               Button("Delete Models") { model.deleteLeftoverModels() }
             }

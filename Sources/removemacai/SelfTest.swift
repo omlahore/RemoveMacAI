@@ -162,9 +162,9 @@ func selfTest() -> Bool {
     ["isPresentOnDevice": false, "metadata": ["AssetType": "a", "_UnarchivedSize": 999]],
     ["isPresentOnDevice": true, "metadata": ["AssetType": "b"]],
   ]])
-  check(parsed == ["a": 150, "b": 0], "the inventory counts only assets that are on disk")
+  check(parsed == .sizes(["a": 150, "b": 0]), "the inventory counts only assets that are on disk")
   let absent: [String: Any] = ["isPresentOnDevice": false, "metadata": ["AssetType": "a"]]
-  check(Models.parseInventory(["SystemAssets": [absent]]) == [:],
+  check(Models.parseInventory(["SystemAssets": [absent]]) == .sizes([:]),
     "a readable inventory with no assets present gives a known zero")
   let badInventories: [(String, [String: Any])] = [
     ("missing list", [:]),
@@ -175,9 +175,13 @@ func selfTest() -> Bool {
     ("empty asset type", ["SystemAssets": [["isPresentOnDevice": true, "metadata": ["AssetType": ""]]]]),
   ]
   for (reason, info) in badInventories {
-    let sizes: [String: Int64]? = Models.parseInventory(info)
-    check(sizes == nil, "unreadable inventory keeps model sizes unknown (\(reason))")
+    check(Models.parseInventory(info) == .malformed(present: []),
+      "unreadable inventory keeps model sizes unknown (\(reason))")
   }
+  let partial: [Any] = ["changed", absent,
+    ["isPresentOnDevice": true, "metadata": ["AssetType": "b", "_UnarchivedSize": 100]]]
+  check(Models.parseInventory(["SystemAssets": partial]) == .malformed(present: ["b"]),
+    "a malformed sibling keeps the size unknown without losing evidence of a present model")
 
   let sampleSets = ["first", "second"]
   check(Models.total(sampleSets, read: { ["first": Int64(5), "second": 7][$0] }) == 12,
@@ -501,6 +505,18 @@ func selfTest() -> Bool {
     model.modelBytes = ["first": 5]
     check(model.modelBytes(["first"]) == 5 && model.modelBytes(["first", "second"]) == nil,
       "the review sheet shows a model size only when every set has a reading")
+    model.snapshot.profile = .init(on: true, ai: true)
+    model.loadingModels = false
+    model.modelBytes = [:]
+    check(!model.hasLeftoverModels, "an unknown size alone does not offer model deletion")
+    model.uncountedModelsOnDisk = [Catalog.foundationModels]
+    check(model.hasLeftoverModels && !model.modelCountsComplete && model.leftoverBytes == 0,
+      "an uncounted model on disk keeps both deletion controls available without claiming a size")
+    model.snapshot.profile.kept = ["siri"]
+    check(!model.hasLeftoverModels, "a kept feature still protects an uncounted model")
+    model.uncountedModelsOnDisk = []
+    model.modelBytes = [Catalog.visualModels: 100]
+    check(model.hasLeftoverModels && model.leftoverBytes == 100, "known removable model sizes still work")
   }
   // The journal, in a temporary folder instead of the real one.
   let realFolder = Engine.folder
