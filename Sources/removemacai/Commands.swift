@@ -60,6 +60,7 @@ enum Commands {
     print(Term.bold("Personal knowledge graph"))
     guard let scan = KnowledgeGraph.scan() else {
       print(Term.dim("  RemoveMacAI needs Full Disk Access to count what macOS has collected about you."))
+      if !Pro.unlocked { print(Term.dim("  Counting it is free. Stopping it is part of Pro.")) }
       return true
     }
     if KnowledgeGraph.state() == .applied {
@@ -451,7 +452,7 @@ enum Commands {
   }
 
   static func openFullDiskAccessSettings() {
-    if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+    if let u = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles") {
       NSWorkspace.shared.open(u)
     }
   }
