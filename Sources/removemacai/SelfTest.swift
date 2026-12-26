@@ -141,6 +141,73 @@ func selfTest() -> Bool {
   attempts = 0
   _ = Models.retrying({ attempts += 1; return .failed("x") }, delays: [5, 15]) { _ in }
   check(attempts == 1, "other failures are not retried")
+  do {
+    let name = Catalog.foundationModels
+    let blocked = Set(Catalog.availableModelSets.map(\.name))
+    let original = Profile.Installed(on: true, ai: true, blockedModels: blocked)
+    var live = original
+    var sent: [String] = []
+    func attempt(_ set: String) -> Models.ResetOutcome {
+      Models.reset(set, timeout: 1, installed: { live }) { requested, _, finish in
+        sent += requested
+        finish(lockError)
+      }
+    }
+    live.kept = ["siri"]
+    check(original.removableModels.contains(name) && attempt(name) == .notAllowed && sent.isEmpty,
+      "a replacement profile keeping Siri protects its models even before the app reloads")
+    live = original
+    let outcome = Models.retrying({ attempt(name) }, delays: [5, 15]) { _ in live.kept = ["siri"] }
+    check(outcome == .notAllowed && sent == [name], "each retry checks the active profile before sending another reset")
+    live = .init()
+    check(attempt(name) == .notAllowed && sent == [name], "removing the profile stops further resets")
+    live = Profile.Installed(on: true, ai: false, blockedModels: blocked)
+    check(attempt(name) == .notAllowed && sent == [name], "a tweaks-only profile cannot authorize model removal")
+    live = original
+    live.features = Set(Catalog.availableFeatures.map(\.id)).subtracting(["siri"])
+    check(attempt(name) == .notAllowed && sent == [name], "a stale profile must be updated before removal")
+    live = original
+    live.blockedModels = [name]
+    check(attempt(Catalog.visualModels) == .notAllowed && live.removableModels == [name] && sent == [name],
+      "a profile without a feature list covers only models with a managed download block")
+    let target = Profile.Contents(ai: [], tweaks: [])
+    check(!live.matches(target) && original.matches(target),
+      "matching choices without the required download blocks must go through profile approval again")
+    live = original
+    live.kept = ["siri"]
+    live.blockedModels.remove(name)
+    check(live.matches(.init(ai: ["siri"], tweaks: [])),
+      "a kept model does not require a download block")
+    check(Profile.Installed(on: true, tweaks: ["analytics"]).matches(.init(ai: nil, tweaks: ["analytics"])),
+      "a tweaks-only profile needs no model blocks")
+    let refused = NSError(domain: NSCocoaErrorDomain, code: NSXPCConnectionInterrupted)
+    var routes: [Bool] = []
+    live = original
+    let denied = Models.reset(name, timeout: 1, installed: { live }) { _, fallback, finish in
+      routes.append(fallback)
+      live.kept = ["siri"]
+      finish(refused)
+    }
+    check(denied == .notAllowed && routes == [false],
+      "a replacement profile keeping Siri prevents a second request after a connection failure")
+    routes = []
+    let recovered = Models.reset(name, timeout: 1, installed: { original }) { _, fallback, finish in
+      routes.append(fallback)
+      finish(fallback ? nil : refused)
+    }
+    check(recovered == .done && routes == [false, true],
+      "an authorized reset can use the fallback once after a refused connection")
+    routes = []
+    let unanswered = Models.reset(name, timeout: 0, installed: { original }) { _, fallback, _ in
+      routes.append(fallback)
+    }
+    check(unanswered == .noAnswer && routes.isEmpty, "no reset is sent after its deadline")
+    check(Profile.isDownloadBlock(Profile.blockedURL, forced: true)
+      && Profile.isDownloadBlock(Profile.retriedURL + "removemacai-blocked/", forced: true)
+      && !Profile.isDownloadBlock(Profile.blockedURL, forced: false)
+      && !Profile.isDownloadBlock(Profile.retriedURL + "different/", forced: true),
+      "only exact managed RemoveMacAI destinations permit model removal")
+  }
   let all = Catalog.modelSets.map(\.name)
   let types = Dictionary(uniqueKeysWithValues: Catalog.modelSets.map { ($0.name, $0.assetType) })
   let split = try? Models.matching(all) { $0 == Catalog.spatialModels ? "com.apple.something.else" : types[$0] }
@@ -162,11 +229,37 @@ func selfTest() -> Bool {
     ["isPresentOnDevice": false, "metadata": ["AssetType": "a", "_UnarchivedSize": 999]],
     ["isPresentOnDevice": true, "metadata": ["AssetType": "b"]],
   ]])
-  check(parsed == ["a": 150, "b": 0], "the inventory counts only assets that are on disk")
+  check(parsed.bytes(for: "a") == 150, "the inventory counts only assets that are on disk")
+  check(parsed.bytes(for: "b") == nil && parsed.reportsPresent("b"),
+    "a missing size does not turn a present asset into a verified zero")
+  let absent: [String: Any] = ["isPresentOnDevice": false, "metadata": ["AssetType": "a"]]
+  check(Models.parseInventory(["SystemAssets": [absent]]).bytes(for: "a") == 0,
+    "a readable inventory with no assets present gives a known zero")
+  let badInventories: [(String, [String: Any])] = [
+    ("missing list", [:]),
+    ("empty system list", ["SystemAssets": []]),
+    ("unexpected list type", ["SystemAssets": "unexpected"]),
+    ("missing presence flag", ["SystemAssets": [absent, ["present": true]]]),
+    ("missing metadata", ["SystemAssets": [["isPresentOnDevice": true]]]),
+    ("empty asset type", ["SystemAssets": [["isPresentOnDevice": true, "metadata": ["AssetType": ""]]]]),
+  ]
+  for (reason, info) in badInventories {
+    check(Models.parseInventory(info).bytes(for: "a") == nil,
+      "unreadable inventory keeps model sizes unknown (\(reason))")
+  }
+  let partial: [Any] = ["changed", absent,
+    ["isPresentOnDevice": true, "metadata": ["AssetType": "b", "_UnarchivedSize": 100]]]
+  let mixed = Models.parseInventory(["SystemAssets": partial])
+  check(mixed.bytes(for: "b") == nil && mixed.reportsPresent("b"),
+    "a malformed sibling keeps the size unknown without losing evidence of a present model")
 
   let sampleSets = ["first", "second"]
   check(Models.total(sampleSets, read: { ["first": Int64(5), "second": 7][$0] }) == 12,
     "known model sizes are added")
+  check(Models.total(sampleSets, read: { $0 == "first" ? Int64.max - 1 : 1 }) == Int64.max,
+    "an exact maximum model total stays known")
+  check(Models.total(sampleSets, read: { $0 == "first" ? Int64.max : 1 }) == nil,
+    "a size overflow across model sets keeps the total unknown")
   check(Models.total(sampleSets, read: { _ in 0 }) == 0,
     "known zero sizes stay zero")
   check(Models.total(sampleSets, read: { _ in nil }) == nil,
@@ -205,6 +298,20 @@ func selfTest() -> Bool {
       })
   }
   do {
+    let badFlag: [String: Any] = ["isPresentOnDevice": "unknown", "metadata": ["AssetType": "other"]]
+    let selected: [String: Any] = ["isPresentOnDevice": true, "metadata": ["AssetType": "a", "_UnarchivedSize": 100]]
+    let before = Models.parseInventory(["SystemAssets": [selected, badFlag]])
+    let after = Models.parseInventory(["SystemAssets": [badFlag]])
+    let verified = try simulatedRemoval(before: before.bytes(for: "a"), after: after.bytes(for: "a"))
+    check(verified.complete && verified.deletedBytes == 100 && after.bytes(for: "other") == nil,
+      "an unrelated asset with an unreadable presence flag does not prevent removal verification")
+    let same = Models.parseInventory(["SystemAssets": [selected, ["metadata": ["AssetType": "a"]]]])
+    let unconfirmed = try simulatedRemoval(before: 100, after: same.bytes(for: "a"))
+    check(!unconfirmed.complete && same.reportsPresent("a") && unconfirmed.deletedBytes == nil,
+      "a bad record for the selected type still prevents verification")
+    let unknownType = Models.parseInventory(["SystemAssets": [badFlag, ["isPresentOnDevice": true]]])
+    check(unknownType.bytes(for: "a") == nil,
+      "an unidentified present record prevents a false zero even beside an unrelated type")
     let unknownBefore = try simulatedRemoval(before: nil, after: 0)
     check(unknownBefore.complete && unknownBefore.deletedBytes == nil,
       "removal can be verified without inventing the initial size")
@@ -229,6 +336,24 @@ func selfTest() -> Bool {
       failures: [("second", "reset rejected")])
     check(!partial.complete && partial.deletedBytes == 60 && partial.failures.count == 1,
       "partial reset failures preserve measured progress without claiming success")
+
+    let batch = [Catalog.foundationModels, Catalog.visualModels, Catalog.cleanUpModels, Catalog.codeModels]
+    var requested: [String] = []
+    let interrupted = try Commands.removeModels(batch, before: 100, remove: { sets in
+      try Models.remove(sets, retryDelays: [], assetType: { types[$0] }, isPresent: { _ in true }) { name, _ in
+        requested.append(name)
+        if name == Catalog.foundationModels { return .done }
+        if name == Catalog.visualModels { return .locked }
+        return .notAllowed
+      }
+    }, total: { _ in 40 }, wait: { $0() })
+    check(requested == [Catalog.foundationModels, Catalog.visualModels, Catalog.cleanUpModels]
+      && interrupted.failures.map { $0.0 } == [Catalog.visualModels, Catalog.cleanUpModels, Catalog.codeModels]
+      && interrupted.failures.first?.1 == Models.lockedReason,
+      "a profile denial preserves earlier failures and leaves subsequent sets alone")
+    check(!interrupted.complete && interrupted.deletedBytes == 60,
+      "a profile denial still reports measured progress without claiming success")
+
     for reason in ["reset rejected", "no answer in 120 seconds"] {
       let resetFailure = try simulatedRemoval(before: 100, after: 0, failures: [("second", reason)])
       check(!resetFailure.complete && resetFailure.verified,
@@ -486,6 +611,60 @@ func selfTest() -> Bool {
     model.modelBytes = ["first": 5]
     check(model.modelBytes(["first"]) == 5 && model.modelBytes(["first", "second"]) == nil,
       "the review sheet shows a model size only when every set has a reading")
+    model.snapshot.profile = .init(on: true, ai: true, blockedModels: Set(Catalog.availableModelSets.map(\.name)))
+    model.loadingModels = false
+    model.modelBytes = [:]
+    check(!model.hasLeftoverModels, "an unknown size alone does not offer model deletion")
+    model.uncountedModelsOnDisk = [Catalog.foundationModels]
+    check(model.hasLeftoverModels && model.modelTotal == nil && model.leftoverBytes == nil,
+      "an uncounted model on disk keeps both deletion controls available without claiming a size")
+    model.snapshot.profile.kept = ["siri"]
+    check(!model.hasLeftoverModels, "a kept feature still protects an uncounted model")
+    model.uncountedModelsOnDisk = []
+    model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
+    model.modelBytes[Catalog.visualModels] = 100
+    check(model.hasLeftoverModels && model.leftoverBytes == 100, "known removable model sizes still work")
+    model.snapshot.profile.blockedModels.remove(Catalog.visualModels)
+    check(!model.hasLeftoverModels && model.leftoverBytes == 0 && model.modelTotal == 100,
+      "an unblocked model stays in the disk total without being offered or counted for removal")
+    model.modelBytes[Catalog.foundationModels] = 300
+    model.modelBytes[Catalog.cleanUpModels] = 70
+    model.snapshot.profile.blockedModels = [Catalog.visualModels]
+    check(model.hasLeftoverModels && model.leftoverBytes == 100 && model.modelTotal == 470,
+      "only the Visual models can go when Siri is kept and Clean Up has no download block")
+    check(model.keptModelBytes == 300 && !model.unusedModelsBlocked,
+      "an unblocked set does not inflate the space required by kept features")
+    check(model.plannedModelBytes(keeping: ["siri"]) == 0,
+      "reusing the same feature choices does not promise a new model removal")
+    let profile = model.snapshot.profile
+    model.snapshot.profile = .init()
+    check(model.plannedModelBytes(keeping: ["siri"]) == 170 && model.plannedModelBytes(keeping: []) == 470,
+      "the recommended estimate excludes models for kept features while turning everything off includes them")
+    model.snapshot.profile = profile
+    model.snapshot.profile.kept = []
+    model.modelBytes = model.modelBytes.mapValues { _ in 0 }
+    check(model.keptModelBytes == 0 && !model.unusedModelsBlocked,
+      "an empty disk does not imply that every download is blocked")
+    model.snapshot.profile.blockedModels = Set(Catalog.availableModelSets.map(\.name))
+    check(model.unusedModelsBlocked, "a complete profile can confirm that all unused models are blocked")
+    model.modelBytes[Catalog.foundationModels] = Int64.max
+    model.modelBytes[Catalog.visualModels] = 1
+    check(model.modelTotal == nil && model.leftoverBytes == nil && model.hasLeftoverModels,
+      "an overflowing total does not hide removable models or advertise a size")
+    model.snapshot.profile.kept = ["siri"]
+    check(model.keptModelBytes == Int64.max && model.leftoverBytes == 1,
+      "kept and removable subtotals can be known even when the combined size overflows")
+    model.snapshot.profile.kept.insert("genmoji")
+    check(model.keptModelBytes == nil && model.leftoverBytes == 0,
+      "an overflowing kept-feature total stays unknown without changing which models are removable")
+    model.snapshot.profile.kept = []
+    if Catalog.availableModelSets.contains(where: { $0.name == Catalog.spatialModels }) {
+      model.snapshot.profile.features = Set(Catalog.availableFeatures.map(\.id)).subtracting(["spatial-photos"])
+      model.uncountedModelsOnDisk = [Catalog.spatialModels]
+      model.modelBytes = [:]
+      check(!model.hasLeftoverModels && !model.unusedModelsBlocked,
+        "a pre-Spatial Photos profile cannot offer the newly supported set or confirm its block")
+    }
   }
   // The journal, in a temporary folder instead of the real one.
   let realFolder = Engine.folder

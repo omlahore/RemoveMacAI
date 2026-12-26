@@ -32,6 +32,7 @@ enum Snapshots {
     model.aiKept = []
     model.loadingModels = false
     model.modelsAvailable = true
+    model.snapshot.profile.blockedModels = Set(Catalog.availableModelSets.map(\.name))
     model.modelBytes = Dictionary(uniqueKeysWithValues: Catalog.availableModelSets.map { ($0.name, Int64(0)) })
     model.featureStates = Dictionary(uniqueKeysWithValues: Catalog.availableFeatures.map { ($0.id, FeatureState.lockedOff) })
     model.journal = Engine.Journal()

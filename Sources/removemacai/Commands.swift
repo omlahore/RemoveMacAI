@@ -130,7 +130,7 @@ enum Commands {
     let modelsBefore: Int64? = sets.isEmpty ? 0 : (modelsAvailable ? Models.total(sets) : nil)
     let profile = Profile.installed()
     let target = Profile.Contents(ai: keep, tweaks: profile.tweaks)
-    let profileReady = profile.contents == target
+    let profileReady = profile.matches(target)
     let offSummary = keep.isEmpty ? "Apple Intelligence is off." : "The selected features are off."
 
     if profileReady && modelsBefore == 0 {
@@ -223,6 +223,10 @@ enum Commands {
     guard Profile.matches(target) else { return false }
     let removalComplete = deleteModels(sets, step: "Step 2 of 2")
     print()
+    guard Profile.matches(target) else {
+      print(Term.yellow("Incomplete.") + " The selected profile could not be confirmed. Run removemacai status to check the current settings.")
+      return false
+    }
     if removalComplete {
       print(Term.green("Done.") + " " + offSummary)
       proLine()

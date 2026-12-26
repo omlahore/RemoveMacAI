@@ -57,6 +57,7 @@ final class AppModel {
   var snapshot = Snapshot(profile: .init(), disabledServices: [], dockApps: [], knowledgeGraph: .notApplied)
   var featureStates: [String: FeatureState] = [:]
   var modelBytes: [String: Int64] = [:]
+  var uncountedModelsOnDisk: Set<String> = []
   var diskCapacity: Int64?
   var modelsAvailable = true
   var loadingModels = true
@@ -197,7 +198,7 @@ final class AppModel {
       }
       checkUpdateReset()
       loadBackground()
-      loadModels()
+      loadModels(generation: generation)
       loadKnowledgeGraph()
     }
   }
@@ -228,7 +229,7 @@ final class AppModel {
     }
   }
 
-  func loadModels() {
+  private func loadModels(generation: Int) {
     guard !SampleMode.active else { return }
     loadingModels = true
     Task.detached(priority: .userInitiated) {
@@ -239,26 +240,53 @@ final class AppModel {
       }
       let states = Dictionary(uniqueKeysWithValues: Catalog.availableFeatures.map { ($0.id, Settings.state($0)) })
       let sizes = bytes
+      let uncounted = Set(Catalog.availableModelSets.map(\.name).filter {
+        available && sizes[$0] == nil && Models.present($0)
+      })
       await MainActor.run {
+        guard generation == self.reloadGeneration else { return }
         self.modelsAvailable = available
         self.modelBytes = sizes
+        self.uncountedModelsOnDisk = uncounted
         self.featureStates = states
         self.loadingModels = false
       }
     }
   }
 
-  var modelCountsComplete: Bool { modelBytes(Catalog.availableModelSets.map(\.name)) != nil }
+  var modelTotal: Int64? { modelBytes(Catalog.availableModelSets.map(\.name)) }
 
-  var modelTotal: Int64 { modelBytes.values.reduce(0, +) }
-
-  /// Models on disk that no kept feature needs, so they can go.
-  var leftoverBytes: Int64 {
-    guard let kept = currentAI else { return 0 }
-    return Catalog.setsToRemove(keeping: kept).reduce(0) { $0 + (modelBytes[$1] ?? 0) }
+  /// As in Plan.make, unchanged choices leave any earlier leftovers alone.
+  func plannedModelBytes(keeping kept: Set<String>) -> Int64? {
+    guard !loadingModels, modelsAvailable else { return nil }
+    guard snapshot.profile.contents?.ai != kept else { return 0 }
+    return modelBytes(Catalog.setsToRemove(keeping: kept))
   }
 
-  /// The size of these sets, or nil unless every one of them has a reading.
+  /// A missing size need not hide a model the asset service or its folder still reports.
+  var hasLeftoverModels: Bool {
+    guard !loadingModels, modelsAvailable else { return false }
+    return snapshot.profile.removableModels.contains {
+      (modelBytes[$0] ?? 0) > 0 || uncountedModelsOnDisk.contains($0)
+    }
+  }
+
+  /// Count exactly the candidates used by the leftover deletion controls.
+  var leftoverBytes: Int64? { modelBytes(snapshot.profile.removableModels) }
+
+  /// Sum the sizes of the model sets required by kept features, counting shared sets once.
+  var keptModelBytes: Int64? {
+    guard let kept = currentAI else { return 0 }
+    let needed = Set(Catalog.availableFeatures.filter { kept.contains($0.id) }.flatMap(\.modelSets))
+    return modelBytes(Array(needed))
+  }
+
+  var unusedModelsBlocked: Bool {
+    guard let kept = currentAI else { return false }
+    return snapshot.profile.removableModels == Catalog.setsToRemove(keeping: kept)
+  }
+
+  /// The size of these sets, or nil for a missing reading or overflow.
   func modelBytes(_ sets: [String]) -> Int64? { Models.total(sets, read: { self.modelBytes[$0] }) }
 
   func loadBackground() {
@@ -468,12 +496,14 @@ final class AppModel {
   /// Deletes models left on disk while Apple Intelligence is already off.
   func deleteLeftoverModels() {
     guard !SampleMode.active else { return }
-    guard let kept = currentAI else { return }
+    let candidates = snapshot.profile.removableModels
+    guard !candidates.isEmpty else { return }
     cancelWait = false
     run = .working("Deleting Apple Intelligence models")
     Task.detached(priority: .userInitiated) {
       if await self.finishCancellation() { return }
-      let sets = Catalog.setsToRemove(keeping: kept).filter { Models.present($0) }
+      // The snapshot limits the selection. Each reset checks the live profile again.
+      let sets = candidates.filter { Models.present($0) }
       let result = Self.deleteModels(sets)
       let outcome = RunState.finished(problems: result.problems, freed: result.freed)
       await MainActor.run {
