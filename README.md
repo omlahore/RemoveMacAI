@@ -112,6 +112,7 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 |---|---|
 | `removemacai` | Show the state of Apple Intelligence, then turn it off |
 | `removemacai status` | Show each Apple Intelligence feature and the size of its models |
+| `removemacai scan [--json]` | Inspect model files, download blocks and subscribers without changing anything |
 | `removemacai off --keep <features>` | Turn Apple Intelligence off but leave the listed features on |
 | `removemacai on` | Turn Apple Intelligence back on and keep the other changes |
 | `removemacai tweaks` | List every tweak and whether it is applied (`--json` for scripts) |
@@ -134,6 +135,16 @@ Tab completion for zsh, bash and fish is in [completions](completions). Each scr
 </p>
 
 <p align="center"><a href="docs/demo.mp4">Demo video</a></p>
+
+### Checking for leftover model files
+
+If Storage still counts Apple Intelligence after removal, run `removemacai scan`. It compares the assets macOS tracks with entries in each model folder. Extra entries can be files awaiting cleanup. The scan never requests removal or changes a profile.
+
+`removemacai scan --json` writes one object for scripts. In `modelSets`, each row gives the set name, title, asset type, `assetCount`, `trackedBytes` and subscribing clients. A missing count, size or subscriber list is `null`. An empty list means no subscribers were reported. Client names can identify installed apps, so review them before sharing a scan.
+
+- `folder` is `empty` for a missing folder or just catalog files, `files` for other entries, or `unknown` when the check is inconclusive. `possibleLeftovers` is true when there are extra entries and zero tracked assets.
+- `downloadBlock` identifies the current or legacy managed block (`current`, `legacy`). Other results are `other` for a different managed destination, `unmanaged`, `absent` and `unknown`. Custom URLs are kept private.
+- `otherAssetTypes` lists present Unified Asset Framework (UAF) types outside the catalog, or `null` if the inventory is unavailable. They can belong to unrelated features.
 
 ## For Mac admins
 

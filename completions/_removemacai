@@ -25,6 +25,7 @@ _removemacai() {
   local -a commands
   commands=(
     'status:show what is on and how much space the models take'
+    'scan:inspect model files, download blocks and subscribers'
     'off:turn Apple Intelligence off'
     'on:turn Apple Intelligence back on, keep the other tweaks'
     'features:list the feature names'
@@ -48,7 +49,7 @@ _removemacai() {
   local preset='--preset[apply a preset, Apple Intelligence off included]:preset:(recommended privacy)'
   case $words[1] in
     off) _arguments $keep $dry $yes ;;
-    features) _arguments '--json[print JSON for scripts]' ;;
+    scan|features) _arguments '--json[print JSON for scripts]' ;;
     tweaks) _arguments '--json[print JSON for scripts]' ;;
     apply) _arguments $preset $dry $yes '*:tweak:_removemacai_tweaks' ;;
     undo) _arguments $dry $yes '*:tweak:_removemacai_tweaks' ;;

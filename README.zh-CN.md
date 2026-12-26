@@ -40,6 +40,7 @@ brew install omlahore/tap/removemacai
 |---|---|
 | `removemacai` | 显示 Apple Intelligence 的状态，然后将其关闭 |
 | `removemacai status` | 显示每项功能的状态和模型大小 |
+| `removemacai scan [--json]` | 只读检查模型文件、下载限制和订阅客户端，可输出 JSON |
 | `removemacai off --keep writing-tools` | 关闭 Apple Intelligence，但保留写作工具 |
 | `removemacai on` | 重新打开 Apple Intelligence |
 | `removemacai revert` | 撤销 RemoveMacAI 所做的全部更改 |

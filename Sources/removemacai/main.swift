@@ -8,6 +8,7 @@ let usage = """
   Apple Intelligence
     removemacai                 show what is on, then turn it off (asks first)
     removemacai status          show what is on and how much space the models take
+    removemacai scan [--json]   inspect model files, download blocks and subscribers
     removemacai off [options]   turn it off without the overview
         --keep a,b              leave these features on (names: removemacai features)
         --dry-run               show what would change, change nothing
@@ -61,7 +62,7 @@ func unknownOption(in args: [String]) -> String? {
   args.first(where: { $0.hasPrefix("-") })
 }
 let knownCommands = [
-  "status", "off", "on", "revert", "features", "tweaks", "apply", "undo",
+  "status", "scan", "off", "on", "revert", "features", "tweaks", "apply", "undo",
   "background", "clean", "export", "pro", "selftest", "app", "help", "version",
 ]
 func commandDistance(_ a: String, _ b: String) -> Int {
@@ -124,6 +125,11 @@ case "status":
   args.removeFirst()
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }
   Commands.status()
+case "scan":
+  args.removeFirst()
+  let json = flag("--json")
+  if let extra = args.first { Term.fail("unexpected argument \(extra)") }
+  Commands.scan(json: json)
 case "off", nil:
   if !args.isEmpty { args.removeFirst() }
   let keep = Set((option("--keep") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })

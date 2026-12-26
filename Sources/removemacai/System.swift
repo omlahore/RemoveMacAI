@@ -50,26 +50,38 @@ enum Models {
     return folderHoldsFiles(model.assetType)
   }
 
-  /// Whether a set's asset folder may still hold model files. macOS will not
+  enum FolderState: String { case empty, files, unknown }
+
+  /// Removal still treats an unreadable folder as possibly holding files.
+  static func folderHoldsFiles(_ assetType: String, root: String = "/System/Library/AssetsV2") -> Bool {
+    folderState(assetType, root: root) != .empty
+  }
+
+  /// Whether a set's asset folder has entries beyond its catalogs. macOS will not
   /// list some of these folders, even to an admin, but it still says how many
   /// entries a folder has and whether a named entry exists, so only those are
   /// used. Once the models are removed, a folder keeps at most purpose_auto with
-  /// the catalog <folder>.xml and its .purged copy. Anything else, a count
-  /// macOS will not give, or a purpose_auto that changes while it is checked,
-  /// counts as files. Only a folder that is surely missing counts as empty.
-  static func folderHoldsFiles(_ assetType: String, root: String = "/System/Library/AssetsV2") -> Bool {
+  /// the catalog <folder>.xml and its .purged copy. A missing count or a
+  /// purpose_auto that changes while it is checked leaves the result unknown.
+  static func folderState(_ assetType: String, root: String = "/System/Library/AssetsV2") -> FolderState {
     let name = assetType.replacingOccurrences(of: ".", with: "_")
     let folder = root + "/" + name
     var info = stat()
-    if lstat(folder, &info) != 0 { return errno != ENOENT }
-    let files = FileManager.default
-    guard let top = entryCount(folder) else { return true }
+    if lstat(folder, &info) != 0 { return errno == ENOENT ? .empty : .unknown }
+    guard let top = entryCount(folder) else { return .unknown }
     let purpose = folder + "/purpose_auto"
-    guard files.fileExists(atPath: purpose) else { return top > 0 }
-    guard let before = modified(purpose), let inner = entryCount(purpose) else { return true }
-    let catalog = [name + ".xml", name + ".xml.purged"].filter { files.fileExists(atPath: purpose + "/" + $0) }
-    guard let after = modified(purpose), after == before else { return true }
-    return top > 1 || inner > catalog.count
+    if stat(purpose, &info) != 0 {
+      guard errno == ENOENT else { return .unknown }
+      return top > 0 ? .files : .empty
+    }
+    guard let before = modified(purpose), let inner = entryCount(purpose) else { return .unknown }
+    var catalogs = 0
+    for suffix in [".xml", ".xml.purged"] {
+      if stat(purpose + "/" + name + suffix, &info) == 0 { catalogs += 1 }
+      else if errno != ENOENT { return .unknown }
+    }
+    guard let after = modified(purpose), after == before else { return .unknown }
+    return top > 1 || inner > catalogs ? .files : .empty
   }
 
   /// Entries in a folder, from its attributes rather than a listing, or nil.

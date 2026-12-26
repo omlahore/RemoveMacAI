@@ -85,6 +85,85 @@ func selfTest() -> Bool {
     && Set(featureRows.compactMap { $0["id"] }) == Set(Catalog.availableFeatures.map(\.id)),
     "features --json lists each feature's id and title for scripts")
 
+  do {
+    let foundation = Catalog.modelSets[0]
+    let extra = "com.apple.MobileAsset.UAF.Example"
+    let subscription = ["assetSets": [foundation.name: true]]
+    let info: [String: Any] = [
+      "SystemAssets": [
+        ["isPresentOnDevice": true, "metadata": ["AssetType": foundation.assetType, "_UnarchivedSize": 25]],
+        ["isPresentOnDevice": true, "metadata": ["AssetType": foundation.assetType,
+          "com.apple.UnifiedAssetFramework.UnarchivedSize": "100"]],
+        ["isPresentOnDevice": false, "metadata": ["AssetType": Catalog.visualModels, "_UnarchivedSize": 1]],
+        ["isPresentOnDevice": true, "metadata": ["AssetType": extra]],
+        ["isPresentOnDevice": true, "metadata": ["AssetType": "unrelated"]],
+      ],
+      "Subscriptions": ["group1": ["z": [subscription], "a": [subscription]], "group2": ["z": [subscription]]],
+    ]
+    let scan = ModelScan(info: info, folder: { _ in .files }, block: { _ in .current })
+    let model = scan.modelSets.first { $0.set.name == foundation.name }
+    let visual = scan.modelSets.first { $0.set.name == Catalog.visualModels }
+    check(scan.modelSets.map(\.set.name) == Catalog.availableModelSets.map(\.name)
+      && model?.assets?.bytes == 125 && model?.assets?.count == 2 && model?.possibleLeftovers == false
+      && visual?.assets?.bytes == 0 && visual?.possibleLeftovers == true,
+      "scan separates tracked assets from files left in a folder")
+    check(model?.subscribers == ["a", "z"] && visual?.subscribers == [],
+      "scan groups subscribers by set name, without duplicate clients")
+    check(scan.otherAssetTypes?.map(\.type) == [extra] && scan.otherAssetTypes?.first?.assets.count == 1
+      && scan.otherAssetTypes?.first?.assets.bytes == nil,
+      "scan lists only other present UAF types and preserves a missing size")
+    let encoded = try scan.json()
+    let report = try JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+    let models = report?["modelSets"] as? [[String: Any]]
+    let extras = report?["otherAssetTypes"] as? [[String: Any]]
+    check(models?.first?["trackedBytes"] as? Int == 125 && models?.first?["assetCount"] as? Int == 2
+      && models?.first?["subscribers"] as? [String] == ["a", "z"] && extras?.first?["trackedBytes"] is NSNull
+      && !String(decoding: encoded, as: UTF8.self).contains("group1"),
+      "scan JSON contains counts and clients without the subscription identifiers")
+    let malformed: [String: Any] = ["SystemAssets": [["isPresentOnDevice": true]], "Subscriptions": ["bad": 1]]
+    let unknown = ModelScan(info: malformed, folder: { _ in .unknown }, block: { _ in .unknown })
+    let empty = ModelScan(info: ["SystemAssets": [["isPresentOnDevice": false]]],
+      folder: { _ in .empty }, block: { _ in .absent })
+    check(unknown.otherAssetLines.count == 1 && unknown.otherAssetLines.first?.contains("inventory unknown") == true
+      && empty.otherAssetLines.isEmpty && scan.otherAssetLines.last?.contains(extra) == true,
+      "scan text distinguishes an unavailable inventory from an empty list of other UAF assets")
+    let data = try unknown.json()
+    let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    let rows = json?["modelSets"] as? [[String: Any]]
+    check(json?["otherAssetTypes"] is NSNull && rows?.count == Catalog.availableModelSets.count
+      && rows?.allSatisfy { $0["trackedBytes"] is NSNull && $0["assetCount"] is NSNull
+        && $0["possibleLeftovers"] is NSNull && $0["subscribers"] is NSNull
+        && $0["folder"] as? String == "unknown" } == true,
+      "scan JSON preserves unknown inventory, folder and subscription results")
+    var amounts = ModelScan.Assets()
+    amounts.add(Int64.max)
+    amounts.add(1)
+    check(amounts.count == 2 && amounts.bytes == nil && ModelScan.inventory([]) == nil
+      && ModelScan.inventory([["isPresentOnDevice": false], ["changed": true]]) == nil,
+      "overflow and incomplete system inventories cannot produce a misleading size")
+    check(ModelScan.Block.classify(Profile.blockedURL, forced: true) == .current
+      && ModelScan.Block.classify(Profile.retriedURL + "removemacai-blocked/", forced: true) == .legacy
+      && ModelScan.Block.classify(Profile.retriedURL + "other/", forced: true) == .other
+      && ModelScan.Block.classify(Profile.blockedURL, forced: false) == .unmanaged
+      && ModelScan.Block.classify(nil, forced: false) == .absent,
+      "only exact managed download overrides count as RemoveMacAI blocks")
+    let root = isolated.appendingPathComponent("scan")
+    let purpose = root.appendingPathComponent("test_model/purpose_auto")
+    try FileManager.default.createDirectory(at: purpose, withIntermediateDirectories: true)
+    try Data().write(to: purpose.appendingPathComponent("test_model.xml"))
+    try Data().write(to: purpose.appendingPathComponent("test_model.xml.purged"))
+    check(Models.folderState("test.model", root: root.path) == .empty
+      && Models.folderState("missing", root: root.path) == .empty,
+      "missing folders and folders with just the two catalogs count as empty")
+    try Data().write(to: purpose.appendingPathComponent("example.asset"))
+    try Data().write(to: root.appendingPathComponent("unknown"))
+    check(Models.folderState("test.model", root: root.path) == .files
+      && Models.folderState("unknown", root: root.path) == .unknown
+      && Models.folderHoldsFiles("unknown", root: root.path),
+      "scan distinguishes extra entries from unreadable folders while removal stays conservative")
+    check(!Shell.run(executable, ["scan", "--yes"]).ok, "scan rejects options that apply changes")
+  } catch { check(false, "model scan fixtures: \(error)") }
+
   check(unknownCommandMessage("stauts") == "unknown command \"stauts\". Did you mean \"status\"?"
     && unknownCommandMessage("xyzzy") == "unknown command \"xyzzy\"",
     "an unknown command names the typo and only suggests a close match")
