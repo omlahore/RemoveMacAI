@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- System Settings lists RemoveMacAI's background items under its own name and icon again, not "Om Lahore" with a blank icon (#136).
+- `removemacai status` says counting the knowledge graph is free and stopping it is part of Pro (#133).
+- The Full Disk Access button opens the right page in System Settings on macOS 27.
+
 ## 1.5.0
 
 - The whole app has a new design, in light and dark.
