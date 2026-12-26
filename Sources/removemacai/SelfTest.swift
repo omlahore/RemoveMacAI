@@ -979,6 +979,8 @@ func selfTest() -> Bool {
   check(loginAgent["RunAtLoad"] as? Bool == true && loginAgent["StartCalendarInterval"] == nil
     && weeklyAgent["RunAtLoad"] == nil && weeklyAgent["StartCalendarInterval"] != nil,
     "the update watch runs at login and the clean-up once a week")
+  check(loginAgent["AssociatedBundleIdentifiers"] as? [String] == [Pro.appIdentifier],
+    "System Settings shows background items under the app's name and icon")
   check(Pro.stable("/opt/homebrew/Cellar/removemacai/1.3.5/bin/removemacai") == "/opt/homebrew/opt/removemacai/bin/removemacai"
     && Pro.stable("/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI") == "/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI",
     "background agents survive a Homebrew upgrade")

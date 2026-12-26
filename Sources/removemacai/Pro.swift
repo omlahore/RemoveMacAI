@@ -200,6 +200,7 @@ enum Pro {
 
   static let watchLabel = "io.github.omlahore.removemacai.watch"
   static let cleanLabel = "io.github.omlahore.removemacai.clean"
+  static let appIdentifier = "io.github.omlahore.removemacai.app"
   static var agentsFolder = NSHomeDirectory() + "/Library/LaunchAgents"
   static func agentPath(_ label: String) -> String { agentsFolder + "/" + label + ".plist" }
 
@@ -223,20 +224,28 @@ enum Pro {
     return nil
   }
 
-  /// Points agents whose program is gone, such as after a Homebrew upgrade, at this one.
+  /// Points agents whose program is gone, such as after a Homebrew upgrade, at this one, and adds the app to older agents.
   static func repairAgents() {
     guard getuid() != 0, persistentProblem() == nil else { return }
     for label in [watchLabel, cleanLabel, Updates.label] {
       guard let plist = NSDictionary(contentsOfFile: agentPath(label)), let program = plist["ProgramArguments"] as? [String],
-        let old = program.first, !FileManager.default.fileExists(atPath: old)
+        let old = program.first
       else { continue }
-      _ = install(label, arguments: Array(program.dropFirst()), weekly: plist["RunAtLoad"] == nil)
+      if FileManager.default.fileExists(atPath: old) {
+        guard plist["AssociatedBundleIdentifiers"] == nil else { continue }
+        _ = install(label, arguments: Array(program.dropFirst()), weekly: plist["RunAtLoad"] == nil, binary: old)
+      } else {
+        _ = install(label, arguments: Array(program.dropFirst()), weekly: plist["RunAtLoad"] == nil)
+      }
     }
   }
 
   /// A launch agent that runs at login, or every Sunday at noon.
   static func agent(label: String, arguments: [String], weekly: Bool) -> [String: Any] {
-    var plist: [String: Any] = ["Label": label, "ProgramArguments": arguments, "ProcessType": "Background"]
+    var plist: [String: Any] = [
+      "Label": label, "ProgramArguments": arguments, "ProcessType": "Background",
+      "AssociatedBundleIdentifiers": [appIdentifier],
+    ]
     if weekly { plist["StartCalendarInterval"] = ["Weekday": 0, "Hour": 12, "Minute": 0] } else { plist["RunAtLoad"] = true }
     return plist
   }
