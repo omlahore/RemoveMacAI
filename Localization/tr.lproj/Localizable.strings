@@ -441,7 +441,8 @@
 "Just Apple Intelligence" = "Yalnızca Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Özelliklerini kapatır ve modellerini siler. Mac'inizde başka hiçbir şey değişmez.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS bazı dosyalara erişimi engelledi. Tam Disk Erişimi, RemoveMacAI'ın bunları taşımasını sağlayabilir.";
-"Open Full Disk Access Settings" = "Tam Disk Erişimi Ayarlarını Aç";
+"Open Privacy & Security" = "Gizlilik ve Güvenlik'i Aç";
+"Then click Full Disk Access and turn on RemoveMacAI." = "Ardından Tam Disk Erişimi'ne tıklayıp RemoveMacAI'ı açın.";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro, Mac'inizi kurduğunuz gibi tutar. Bir macOS güncellemesinden sonra güncellemenin sıfırladığı ayarları geri getirir ve her pazar kendiliğinden yeniden oluşan dosyaları Çöp Sepeti'ne taşır.";
@@ -523,8 +524,8 @@
 "Your Mac keeps a record of who you talk to." = "Mac'in kiminle konuştuğunun kaydını tutuyor.";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple buna bilgi grafiği diyor. macOS, Apple Intelligence kapalıyken bile onu mesajlarından, aramalarından ve fotoğraflarından dolduruyor ve Sistem Ayarları'nda bunu durduracak bir şey yok.";
 "To count it, RemoveMacAI needs Full Disk Access" = "Saymak için RemoveMacAI'ın Tam Disk Erişimi'ne ihtiyacı var";
-"Open Full Disk Access Settings." = "Tam Disk Erişimi ayarlarını aç.";
-"Turn on RemoveMacAI." = "RemoveMacAI'ı aç.";
+"Open Privacy & Security." = "Gizlilik ve Güvenlik'i aç.";
+"Click Full Disk Access, then turn on RemoveMacAI." = "Tam Disk Erişimi'ne tıkla, ardından RemoveMacAI'ı aç.";
 "Free. The count never leaves your Mac." = "Ücretsiz. Sayım Mac'inden asla çıkmaz.";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri ve Spotlight kişi ve yer önerilerinde daha kötü olur. Geri al, macOS'in yeniden kayıt tutmasına izin verir.";

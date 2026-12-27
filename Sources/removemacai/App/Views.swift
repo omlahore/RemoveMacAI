@@ -507,7 +507,7 @@ struct FinishedView: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.5)))
       }
       if problems.contains(where: { $0.hasSuffix(KnowledgeGraph.needsAccess) }) {
-        Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
+        FullDiskAccessButton(alignment: .center)
       }
       if problems.isEmpty && Pro.forSale && !model.proState.on() {
         VStack(spacing: 6) {
@@ -556,5 +556,24 @@ struct FinishedView: View {
     }
     .frame(width: 560, height: 540)
     .background(AppStyle.background)
+  }
+}
+
+struct FullDiskAccessButton: View {
+  var hint = true
+  var alignment: HorizontalAlignment = .leading
+  var primary = false
+
+  var body: some View {
+    VStack(alignment: alignment, spacing: 4) {
+      if primary {
+        Button("Open Privacy & Security") { Commands.openFullDiskAccessSettings() }.buttonStyle(PrimaryActionStyle())
+      } else {
+        Button("Open Privacy & Security") { Commands.openFullDiskAccessSettings() }
+      }
+      if hint {
+        Text("Then click Full Disk Access and turn on RemoveMacAI.").font(.caption).foregroundStyle(.secondary)
+      }
+    }
   }
 }

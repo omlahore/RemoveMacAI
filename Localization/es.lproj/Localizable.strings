@@ -442,7 +442,8 @@
 "Just Apple Intelligence" = "Solo Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Desactiva sus funciones y elimina sus modelos. Nada más cambia en tu Mac.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS dejó algunos archivos fuera de alcance. Con Acceso total al disco, RemoveMacAI puede moverlos.";
-"Open Full Disk Access Settings" = "Abrir ajustes de Acceso total al disco";
+"Open Privacy & Security" = "Abrir Privacidad y seguridad";
+"Then click Full Disk Access and turn on RemoveMacAI." = "Después haz clic en Acceso total al disco y activa RemoveMacAI.";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro mantiene tu Mac tal como lo configuraste. Tras una actualización de macOS, restaura los ajustes que la actualización restableció, y cada domingo traslada a la Papelera los archivos que se regeneran solos.";
@@ -524,8 +525,8 @@
 "Your Mac keeps a record of who you talk to." = "Tu Mac lleva un registro de con quién hablas.";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple lo llama grafo de conocimiento. macOS lo llena con tus mensajes, llamadas y fotos, incluso con Apple Intelligence desactivado, y Ajustes del Sistema no tiene nada que lo detenga.";
 "To count it, RemoveMacAI needs Full Disk Access" = "Para contarlo, RemoveMacAI necesita acceso total al disco";
-"Open Full Disk Access Settings." = "Abre los ajustes de acceso total al disco.";
-"Turn on RemoveMacAI." = "Activa RemoveMacAI.";
+"Open Privacy & Security." = "Abre Privacidad y seguridad.";
+"Click Full Disk Access, then turn on RemoveMacAI." = "Haz clic en Acceso total al disco y activa RemoveMacAI.";
 "Free. The count never leaves your Mac." = "Gratis. El recuento nunca sale de tu Mac.";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri y Spotlight sugerirán peor personas y lugares. Deshacer permite que macOS vuelva a registrar.";

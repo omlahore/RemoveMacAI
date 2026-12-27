@@ -441,7 +441,8 @@
 "Just Apple Intelligence" = "Apple Intelligenceのみ";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "機能をオフにしてモデルを削除します。Macのほかの部分は変わりません。";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOSが一部のファイルへのアクセスを制限しました。フルディスクアクセスを許可すると、RemoveMacAIで移動できる場合があります。";
-"Open Full Disk Access Settings" = "フルディスクアクセスの設定を開く";
+"Open Privacy & Security" = "プライバシーとセキュリティを開く";
+"Then click Full Disk Access and turn on RemoveMacAI." = "続けて「フルディスクアクセス」をクリックし、RemoveMacAI をオンにしてください。";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Proは、設定したとおりの状態でMacを保ちます。macOSのアップデート後には、アップデートでリセットされた設定を元に戻し、毎週日曜日には自動で再作成されるファイルをゴミ箱に移動します。";
@@ -523,8 +524,8 @@
 "Your Mac keeps a record of who you talk to." = "あなたの Mac は、あなたが誰と話すかを記録しています。";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple はこれをナレッジグラフと呼んでいます。macOS は Apple Intelligence がオフでも、メッセージ、通話、写真からこれを作り、システム設定にはそれを止める項目がありません。";
 "To count it, RemoveMacAI needs Full Disk Access" = "数えるには、RemoveMacAI にフルディスクアクセスが必要です";
-"Open Full Disk Access Settings." = "フルディスクアクセスの設定を開きます。";
-"Turn on RemoveMacAI." = "RemoveMacAI をオンにします。";
+"Open Privacy & Security." = "「プライバシーとセキュリティ」を開きます。";
+"Click Full Disk Access, then turn on RemoveMacAI." = "「フルディスクアクセス」をクリックして、RemoveMacAI をオンにします。";
 "Free. The count never leaves your Mac." = "無料です。数えた結果が Mac の外に出ることはありません。";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri と Spotlight による人や場所の提案の精度が下がります。取り消すと macOS が再び記録できるようになります。";

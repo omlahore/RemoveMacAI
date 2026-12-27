@@ -442,7 +442,8 @@
 "Just Apple Intelligence" = "सिर्फ़ Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "इसके फ़ीचर बंद करता है और इसके मॉडल हटाता है। आपके Mac पर और कुछ नहीं बदलता।";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS ने कुछ फ़ाइलें पहुँच से बाहर रखीं। Full Disk Access मिलने पर RemoveMacAI उन्हें हटा सकता है।";
-"Open Full Disk Access Settings" = "Full Disk Access सेटिंग्ज़ खोलें";
+"Open Privacy & Security" = "गोपनीयता और सुरक्षा खोलें";
+"Then click Full Disk Access and turn on RemoveMacAI." = "फिर फ़ुल डिस्क ऐक्सेस पर क्लिक करें और RemoveMacAI को चालू करें।";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro आपके Mac को वैसा ही रखता है जैसा आपने उसे सेट किया था। macOS अपडेट के बाद यह वे सेटिंग्स वापस लगा देता है जिन्हें अपडेट ने रीसेट कर दिया था, और हर रविवार उन फ़ाइलों को ट्रैश में डाल देता है जो अपने आप फिर से बन जाती हैं।";
@@ -524,8 +525,8 @@
 "Your Mac keeps a record of who you talk to." = "आपका Mac दर्ज करता है कि आप किससे बात करते हैं।";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple इसे नॉलेज ग्राफ़ कहता है। Apple Intelligence बंद होने पर भी macOS इसे आपके मैसेज, कॉल और फ़ोटो से भरता है, और System Settings में इसे रोकने का कोई तरीका नहीं है।";
 "To count it, RemoveMacAI needs Full Disk Access" = "गिनने के लिए RemoveMacAI को Full Disk Access चाहिए";
-"Open Full Disk Access Settings." = "Full Disk Access सेटिंग खोलें।";
-"Turn on RemoveMacAI." = "RemoveMacAI को चालू करें।";
+"Open Privacy & Security." = "गोपनीयता और सुरक्षा खोलें।";
+"Click Full Disk Access, then turn on RemoveMacAI." = "फ़ुल डिस्क ऐक्सेस पर क्लिक करें, फिर RemoveMacAI को चालू करें।";
 "Free. The count never leaves your Mac." = "मुफ़्त। गिनती आपके Mac से बाहर नहीं जाती।";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri और Spotlight लोगों और जगहों के सुझाव कम अच्छे देंगे। Undo से macOS फिर दर्ज करने लगेगा।";

@@ -439,7 +439,8 @@
 "Just Apple Intelligence" = "仅 Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "关闭其功能并删除其模型。Mac 上的其他内容不会改变。";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS 阻止了对部分文件的访问。授予“完全磁盘访问权限”后，RemoveMacAI 或可移动这些文件。";
-"Open Full Disk Access Settings" = "打开“完全磁盘访问权限”设置";
+"Open Privacy & Security" = "打开“隐私与安全性”";
+"Then click Full Disk Access and turn on RemoveMacAI." = "然后点按“完全磁盘访问权限”并打开 RemoveMacAI。";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro 会让你的 Mac 保持你设置好的样子。macOS 更新后，它会恢复被更新重置的设置；每个星期日，它会把能自行重建的文件移到废纸篓。";
@@ -521,8 +522,8 @@
 "Your Mac keeps a record of who you talk to." = "你的 Mac 记录着你和谁聊天。";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple 称之为知识图谱。即使关闭 Apple Intelligence，macOS 也会用你的信息、通话和照片来填充它，而系统设置里没有办法停止它。";
 "To count it, RemoveMacAI needs Full Disk Access" = "要统计它，RemoveMacAI 需要完全磁盘访问权限";
-"Open Full Disk Access Settings." = "打开完全磁盘访问权限设置。";
-"Turn on RemoveMacAI." = "打开 RemoveMacAI。";
+"Open Privacy & Security." = "打开“隐私与安全性”。";
+"Click Full Disk Access, then turn on RemoveMacAI." = "点按“完全磁盘访问权限”，然后打开 RemoveMacAI。";
 "Free. The count never leaves your Mac." = "免费。统计结果不会离开你的 Mac。";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri 和 Spotlight 推荐人和地点的效果会变差。撤销后 macOS 会重新开始记录。";

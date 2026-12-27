@@ -442,7 +442,8 @@
 "Just Apple Intelligence" = "Только Apple Intelligence";
 "Turn off its features and delete its models. Nothing else on your Mac changes." = "Выключает его функции и удаляет модели. Больше на вашем Mac ничего не меняется.";
 "macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them." = "macOS закрыла доступ к некоторым файлам. С полным доступом к диску RemoveMacAI сможет их переместить.";
-"Open Full Disk Access Settings" = "Открыть настройки полного доступа к диску";
+"Open Privacy & Security" = "Открыть «Конфиденциальность и безопасность»";
+"Then click Full Disk Access and turn on RemoveMacAI." = "Затем нажмите «Полный доступ к диску» и включите RemoveMacAI.";
 
 /* RemoveMacAI Pro and sponsoring */
 "Pro keeps your Mac the way you set it up. After a macOS update it puts back the settings the update reset, and every Sunday it moves files that rebuild themselves to the Trash." = "Pro сохраняет ваш Mac таким, каким вы его настроили. После обновления macOS он возвращает настройки, которые обновление сбросило, а каждое воскресенье перемещает в Корзину файлы, которые создаются заново сами.";
@@ -524,8 +525,8 @@
 "Your Mac keeps a record of who you talk to." = "Ваш Mac ведёт учёт того, с кем вы общаетесь.";
 "Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it." = "Apple называет это графом знаний. macOS заполняет его из ваших сообщений, звонков и фото даже при выключенном Apple Intelligence, и в Системных настройках нет ничего, что бы это остановило.";
 "To count it, RemoveMacAI needs Full Disk Access" = "Чтобы посчитать, RemoveMacAI нужен полный доступ к диску";
-"Open Full Disk Access Settings." = "Откройте настройки полного доступа к диску.";
-"Turn on RemoveMacAI." = "Включите RemoveMacAI.";
+"Open Privacy & Security." = "Откройте «Конфиденциальность и безопасность».";
+"Click Full Disk Access, then turn on RemoveMacAI." = "Нажмите «Полный доступ к диску», затем включите RemoveMacAI.";
 "Free. The count never leaves your Mac." = "Бесплатно. Подсчёт не покидает ваш Mac.";
 
 "Siri and Spotlight will be worse at suggesting people and places. Undo lets macOS start logging again." = "Siri и Spotlight будут хуже предлагать людей и места. Отмена позволит macOS снова вести записи.";

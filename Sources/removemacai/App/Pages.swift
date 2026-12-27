@@ -556,7 +556,7 @@ struct StorageView: View {
             if model.cleanProtected {
               Text("macOS kept some files out of reach. Full Disk Access can let RemoveMacAI move them.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-              Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
+              FullDiskAccessButton()
             }
           }
         }

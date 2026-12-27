@@ -232,7 +232,7 @@ struct KnowledgeGraphView: View {
       if info.scan != nil || info.status == .denied || info.status == .failed {
         HStack {
           if info.status == .denied {
-            Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }.buttonStyle(PrimaryActionStyle())
+            FullDiskAccessButton(hint: false, primary: true)
           } else if info.status == .failed {
             Button("Try Again") { Task { await refresh() } }.buttonStyle(PrimaryActionStyle())
           } else
@@ -320,8 +320,8 @@ struct KnowledgeGraphView: View {
       Label("To count it, RemoveMacAI needs Full Disk Access", systemImage: "lock.doc").font(.headline)
       Divider()
       VStack(alignment: .leading, spacing: 22) {
-        step(1, "Open Full Disk Access Settings.")
-        step(2, "Turn on RemoveMacAI.")
+        step(1, "Open Privacy & Security.")
+        step(2, "Click Full Disk Access, then turn on RemoveMacAI.")
         step(3, "If macOS asks, choose Quit & Reopen, then come back here.")
       }
       Divider()
@@ -335,7 +335,7 @@ struct KnowledgeGraphView: View {
       Text("Needs macOS \(since.0).\(since.1) or newer.").foregroundStyle(.secondary)
     default:
       Label("The graph could not be read. No counts are available.", systemImage: "exclamationmark.triangle")
-      Button("Open Full Disk Access Settings") { Commands.openFullDiskAccessSettings() }
+      FullDiskAccessButton()
     }
   }
 
