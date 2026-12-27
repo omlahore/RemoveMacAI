@@ -60,6 +60,14 @@ It downloads the latest release, checks its SHA-256 checksum and code signature,
 
 To download it yourself instead, get `RemoveMacAI.zip` from the [latest release](https://github.com/omlahore/RemoveMacAI/releases/latest), unzip it and drag RemoveMacAI to Applications. Apple has notarized the app, so macOS opens it after you click Open once.
 
+With Homebrew:
+
+```sh
+brew install --cask removemacai
+```
+
+The cask also gives you the `removemacai` command.
+
 ### The command line
 
 ```sh
