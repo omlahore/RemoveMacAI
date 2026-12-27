@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keep Apple Intelligence off on your company's Macs</title>
-<meta name="description" content="A monthly check of up to 25 Macs that shows which Apple Intelligence and privacy settings changed, with help putting them back. $99 a month.">
+<meta name="description" content="Export one profile that turns off Apple Intelligence and other settings you choose, then deploy it to your company's Macs with any MDM. The export is free.">
 <link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/teams.html">
 <meta property="og:title" content="Keep Apple Intelligence off on your company's Macs">
-<meta property="og:description" content="A monthly check of up to 25 Macs that shows which Apple Intelligence and privacy settings changed, with help putting them back. $99 a month.">
+<meta property="og:description" content="Export one profile that turns off Apple Intelligence and other settings you choose, then deploy it to your company's Macs with any MDM. The export is free.">
 <meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
 <meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/teams.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,9 +47,6 @@
   .button { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; background: var(--button); color: var(--button-ink); }
   .button:hover { text-decoration: none; opacity: 0.92; }
   footer { margin-top: 88px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 16px; }
-  th, td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; font-size: 14px; color: var(--muted); }
   .note { font-size: 14px; color: var(--muted); }
   .price { font-size: 27px; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 6px; }
 </style>
@@ -63,45 +60,22 @@
   </header>
   <main>
     <h1>Keep Apple Intelligence off on your company's Macs</h1>
-    <p class="lede">macOS updates can change settings you already chose. Every month we check up to 25 Macs, tell you which ones changed, and help you put them back.</p>
-    <p class="price">$99 a month</p>
-    <p class="note">Up to 25 Macs. Cancel any time.</p>
-    <p><a class="button" href="https://buy.polar.sh/polar_cl_YXmd56CPcLGPcY7Ad29wL1hXQHFB78K5PrKkh24ZbyM">Start with one month</a></p>
+    <p class="lede">RemoveMacAI exports one configuration profile for the settings you want off. You can deploy it with Jamf, Kandji, Intune or another MDM.</p>
 
-    <h2>What you get each month</h2>
-    <p>You get a report that lists each Mac and anything that no longer matches the settings you picked. It looks like this:</p>
-    <table>
-      <thead><tr><th>Mac</th><th>macOS</th><th>Result</th></tr></thead>
-      <tbody>
-        <tr><td>Design 01</td><td>27.3</td><td>Matches your settings</td></tr>
-        <tr><td>Design 02</td><td>27.3</td><td>Apple Intelligence is back on</td></tr>
-        <tr><td>Accounts 01</td><td>27.2</td><td>Mac Analytics is back on</td></tr>
-        <tr><td>Accounts 02</td><td>27.3</td><td>No results received</td></tr>
-      </tbody>
-    </table>
-    <p class="note">Example with made-up Macs.</p>
-    <p>The report also gives you the command or profile that fixes each Mac. If a fix doesn't work, you can email us about it.</p>
+    <h2>Export the profile</h2>
+    <p>The export is free. Choose which Apple Intelligence and privacy settings should stay off, then deploy the file.</p>
+    <pre><code>removemacai export RemoveMacAI.mobileconfig --preset recommended</code></pre>
 
-    <h2>How it works</h2>
-    <ol>
-      <li>You choose which Apple Intelligence and privacy settings should stay off.</li>
-      <li>We send you a configuration profile for those settings. You can deploy it with Jamf, Kandji, Intune or another MDM, or approve it on each Mac.</li>
-      <li>Once a month you run two commands on your Macs and send us the results. They read settings and change nothing.</li>
-    </ol>
+    <h2>See what changed</h2>
+    <p>macOS updates can change settings you already chose. These two commands show which features and settings are on. They change nothing.</p>
     <pre><code>removemacai status
 removemacai tweaks --json</code></pre>
-    <p>The results say which features and settings are on and how much space Apple's models take. They don't include files, messages or browsing history. We don't need to log in to your Macs.</p>
 
-    <h2>What it doesn't cover</h2>
-    <ul>
-      <li>We don't replace your MDM, and we don't watch your Macs between checks.</li>
-      <li>The report isn't a legal or compliance certificate.</li>
-      <li>Apple can change what a setting does in any macOS update. If RemoveMacAI can't control something, the report says so.</li>
-    </ul>
-
-    <h2>Do you need this?</h2>
-    <p>You may not. RemoveMacAI can already export the profile for free, and most MDMs can block Apple Intelligence. If you'd rather check the Macs yourself, the Team plan covers ten Macs for $99 a year. The monthly check is for companies that want somebody else to look.</p>
-    <p><a class="button" href="https://buy.polar.sh/polar_cl_YXmd56CPcLGPcY7Ad29wL1hXQHFB78K5PrKkh24ZbyM">Start with one month</a></p>
+    <h2>Pro Team</h2>
+    <p class="price">$99 a year</p>
+    <p class="note">One licence for up to 10 Macs.</p>
+    <p>After a macOS update, RemoveMacAI Pro puts back the settings the update reset.</p>
+    <p><a class="button" href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-teams">Buy Pro Team</a></p>
   </main>
   <footer>RemoveMacAI is open source, and it isn't made by Apple. <a href="https://github.com/omlahore/RemoveMacAI">See the code</a></footer>
 </div>
