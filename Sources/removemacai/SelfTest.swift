@@ -108,6 +108,9 @@ func selfTest() -> Bool {
     "a kept feature keeps the models it needs, and only those")
   check(Catalog.setsToRemove(keeping: Set(Catalog.availableFeatures.map(\.id))).isEmpty,
     "keeping everything removes nothing")
+  check(Catalog.removesSharedModel(keeping: []) && Catalog.removesSharedModel(keeping: ["chatgpt"])
+    && !Catalog.removesSharedModel(keeping: ["writing-tools"]),
+    "keeping Writing Tools leaves Apple's on-device model for other apps")
   check(Catalog.features.allSatisfy { $0.modelSets.allSatisfy { Catalog.modelSet($0) != nil } },
     "every model set a feature names is in the catalog")
   check(Set(Catalog.features.map(\.id)).count == Catalog.features.count, "feature names are unique")
@@ -642,11 +645,16 @@ func selfTest() -> Bool {
   do {
     let real = (Engine.folder, Engine.writePref, Engine.writeDock, Engine.dockTiles, Engine.setLibraryHidden,
       Engine.launchctl, BackgroundItems.admin, BackgroundItems.items, Pro.agentsFolder, Pro.post, Pro.notify, Pro.restore)
+    let realActivation = (Pro.recall, Pro.remember)
+    var remembered: [String: String] = [:]
+    Pro.recall = { remembered[$0] }
+    Pro.remember = { remembered[$0] = $1 }
     Engine.folder = scratch
     Pro.agentsFolder = scratch.appendingPathComponent("agents").path
     defer {
       (Engine.folder, Engine.writePref, Engine.writeDock, Engine.dockTiles, Engine.setLibraryHidden,
         Engine.launchctl, BackgroundItems.admin, BackgroundItems.items, Pro.agentsFolder, Pro.post, Pro.notify, Pro.restore) = real
+      (Pro.recall, Pro.remember) = realActivation
       Engine.journalBlocked = nil
       try? FileManager.default.removeItem(at: scratch)
     }
@@ -814,6 +822,40 @@ func selfTest() -> Bool {
       check(accepted ? error == nil && Pro.load().key == nil : error == .status(status) && Pro.load().key == state.key,
         "deactivation preserves the key unless Polar accepts it: \(status)")
     }
+    if Pro.forSale {
+      var calls: [String] = []
+      var knownToPolar = true
+      Pro.post = { action, body in
+        calls.append(action)
+        if action == "validate" { return .success((knownToPolar && body["activation_id"] == "first" ? 200 : 404, ["status": "granted", "benefit_id": Pro.monthlyBenefitID])) }
+        return .success((200, ["id": calls.count == 1 ? "first" : "second"]))
+      }
+      Pro.save(Pro.State())
+      let first = Pro.activate("reinstalled")
+      Pro.save(Pro.State())
+      let again = Pro.activate("reinstalled")
+      check(first == nil && again == nil && calls == ["activate", "validate"] && Pro.load().activation == "first"
+        && Pro.load().confirmBy != nil,
+        "reinstalling on the same Mac uses the activation it already has")
+      Pro.save(Pro.State())
+      let answer = Pro.post
+      Pro.post = { action, _ in calls.append(action); return .success((503, [:])) }
+      check(Pro.activate("reinstalled") == .status(503) && calls.last == "validate" && remembered["reinstalled"] == "first",
+        "a Polar outage doesn't use up another activation")
+      Pro.post = answer
+      knownToPolar = false
+      check(Pro.activate("reinstalled") == nil && calls.last == "activate" && Pro.load().activation == "second"
+        && remembered["reinstalled"] == "second",
+        "an activation removed on Polar is replaced by a new one")
+      check(Pro.deactivate() == nil && remembered["reinstalled"] == nil,
+        "deactivating forgets the activation")
+      var older = Pro.State(); older.key = "older"; older.activation = "kept"
+      Pro.save(older)
+      if getuid() != 0 {
+        Pro.rememberActivation()
+        check(remembered["older"] == "kept", "an activation from an earlier version is remembered")
+      }
+    }
     if getuid() != 0 {
       var monthly = Pro.State()
       monthly.key = "test"
@@ -917,6 +959,9 @@ func selfTest() -> Bool {
     && activated(404, [:]) == "\(Pro.LicenseError.notFound)"
     && activated(403, ["detail": "limit reached"]) == "\(Pro.LicenseError.refused("limit reached"))",
     "a Polar activation gives its id, and a missing or refused key says why")
+  check(activated(403, ["detail": "License key activation limit already reached"]) == "\(Pro.LicenseError.full)"
+    && activated(403, ["detail": "License key has expired."]) == "\(Pro.LicenseError.refused("License key has expired."))",
+    "a key with no activations left says how to free one, and an expired key doesn't")
   check(activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": Pro.monthlyBenefitID]]) == "act monthly"
     && activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": "other"]]) == "act",
     "a monthly key is told apart from yearly and lifetime keys")

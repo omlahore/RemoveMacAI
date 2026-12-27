@@ -215,7 +215,7 @@
 "Spatial Photos" = "Fotos Espaciais";
 "Photos Clean Up" = "Limpar no Fotos";
 "Xcode predictive code completion" = "Preenchimento preditivo de código no Xcode";
-"The voice assistant. Keep it and basic Siri still works without the big models." = "O assistente de voz. Se você mantiver, a Siri básica continua funcionando sem os modelos grandes.";
+"The voice assistant. Keeping it also keeps Apple's large on-device model." = "O assistente de voz. Se você mantiver, o modelo grande da Apple também fica no Mac.";
 "Lets Siri and Writing Tools hand requests to ChatGPT." = "Permite que a Siri e as Ferramentas de Escrita encaminhem pedidos ao ChatGPT.";
 "Rewrites, proofreads and summarizes text you select." = "Reescreve, revisa e resume o texto que você seleciona.";
 "Makes new emoji from a description." = "Cria novos emojis a partir de uma descrição.";
@@ -634,3 +634,7 @@
 "Undo restores settings" = "Desfazer restaura os ajustes";
 
 "The code is public on GitHub." = "O código é público no GitHub.";
+"This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again." = "Esta chave não tem mais ativações disponíveis. Se você reinstalou o app ou trocou de Mac, remova as antigas no Polar e tente de novo.";
+"Remove Old Activations" = "Remover ativações antigas";
+"See Pro Team" = "Ver o Pro Team";
+"Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Outros apps que usam o modelo da Apple no dispositivo não poderão mais usá-lo. Para deixá-lo neste Mac, mantenha um recurso que precise dele, como Ferramentas de Escrita.";

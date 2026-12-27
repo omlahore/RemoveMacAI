@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// RemoveMacAI Pro keeps a Mac the way it was set up: after a macOS update it
@@ -11,6 +12,8 @@ enum Pro {
   /// and then the app and the command line say Pro isn't on sale yet.
   static let organizationID = "91229996-8b07-47a8-ba67-cef130e3e649"
   /// The checkout link, tagged with the place it was opened from.
+  static let activationsURL = URL(string: "https://polar.sh/removemacai/portal")!
+
   static func buyURL(from source: String) -> URL {
     URL(string: "https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=\(source)")!
   }
@@ -74,7 +77,7 @@ enum Pro {
   // MARK: license
 
   enum LicenseError: LocalizedError, Equatable {
-    case notForSale, notFound, refused(String), status(Int), network(String), unreadable, ended
+    case notForSale, notFound, refused(String), status(Int), network(String), unreadable, ended, full
 
     var errorDescription: String? {
       switch self {
@@ -85,6 +88,7 @@ enum Pro {
       case .network(let detail): return detail
       case .unreadable: return String(localized: "Polar's answer couldn't be read.")
       case .ended: return String(localized: "The subscription for this key has ended, so Pro is off on this Mac.")
+      case .full: return String(localized: "This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again.")
       }
     }
   }
@@ -94,20 +98,62 @@ enum Pro {
   static func activate(_ key: String) -> LicenseError? {
     let key = key.trimmed
     guard forSale else { return .notForSale }
+    if let id = recall(key) {
+      switch post("validate", ["key": key, "organization_id": organizationID, "activation_id": id]) {
+      case .failure(let error): return error
+      case .success(let (200, json)) where json["status"] as? String == "granted":
+        return keep(key, id, monthly: json["benefit_id"] as? String == monthlyBenefitID).map { .refused($0) }
+      case .success(let (status, _)) where status == 429 || status >= 500: return .status(status)
+      default: break
+      }
+    }
     let body = ["key": key, "organization_id": organizationID, "label": Host.current().localizedName ?? "Mac"]
     switch post("activate", body).flatMap({ activation(status: $0.0, json: $0.1) }) {
     case .failure(let error): return error
     case .success(let (id, monthly)):
-      var state = load()
-      state.key = key
-      state.activation = id
-      state.confirmBy = monthly ? Date().addingTimeInterval(confirmEvery) : nil
-      if let problem = save(state) {
+      if let problem = keep(key, id, monthly: monthly) {
         _ = post("deactivate", ["key": key, "organization_id": organizationID, "activation_id": id])
         return .refused(problem)
       }
+      remember(key, id)
       return nil
     }
+  }
+
+  private static func keep(_ key: String, _ id: String, monthly: Bool) -> String? {
+    var state = load()
+    state.key = key
+    state.activation = id
+    state.confirmBy = monthly ? Date().addingTimeInterval(confirmEvery) : nil
+    return save(state)
+  }
+
+  static let keychainService = "io.github.omlahore.removemacai.activation"
+
+  static func keychainAccount(_ key: String) -> String {
+    SHA256.hash(data: Data(key.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+  }
+
+  /// The activation this Mac already has for a key. It is in the login
+  /// keychain, so reinstalling the app doesn't use up another one.
+  static var recall: (String) -> String? = { key in
+    let found = Shell.run("/usr/bin/security", ["find-generic-password", "-s", keychainService, "-a", keychainAccount(key), "-w"])
+    return found.ok && !found.output.trimmed.isEmpty ? found.output.trimmed : nil
+  }
+
+  static var remember: (String, String?) -> Void = { key, id in
+    let item = ["-s", keychainService, "-a", keychainAccount(key)]
+    if let id {
+      Shell.run("/usr/bin/security", ["add-generic-password", "-U", "-l", "RemoveMacAI Pro activation"] + item + ["-w", id])
+    } else {
+      Shell.run("/usr/bin/security", ["delete-generic-password"] + item)
+    }
+  }
+
+  static func rememberActivation() {
+    let state = load()
+    guard getuid() != 0, let key = state.key, let id = state.activation, recall(key) != id else { return }
+    remember(key, id)
   }
 
   /// The activation id from Polar's answer to an activation, and whether the key is a monthly one.
@@ -121,6 +167,7 @@ enum Pro {
       }
       return .success((id, license?["benefit_id"] as? String == monthlyBenefitID))
     case 404: return .failure(.notFound)
+    case 403 where (json["detail"] as? String)?.contains("activation limit") == true: return .failure(.full)
     case 400, 403, 422:
       return .failure(.refused(json["detail"] as? String ?? String(localized: "Polar didn't accept that license key.")))
     default: return .failure(.status(status))
@@ -165,6 +212,7 @@ enum Pro {
       case .failure(let error): return error
       case .success(let (status, _)):
         guard (200..<300).contains(status) || status == 404 else { return .status(status) }
+        remember(key, nil)
       }
     }
     setWatch(false)
@@ -454,7 +502,10 @@ enum Pro {
       return true
     case "activate":
       guard args.count == 2 else { Term.fail("give the license key: removemacai pro activate <key>") }
-      if let error = activate(args[1]) { Term.fail(error.localizedDescription) }
+      if let error = activate(args[1]) {
+        Term.fail(error.localizedDescription + (error == .full
+          ? "\n  Your activations: \(activationsURL.absoluteString)\n  Pro Team, up to 10 Macs: \(buyURL(from: "cli-mac-limit").absoluteString)" : ""))
+      }
       print(Term.green("✓") + " RemoveMacAI Pro is on for this Mac.")
       print(Term.dim("Turn on what you want: removemacai pro watch on    removemacai pro clean on"))
       return true

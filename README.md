@@ -44,7 +44,7 @@ removemacai pro watch on
 removemacai pro clean on
 ```
 
-Activating a key sends the key and this Mac's name to Polar. A monthly key asks you to press Confirm once a month, which checks it again online. `removemacai pro deactivate` also needs the internet to free the activation for another Mac. Pro's other features work offline.
+Activating a key sends the key and this Mac's name to Polar. A monthly key asks you to press Confirm once a month, which checks it again online. `removemacai pro deactivate` also needs the internet to free the activation for another Mac. The app keeps the activation's id in your login keychain, so reinstalling on the same Mac doesn't use another one. You can also remove old activations on [Polar](https://polar.sh/removemacai/portal). Pro's other features work offline.
 
 ## Install
 
@@ -204,7 +204,7 @@ Reports so far point at two settings. In macOS 27 the Spotlight window runs as a
 In macOS 27 the Spotlight window runs as a process named Siri. Some system services also stay loaded; they are protected by System Integrity Protection.
 
 **What stops working when Apple Intelligence is off?**
-The features listed above, apps that use Apple's on-device models (the Foundation Models framework and the Use Model action in Shortcuts), Visual Intelligence and natural-language editing in Calendar.
+The features listed above, apps that use Apple's on-device models (the Foundation Models framework and the Use Model action in Shortcuts), Visual Intelligence and natural-language editing in Calendar. To leave the model for other apps, keep a feature that needs it, such as Writing Tools: `removemacai off --keep writing-tools`. That also keeps its files on your Mac.
 
 ## Requirements
 
@@ -219,7 +219,7 @@ macOS 15.1 or later on Apple silicon.
 
 ## Uninstall
 
-Run `removemacai revert` or click Undo Everything in the app, then delete the app or run `brew uninstall removemacai`.
+Run `removemacai revert` or click Undo Everything in the app, then delete the app or run `brew uninstall removemacai`. If you have Pro and won't use it on this Mac again, run `removemacai pro deactivate` first.
 
 ## Acknowledgements
 

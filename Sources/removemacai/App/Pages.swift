@@ -255,6 +255,10 @@ struct IntelligenceView: View {
           }
         }
         .toggleStyle(.switch)
+        if model.aiOff, Catalog.removesSharedModel(keeping: model.aiKept) {
+          Label("Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools.", systemImage: "info.circle")
+            .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
       } footer: {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
           Footer("macOS asks you to install a configuration profile for this, and Undo puts everything back. This part builds on pared by 4evy, which first mapped Apple's asset service and model sets.")
@@ -698,7 +702,7 @@ struct Footer: View {
 /// they keep or lose.
 enum FeatureBlurbs {
   static let text: [String: String] = [
-    "siri": "The voice assistant. Keep it and basic Siri still works without the big models.",
+    "siri": "The voice assistant. Keeping it also keeps Apple's large on-device model.",
     "chatgpt": "Lets Siri and Writing Tools hand requests to ChatGPT.",
     "writing-tools": "Rewrites, proofreads and summarizes text you select.",
     "genmoji": "Makes new emoji from a description.",

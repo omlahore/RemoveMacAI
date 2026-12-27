@@ -215,7 +215,7 @@
 "Spatial Photos" = "공간 사진";
 "Photos Clean Up" = "사진 클린업";
 "Xcode predictive code completion" = "Xcode 예측 코드 완성";
-"The voice assistant. Keep it and basic Siri still works without the big models." = "음성 비서입니다. 유지하면 큰 모델 없이도 기본 Siri가 동작합니다.";
+"The voice assistant. Keeping it also keeps Apple's large on-device model." = "음성 비서입니다. 유지하면 Apple의 큰 온디바이스 모델도 Mac에 남습니다.";
 "Lets Siri and Writing Tools hand requests to ChatGPT." = "Siri와 쓰기 도구가 요청을 ChatGPT에 넘길 수 있게 합니다.";
 "Rewrites, proofreads and summarizes text you select." = "선택한 텍스트를 다시 쓰고, 교정하고, 요약합니다.";
 "Makes new emoji from a description." = "설명으로 새 이모티콘을 만듭니다.";
@@ -634,3 +634,7 @@
 "Undo restores settings" = "실행 취소는 설정을 복원합니다";
 
 "The code is public on GitHub." = "코드는 GitHub에 공개되어 있습니다.";
+"This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again." = "이 키에 남은 활성화가 없습니다. 앱을 다시 설치했거나 Mac을 바꿨다면 Polar에서 이전 활성화를 제거한 다음 다시 시도하세요.";
+"Remove Old Activations" = "이전 활성화 제거";
+"See Pro Team" = "Pro Team 보기";
+"Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Apple의 온디바이스 모델을 쓰는 다른 앱은 이후 그 모델을 쓸 수 없습니다. 이 Mac에 남겨 두려면 쓰기 도구처럼 모델이 필요한 기능을 유지하세요.";

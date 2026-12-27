@@ -6,14 +6,16 @@ struct ProView: View {
   @State private var key = ""
   @State private var busy = false
   @State private var problem: String?
+  @State private var macLimit = false
   @State private var cleanable: Int64 = 0
   private let forSale: Bool
 
-  init(key: String = "", busy: Bool = false, problem: String? = nil, forSale: Bool = Pro.forSale) {
+  init(key: String = "", busy: Bool = false, problem: String? = nil, macLimit: Bool = false, forSale: Bool = Pro.forSale) {
     self.forSale = forSale
     _key = State(initialValue: key)
     _busy = State(initialValue: busy)
     _problem = State(initialValue: problem)
+    _macLimit = State(initialValue: macLimit)
   }
 
   var body: some View {
@@ -58,6 +60,13 @@ struct ProView: View {
           Text("Activation checks your key with Polar.")
             .font(.caption).foregroundStyle(.secondary)
           if let problem { Text(problem).foregroundStyle(AppStyle.warning).textSelection(.enabled) }
+          if macLimit {
+            HStack(spacing: 16) {
+              Link("Remove Old Activations", destination: Pro.activationsURL)
+              Link("See Pro Team", destination: Pro.buyURL(from: "app-mac-limit"))
+            }
+            .buttonStyle(RoseLinkStyle())
+          }
         }
         HStack(spacing: 6) {
           Text("I build RemoveMacAI on my own.").foregroundStyle(.secondary)
@@ -196,7 +205,10 @@ struct ProView: View {
     let entered = key
     Task.detached {
       let error = Pro.activate(entered)
-      await MainActor.run { finish(error?.localizedDescription) }
+      await MainActor.run {
+        finish(error?.localizedDescription)
+        macLimit = error == .full
+      }
     }
   }
 

@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-let version = "1.5.2"
+let version = "1.5.3"
 
 enum Commands {
   /// How to undo, as the person ran us: the one-line installer passes its own
@@ -164,6 +164,10 @@ enum Commands {
       print("  · request model removal and block downloads (the current model sizes are unknown)")
     } else {
       print("  · stop model downloads (Apple's asset service is unavailable, so removal cannot be requested)")
+    }
+    if Catalog.removesSharedModel(keeping: keep) {
+      print("  · stop other apps from using Apple's on-device model "
+        + Term.dim("(to leave it, keep a feature that needs it: removemacai off --keep writing-tools)"))
     }
     if !profileReady {
       print("  · ask you to approve one profile in System Settings (macOS requires that click)")

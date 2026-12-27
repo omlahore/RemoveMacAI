@@ -225,6 +225,10 @@ struct ReviewSheet: View {
               } else if model.aiPending {
                 Label("Turn Apple Intelligence back on. macOS downloads its models again when a feature needs them.", systemImage: "arrow.uturn.backward")
               }
+              if model.aiPending, let kept = model.targetAI, Catalog.removesSharedModel(keeping: kept) {
+                Label("Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools.", systemImage: "info.circle")
+                  .fixedSize(horizontal: false, vertical: true)
+              }
               if !plan.models.isEmpty {
                 let bytes = model.modelBytes(plan.models)
                 Label {

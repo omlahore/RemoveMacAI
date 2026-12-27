@@ -211,7 +211,7 @@
 "Spatial Photos" = "空间照片";
 "Photos Clean Up" = "照片消除";
 "Xcode predictive code completion" = "Xcode 预测式代码补全";
-"The voice assistant. Keep it and basic Siri still works without the big models." = "语音助手。保留它，基础 Siri 仍可在没有大模型的情况下工作。";
+"The voice assistant. Keeping it also keeps Apple's large on-device model." = "语音助手。保留它也会在 Mac 上保留 Apple 的大型设备端模型。";
 "Lets Siri and Writing Tools hand requests to ChatGPT." = "让 Siri 和写作工具将请求交给 ChatGPT。";
 "Rewrites, proofreads and summarizes text you select." = "重写、校对并总结你选中的文本。";
 "Makes new emoji from a description." = "根据描述生成新的表情符号。";
@@ -631,3 +631,7 @@
 "Undo restores settings" = "撤销可恢复设置";
 
 "The code is public on GitHub." = "代码在 GitHub 上公开。";
+"This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again." = "此密钥已没有可用的激活次数。如果你重新安装了 App 或更换了 Mac，请在 Polar 上移除旧的激活，然后重试。";
+"Remove Old Activations" = "移除旧的激活";
+"See Pro Team" = "查看 Pro Team";
+"Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "其他使用 Apple 设备端模型的 App 之后将无法使用该模型。若要将其留在这台 Mac 上，请保留需要它的功能，例如写作工具。";

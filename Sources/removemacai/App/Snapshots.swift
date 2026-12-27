@@ -184,6 +184,7 @@ enum Snapshots {
       await sheet("pro-unavailable", ProView(forSale: false), model, dir, size: .init(width: 820, height: 700))
       await sheet("pro-busy", ProView(key: "sample", busy: true), model, dir, size: .init(width: 820, height: 700))
       await sheet("pro-error", ProView(key: "sample", problem: Pro.LicenseError.notFound.localizedDescription), model, dir, size: .init(width: 820, height: 700))
+      await sheet("pro-mac-limit", ProView(key: "sample", problem: Pro.LicenseError.full.localizedDescription, macLimit: true), model, dir, size: .init(width: 820, height: 700))
       model.snapshot.profile = .init(); model.aiOff = false
       for index in 0..<3 {
         model.welcomePage = index
@@ -195,6 +196,11 @@ enum Snapshots {
       await save("pending", window, dir)
       await sheet("review", ReviewSheet(), model, dir, size: .init(width: 730, height: 560))
       await sheet("review-commands", ReviewSheet(showCommands: true), model, dir, size: .init(width: 730, height: 560))
+      seed(model)
+      model.snapshot.profile = .init()
+      model.page = .intelligence
+      await save("intelligence-off", window, dir)
+      await sheet("review-ai", ReviewSheet(), model, dir, size: .init(width: 730, height: 560))
       for remove in [false, true] {
         await sheet(remove ? "approve-remove" : "approve", ApproveProfileView(remove: remove), model, dir, size: .init(width: 730, height: 560))
       }

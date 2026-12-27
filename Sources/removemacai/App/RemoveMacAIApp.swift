@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
       _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
     }
-    if !SampleMode.active { Task.detached { Pro.repairAgents() } }
+    if !SampleMode.active { Task.detached { Pro.repairAgents(); Pro.rememberActivation() } }
     #if DEBUG
       if let dir = ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS"] { Snapshots.run(into: dir) }
     #endif

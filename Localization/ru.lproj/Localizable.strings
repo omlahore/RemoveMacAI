@@ -215,7 +215,7 @@
 "Spatial Photos" = "Пространственные фото";
 "Photos Clean Up" = "«Очистка» в Фото";
 "Xcode predictive code completion" = "Предиктивное автодополнение кода в Xcode";
-"The voice assistant. Keep it and basic Siri still works without the big models." = "Голосовой ассистент. Если оставить, базовые функции Siri будут работать и без больших моделей.";
+"The voice assistant. Keeping it also keeps Apple's large on-device model." = "Голосовой ассистент. Если оставить его, на Mac останется и большая модель Apple.";
 "Lets Siri and Writing Tools hand requests to ChatGPT." = "Позволяет Siri и инструментам для текста передавать запросы в ChatGPT.";
 "Rewrites, proofreads and summarizes text you select." = "Переписывает, проверяет и кратко пересказывает выделенный текст.";
 "Makes new emoji from a description." = "Создаёт новые эмодзи по описанию.";
@@ -634,3 +634,7 @@
 "Undo restores settings" = "Отмена восстанавливает настройки";
 
 "The code is public on GitHub." = "Код открыт на GitHub.";
+"This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again." = "У этого ключа не осталось активаций. Если вы переустановили приложение или сменили Mac, удалите старые активации на Polar и попробуйте снова.";
+"Remove Old Activations" = "Удалить старые активации";
+"See Pro Team" = "Посмотреть Pro Team";
+"Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Другие приложения, которые используют локальную модель Apple, больше не смогут ею пользоваться. Чтобы оставить её на этом Mac, сохраните функцию, которой она нужна, например «Инструменты для текста».";

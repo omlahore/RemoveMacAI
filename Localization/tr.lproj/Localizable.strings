@@ -215,7 +215,7 @@
 "Spatial Photos" = "Uzamsal Fotoğraflar";
 "Photos Clean Up" = "Fotoğraflar'da Düzelt";
 "Xcode predictive code completion" = "Xcode tahmine dayalı kod tamamlama";
-"The voice assistant. Keep it and basic Siri still works without the big models." = "Sesli asistan. Açık tutarsanız temel Siri büyük modeller olmadan da çalışır.";
+"The voice assistant. Keeping it also keeps Apple's large on-device model." = "Sesli asistan. Açık tutarsanız Apple'ın büyük modeli de Mac'te kalır.";
 "Lets Siri and Writing Tools hand requests to ChatGPT." = "Siri'nin ve Yazma Araçları'nın istekleri ChatGPT'ye iletmesini sağlar.";
 "Rewrites, proofreads and summarizes text you select." = "Seçtiğiniz metni yeniden yazar, düzeltir ve özetler.";
 "Makes new emoji from a description." = "Bir açıklamadan yeni emoji oluşturur.";
@@ -633,3 +633,7 @@
 "Undo restores settings" = "Geri Al ayarları geri yükler";
 
 "The code is public on GitHub." = "Kod GitHub üzerinde herkese açıktır.";
+"This key has no activations left. If you reinstalled or changed Macs, remove the old ones on Polar, then try again." = "Bu anahtarın etkinleştirme hakkı kalmadı. Uygulamayı yeniden yüklediyseniz veya Mac değiştirdiyseniz Polar'da eskileri kaldırıp tekrar deneyin.";
+"Remove Old Activations" = "Eski Etkinleştirmeleri Kaldır";
+"See Pro Team" = "Pro Team'e bak";
+"Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Apple'ın aygıt üzerindeki modelini kullanan diğer uygulamalar bundan sonra onu kullanamaz. Modeli bu Mac'te bırakmak için Yazma Araçları gibi ona ihtiyaç duyan bir özelliği açık tutun.";

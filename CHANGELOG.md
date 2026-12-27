@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.3
+
+- Reinstalling RemoveMacAI on the same Mac no longer uses up another Pro activation. Open this version once before you uninstall, so it can save the one you have (#147).
+- If a Pro key has no activations left, the app says so and links to the page on Polar where you can remove old ones (#147).
+- Before you turn Apple Intelligence off, the app and `removemacai off` tell you that other apps lose Apple's on-device model too, and how to keep it (#145).
+- The text under the Siri switch was wrong. If you keep Siri, Apple's large on-device model stays on your Mac too, and the app now says that.
+
 ## 1.5.2
 
 - On macOS 27, System Settings opens on Privacy & Security instead of the Full Disk Access list. The button is now called Open Privacy & Security and tells you to click Full Disk Access there (#133).
