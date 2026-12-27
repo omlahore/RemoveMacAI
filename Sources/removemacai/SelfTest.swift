@@ -1177,6 +1177,44 @@ func selfTest() -> Bool {
     } catch { check(false, "the knowledge graph switch: \(error)") }
   }
 
+  do {
+    let sets = Catalog.availableModelSets.map(\.name)
+    func fleet(
+      stale: Bool = false, available: Bool = true, bytes: Int64? = 100, after: Int64? = 0,
+      failures: [(String, String)] = [], asked: UnsafeMutablePointer<Int>? = nil
+    ) -> Fleet.Outcome {
+      var removed = false
+      return Fleet.deleteBlocked(
+        sets: sets, stale: stale, available: { available }, present: { _ in bytes != 0 },
+        total: { _ in removed ? after : bytes },
+        remove: { _ in removed = true; asked?.pointee += 1; return failures },
+        settle: { $0() })
+    }
+    var asked = 0
+    check(fleet(bytes: 0, asked: &asked) == .done && asked == 0, "fleet deletes nothing on a Mac without models")
+    check(fleet() == .done, "fleet reports success once the models are gone")
+    check(fleet(after: 40) == .modelsRemain && fleet(after: nil) == .modelsRemain
+      && fleet(failures: [(sets[0], "in use")]) == .modelsRemain, "fleet never reports success while models may remain")
+    check(fleet(available: false) == .noAnswer, "fleet says when the asset service is silent")
+    check(fleet(stale: true) == .oldProfile, "fleet says when the profile misses features of this macOS")
+    check(Fleet.blockedSets(isForced: { _, _ in false }).isEmpty && Fleet.blockedSets(isForced: { _, _ in true }) == sets,
+      "fleet only touches models whose download the profile blocks")
+    check(Fleet.person(name: "sam", uid: 501) == 501 && Fleet.person(name: "loginwindow", uid: 0) == nil
+      && Fleet.person(name: "_mbsetupuser", uid: 248) == nil && Fleet.person(name: nil, uid: 0) == nil,
+      "fleet waits at the login window and in Setup Assistant")
+    check(Fleet.userArguments(uid: 502, program: "/tmp/a b/removemacai", minutes: 1.5)
+      == ["asuser", "502", "/usr/bin/sudo", "-u", "#502", "-H", "/tmp/a b/removemacai", "fleet", "--wait", "1.50"],
+      "fleet runs the deletion as the logged-in user")
+    var clock = Date(timeIntervalSince1970: 0)
+    var looks = 0
+    let gaveUp = !Fleet.wait(until: Date(timeIntervalSince1970: 12), { looks += 1; return false }, now: { clock }, sleep: { clock += $0 })
+    check(gaveUp && looks == 4 && clock.timeIntervalSince1970 == 12, "fleet stops waiting at its deadline")
+    check(!Fleet.profileReady(Profile.Installed()) && Fleet.profileReady(Profile.Installed(on: true, ai: true)),
+      "fleet deletes nothing before the profile is on")
+    check(Set(Fleet.Outcome.allCases.map(\.rawValue)).count == Fleet.Outcome.allCases.count
+      && Fleet.Outcome.allCases.filter { $0.rawValue == 0 } == [.done], "only a finished fleet run exits 0")
+  }
+
   print(failed == 0 ? Term.green("all checks passed") : Term.red("\(failed) failed"))
   return failed == 0
 }

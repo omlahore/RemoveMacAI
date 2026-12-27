@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- New command for managed Macs: `removemacai fleet`. An MDM runs it as root, and it deletes the Apple Intelligence models that the profile blocks. It opens no windows and asks nothing, and its exit code tells the MDM what happened. Someone has to be logged in at the Mac, because macOS only deletes models while someone is.
+- [A guide for Mac admins](https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html) with a script and a profile for Jamf Pro, Intune and other MDMs.
+
 ## 1.5.3
 
 - Reinstalling RemoveMacAI on the same Mac no longer uses up another Pro activation. Open this version once before you uninstall, so it can save the one you have (#147).

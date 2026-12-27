@@ -22,7 +22,7 @@ function __removemacai_using
     contains -- "$words[2]" $argv
 end
 
-set -l commands status off on features tweaks apply undo background clean export revert app
+set -l commands status off on features tweaks apply undo background clean export fleet revert app
 set -l top "not __fish_seen_subcommand_from $commands"
 
 complete -c removemacai -f
@@ -36,6 +36,7 @@ complete -c removemacai -n $top -a undo -d 'Undo tweaks'
 complete -c removemacai -n $top -a background -d "Other apps' background items"
 complete -c removemacai -n $top -a clean -d 'Show space to get back, move some to the Trash'
 complete -c removemacai -n $top -a export -d 'Write the profile for an MDM'
+complete -c removemacai -n $top -a fleet -d 'Delete the models the profile blocks, from an MDM script'
 complete -c removemacai -n $top -a revert -d 'Undo everything RemoveMacAI changed'
 complete -c removemacai -n $top -a app -d 'Open the RemoveMacAI app'
 
@@ -47,6 +48,7 @@ complete -c removemacai -n '__removemacai_using off apply undo clean' -l dry-run
     -d 'Show what would change, change nothing'
 complete -c removemacai -n '__removemacai_using off apply undo background clean' -l yes -d 'Do not ask'
 complete -c removemacai -n '__removemacai_using features tweaks' -l json -d 'Print JSON for scripts'
+complete -c removemacai -n '__removemacai_using fleet' -l wait -x -d 'Minutes to wait for the profile and a login'
 complete -c removemacai -n '__removemacai_using export' -l no-ai -d 'Leave Apple Intelligence out'
 complete -c removemacai -n '__removemacai_using apply undo' -a '(__removemacai_tweaks)'
 complete -c removemacai -n '__removemacai_using export' -a '(__removemacai_profile_tweaks)'

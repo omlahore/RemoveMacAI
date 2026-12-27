@@ -129,6 +129,7 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 | `removemacai background` | List other apps' background items; `off` or `on` with their labels |
 | `removemacai clean` | Show the space you can get back; name items to move them to the Trash |
 | `removemacai export <file>` | Write the configuration profile for an MDM |
+| `removemacai fleet` | Delete the models the profile blocks, from an MDM script |
 | `removemacai export <file> --for iphone\|ipad` | Write an iPhone or iPad profile |
 | `removemacai revert` | Undo everything RemoveMacAI changed |
 | `removemacai app` | Open the app |
@@ -154,6 +155,8 @@ removemacai export Privacy.mobileconfig --no-ai analytics personalized-ads spotl
 ```
 
 It holds the Apple Intelligence restrictions, the download block for removed models and the locked tweaks. Per-user tweaks such as Finder and Dock settings aren't in the profile; `removemacai apply` sets those on each Mac. `removemacai tweaks --json` reports the state of every tweak for compliance scripts.
+
+The profile turns features off and blocks the downloads, but models that are already on a Mac stay there. To delete them, run [removemacai-mdm.sh](docs/mdm/removemacai-mdm.sh) as root from your MDM. It opens no windows. The [guide for Mac admins](https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html) has the steps for Jamf Pro and Intune.
 
 ## iPhone and iPad
 
