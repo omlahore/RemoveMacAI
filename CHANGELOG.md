@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- On macOS 27, System Settings opens on Privacy & Security instead of the Full Disk Access list. The button is now called Open Privacy & Security and tells you to click Full Disk Access there (#133).
+
 ## 1.5.1
 
 - System Settings lists RemoveMacAI's background items under its own name and icon again, not "Om Lahore" with a blank icon (#136).
