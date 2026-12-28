@@ -107,16 +107,10 @@ static void Reset(NSString *service, NSArray<NSString *> *assetSets, void (^comp
                   completion:^(NSError *e) { finish(e); }];
 }
 
-void UAFResetAssetSets(NSArray<NSString *> *assetSets, void (^completion)(NSError *)) {
+void UAFResetAssetSets(NSArray<NSString *> *assetSets, BOOL useFallback, void (^completion)(NSError *)) {
   if (assetSets.count == 0) {
     completion(UAFError(@"refusing to reset an empty list of asset sets"));
     return;
   }
-  Reset(kService, assetSets, ^(NSError *e) {
-    if (UAFRefusedConnection(e)) {
-      Reset(kUserService, assetSets, completion);
-    } else {
-      completion(e);
-    }
-  });
+  Reset(useFallback ? kUserService : kService, assetSets, completion);
 }
