@@ -13,5 +13,5 @@ Fixes go into new releases only, so check that you're on the latest one before r
 The one-line installer downloads the latest release, checks it against the SHA-256 checksum published with that release and stops if they don't match. It runs the binary from a temporary directory and deletes it afterwards. You can read [install.sh](install.sh) before running it, or install with Homebrew instead:
 
 ```sh
-brew install omlahore/tap/removemacai
+brew install --cask removemacai
 ```

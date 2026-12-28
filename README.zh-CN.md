@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.s
 ### 命令行
 
 ```sh
-brew install omlahore/tap/removemacai
+brew install --cask removemacai
 ```
 
 ## 使用
