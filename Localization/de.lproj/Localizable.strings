@@ -639,3 +639,16 @@
 "See Pro Team" = "Pro Team ansehen";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Andere Apps, die Apples Modell auf dem Gerät nutzen, können es danach nicht mehr verwenden. Damit es auf diesem Mac bleibt, behalte eine Funktion, die es braucht, zum Beispiel Schreibwerkzeuge.";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "Alles unten wird ausgeschaltet. Wenn du nur einen Teil ausschalten willst, schalte die Funktionen ein, die du behalten möchtest.";
+"The download didn't finish. Check your connection and try again." = "Der Download wurde nicht abgeschlossen. Prüfe deine Verbindung und versuche es erneut.";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "Der Download hat die Signaturprüfung nicht bestanden, deshalb hat RemoveMacAI ihn gelöscht.";
+"This version needs macOS %@ or later." = "Diese Version benötigt macOS %@ oder neuer.";
+"The app couldn't be replaced. The version you have is still in place." = "Die App konnte nicht ersetzt werden. Deine bisherige Version ist noch vorhanden.";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "Du hast %@. RemoveMacAI lädt die neue Version von GitHub, prüft ihre Signatur, ersetzt diese App und öffnet sich wieder.";
+"Install and Relaunch" = "Installieren und neu starten";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "Du hast %@, installiert mit Homebrew. Führe zum Aktualisieren diesen Befehl im Terminal aus:";
+"Copy Command" = "Befehl kopieren";
+"What's New" = "Neuerungen";
+"Changes are still running. Wait for them to finish, then try again." = "Es laufen noch Änderungen. Warte, bis sie fertig sind, und versuche es dann erneut.";
+"The update wasn't installed." = "Das Update wurde nicht installiert.";
+"Installing RemoveMacAI %@…" = "RemoveMacAI %@ wird installiert …";
+"OK" = "OK";

@@ -9,6 +9,14 @@ enum Updates {
   struct Release {
     let version: String
     let page: URL
+    var zip: URL? = nil
+  }
+
+  static func zip(in assets: Any?) -> URL? {
+    let match = (assets as? [[String: Any]])?.first { $0["name"] as? String == "RemoveMacAI.zip" }
+    guard let link = match?["browser_download_url"] as? String, link.hasPrefix("https://github.com/omlahore/RemoveMacAI/releases/download/")
+    else { return nil }
+    return URL(string: link)
   }
 
   /// The latest release that isn't a beta, or why it couldn't be read.
@@ -27,7 +35,7 @@ enum Updates {
       let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
       guard isVersion(version) else { throw UpdateError.notAVersion(tag) }
       let page = (json["html_url"] as? String).flatMap(URL.init(string:)) ?? releasesPage
-      return .success(Release(version: version, page: page))
+      return .success(Release(version: version, page: page, zip: zip(in: json["assets"])))
     } catch {
       return .failure(error)
     }

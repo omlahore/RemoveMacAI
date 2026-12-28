@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Check for Updates can now install the new version and open it again (#132). It only installs a copy signed by the same developer and notarized by Apple. If you installed the app with Homebrew, it shows the Homebrew command instead.
 - The Apple Intelligence page now says when everything is about to be turned off, and how to turn off only some of it (#145).
 - Stopping the knowledge graph now also stops the process that may be rebuilding it at that moment (#146).
 

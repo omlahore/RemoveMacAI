@@ -639,3 +639,16 @@
 "See Pro Team" = "Ver Pro Team";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Las demás apps que usan el modelo de Apple en el dispositivo no podrán usarlo después. Para dejarlo en este Mac, conserva una función que lo necesite, como Herramientas de escritura.";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "Se desactiva todo lo de abajo. Para desactivar solo una parte, activa las funciones que quieras conservar.";
+"The download didn't finish. Check your connection and try again." = "La descarga no terminó. Comprueba tu conexión e inténtalo de nuevo.";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "La descarga no superó la comprobación de la firma, así que RemoveMacAI la eliminó.";
+"This version needs macOS %@ or later." = "Esta versión necesita macOS %@ o posterior.";
+"The app couldn't be replaced. The version you have is still in place." = "No se pudo reemplazar la app. La versión que tienes sigue en su sitio.";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "Tienes la versión %@. RemoveMacAI descarga la nueva desde GitHub, comprueba su firma, reemplaza esta app y se vuelve a abrir.";
+"Install and Relaunch" = "Instalar y reabrir";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "Tienes la versión %@, instalada con Homebrew. Para actualizarla, ejecuta esto en Terminal:";
+"Copy Command" = "Copiar comando";
+"What's New" = "Novedades";
+"Changes are still running. Wait for them to finish, then try again." = "Todavía hay cambios en curso. Espera a que terminen e inténtalo de nuevo.";
+"The update wasn't installed." = "La actualización no se instaló.";
+"Installing RemoveMacAI %@…" = "Instalando RemoveMacAI %@…";
+"OK" = "Aceptar";

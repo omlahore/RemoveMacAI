@@ -581,6 +581,7 @@ func selfTest() -> Bool {
   check(Updates.isVersion("1.2.0") && Updates.isVersion("1.2.0-beta.1") && !Updates.isVersion("")
     && !Updates.isVersion("latest") && !Updates.isVersion("1.2.") && !Updates.isNewer("", than: "1.2.0"),
     "an update check only accepts version numbers, and an empty one can't crash it")
+  checkUpdater(in: toolFolder, check: check)
   check(Term.pad("abc", 5) == "abc  " && Term.pad("abcdef", 5) == "abcdef ", "columns never run together")
   check(Term.colorEnabled(env: [:], tty: true) && !Term.colorEnabled(env: [:], tty: false),
     "color follows the terminal when neither NO_COLOR nor CLICOLOR_FORCE is set")
@@ -1396,4 +1397,34 @@ func selfTest() -> Bool {
 
   print(failed == 0 ? Term.green("all checks passed") : Term.red("\(failed) failed"))
   return failed == 0
+}
+
+private func checkUpdater(in folder: URL, check: (Bool, String) -> Void) {
+  let files = FileManager.default
+  let root = folder.appendingPathComponent("update")
+  func app(_ name: String, _ version: String) -> URL {
+    let url = root.appendingPathComponent(name)
+    try? files.createDirectory(at: url.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+    (["CFBundleShortVersionString": version] as NSDictionary).write(to: url.appendingPathComponent("Contents/Info.plist"), atomically: true)
+    return url
+  }
+  func version(_ url: URL) -> String? {
+    NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String
+  }
+  let current = app("RemoveMacAI.app", "1.0"), new = app("new.app", "2.0"), old = root.appendingPathComponent("old.app")
+
+  check((try? Updater.check(new, version: "2.0")) == nil, "an update without the developer's signature is refused")
+  check((try? Updater.swap(current, with: root.appendingPathComponent("missing.app"), keeping: old)) == nil
+    && version(current) == "1.0" && !files.fileExists(atPath: old.path), "a failed update puts the old app back")
+  check((try? Updater.swap(current, with: new, keeping: old)) != nil && version(current) == "2.0" && version(old) == "1.0",
+    "an update replaces the app and keeps the old one until it reopens")
+  check(Updater.route(app: current, caskrooms: [], problem: nil) == .install
+    && Updater.route(app: current, caskrooms: [root.path], problem: nil) == .homebrew
+    && Updater.route(app: current, caskrooms: [], problem: "moved") == .download
+    && Updater.route(app: root.appendingPathComponent("removemacai"), caskrooms: [], problem: nil) == .download,
+    "only a copy that can be replaced offers to install the update")
+  let link = "https://github.com/omlahore/RemoveMacAI/releases/download/v2.0/RemoveMacAI.zip"
+  check(Updates.zip(in: [["name": "other.zip", "browser_download_url": link], ["name": "RemoveMacAI.zip", "browser_download_url": link]])?.absoluteString == link
+    && Updates.zip(in: [["name": "RemoveMacAI.zip", "browser_download_url": "https://example.com/RemoveMacAI.zip"]]) == nil && Updates.zip(in: nil) == nil,
+    "an update only downloads the app from this project's releases")
 }

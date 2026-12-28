@@ -639,3 +639,16 @@
 "See Pro Team" = "Pro Team دیکھیں";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "جو دوسری ایپس Apple کا آن ڈیوائس ماڈل استعمال کرتی ہیں، وہ اس کے بعد اسے استعمال نہیں کر سکیں گی۔ اسے اس Mac پر رہنے دینے کے لیے کوئی ایسا فیچر رکھیں جسے اس کی ضرورت ہے، جیسے Writing Tools۔";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "نیچے کی تمام خصوصیات بند ہو جائیں گی۔ صرف کچھ بند کرنے کے لیے، جنہیں رکھنا چاہتے ہیں انہیں آن کریں۔";
+"The download didn't finish. Check your connection and try again." = "ڈاؤن لوڈ مکمل نہیں ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "ڈاؤن لوڈ دستخط کی جانچ میں درست نہیں نکلا، اس لیے RemoveMacAI نے اسے حذف کر دیا۔";
+"This version needs macOS %@ or later." = "اس ورژن کے لیے macOS %@ یا اس کے بعد کا ورژن درکار ہے۔";
+"The app couldn't be replaced. The version you have is still in place." = "ایپ کو تبدیل نہیں کیا جا سکا۔ آپ کا موجودہ ورژن اپنی جگہ پر ہے۔";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "آپ کے پاس %@ ہے۔ RemoveMacAI نیا ورژن GitHub سے ڈاؤن لوڈ کرتا ہے، اس کے دستخط جانچتا ہے، اس ایپ کو تبدیل کرتا ہے اور دوبارہ کھلتا ہے۔";
+"Install and Relaunch" = "انسٹال کریں اور دوبارہ کھولیں";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "آپ کے پاس %@ ہے جو Homebrew سے انسٹال ہوا ہے۔ اپ ڈیٹ کرنے کے لیے Terminal میں یہ چلائیں:";
+"Copy Command" = "کمانڈ کاپی کریں";
+"What's New" = "نیا کیا ہے";
+"Changes are still running. Wait for them to finish, then try again." = "تبدیلیاں ابھی جاری ہیں۔ ان کے مکمل ہونے کا انتظار کریں، پھر دوبارہ کوشش کریں۔";
+"The update wasn't installed." = "اپ ڈیٹ انسٹال نہیں ہوا۔";
+"Installing RemoveMacAI %@…" = "RemoveMacAI %@ انسٹال ہو رہا ہے…";
+"OK" = "ٹھیک ہے";

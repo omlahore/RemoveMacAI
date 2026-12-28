@@ -636,3 +636,16 @@
 "See Pro Team" = "查看 Pro Team";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "其他使用 Apple 设备端模型的 App 之后将无法使用该模型。若要将其留在这台 Mac 上，请保留需要它的功能，例如写作工具。";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "下面的功能会全部关闭。如果只想关闭其中一部分，请打开要保留的功能。";
+"The download didn't finish. Check your connection and try again." = "下载没有完成。请检查网络连接，然后重试。";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "下载的文件没有通过签名检查，RemoveMacAI 已将其删除。";
+"This version needs macOS %@ or later." = "此版本需要 macOS %@ 或更高版本。";
+"The app couldn't be replaced. The version you have is still in place." = "无法替换 App。你现有的版本仍在原处。";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "你的版本是 %@。RemoveMacAI 会从 GitHub 下载新版本，检查其签名，替换此 App 并重新打开。";
+"Install and Relaunch" = "安装并重新打开";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "你的版本是 %@，通过 Homebrew 安装。要更新，请在“终端”中运行：";
+"Copy Command" = "拷贝命令";
+"What's New" = "新功能";
+"Changes are still running. Wait for them to finish, then try again." = "更改仍在进行。请等待完成，然后重试。";
+"The update wasn't installed." = "更新没有安装。";
+"Installing RemoveMacAI %@…" = "正在安装 RemoveMacAI %@…";
+"OK" = "好";

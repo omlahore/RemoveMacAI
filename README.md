@@ -176,7 +176,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a folder that doesn't exist on Apple's own download server, so macOS can't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, and nothing under `/System` is modified. RemoveMacAI has no analytics. It asks GitHub for the latest version number when you choose Check for Updates… or when the optional weekly check runs. It contacts Polar to activate or deactivate a Pro key and to confirm a monthly key. Activation sends the key and this Mac's name to Polar.
+System Integrity Protection stays on, and nothing under `/System` is modified. RemoveMacAI has no analytics. It asks GitHub for the latest version number when you choose Check for Updates… or when the optional weekly check runs. If you then choose Install and Relaunch, it downloads the new version from GitHub. It contacts Polar to activate or deactivate a Pro key and to confirm a monthly key. Activation sends the key and this Mac's name to Polar.
 
 ## What it doesn't do
 

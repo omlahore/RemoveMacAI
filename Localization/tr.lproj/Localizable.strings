@@ -638,3 +638,16 @@
 "See Pro Team" = "Pro Team'e bak";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Apple'ın aygıt üzerindeki modelini kullanan diğer uygulamalar bundan sonra onu kullanamaz. Modeli bu Mac'te bırakmak için Yazma Araçları gibi ona ihtiyaç duyan bir özelliği açık tutun.";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "Aşağıdakilerin hepsi kapatılır. Yalnızca bir kısmını kapatmak için tutmak istediğiniz özellikleri açın.";
+"The download didn't finish. Check your connection and try again." = "İndirme tamamlanmadı. Bağlantınızı denetleyip yeniden deneyin.";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "İndirilen dosya imza denetiminden geçmedi, bu yüzden RemoveMacAI onu sildi.";
+"This version needs macOS %@ or later." = "Bu sürüm için macOS %@ veya sonrası gerekir.";
+"The app couldn't be replaced. The version you have is still in place." = "Uygulama değiştirilemedi. Kullandığınız sürüm yerinde duruyor.";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "Sizde %@ sürümü var. RemoveMacAI yeni sürümü GitHub'dan indirir, imzasını denetler, bu uygulamanın yerine koyar ve yeniden açılır.";
+"Install and Relaunch" = "Yükle ve Yeniden Aç";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "Sizde Homebrew ile yüklenmiş %@ sürümü var. Güncellemek için Terminal'de şunu çalıştırın:";
+"Copy Command" = "Komutu Kopyala";
+"What's New" = "Yenilikler";
+"Changes are still running. Wait for them to finish, then try again." = "Değişiklikler hâlâ sürüyor. Bitmelerini bekleyip yeniden deneyin.";
+"The update wasn't installed." = "Güncelleme yüklenmedi.";
+"Installing RemoveMacAI %@…" = "RemoveMacAI %@ yükleniyor…";
+"OK" = "Tamam";

@@ -94,11 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       let alert = NSAlert()
       switch await Updates.latest() {
       case .success(let release) where Updates.isNewer(release.version, than: appVersion):
-        alert.messageText = String(localized: "RemoveMacAI \(release.version) is available.")
-        alert.informativeText = String(localized: "You have \(appVersion). Download the new version from GitHub and replace this app with it.")
-        alert.addButton(withTitle: String(localized: "Download"))
-        alert.addButton(withTitle: String(localized: "Not Now"))
-        if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(release.page) }
+        offer(release)
         return
       case .success:
         alert.messageText = String(localized: "RemoveMacAI is up to date.")
@@ -109,6 +105,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       }
       alert.runModal()
     }
+  }
+
+  @MainActor private static func offer(_ release: Updates.Release) {
+    let app = Bundle.main.bundleURL
+    let route = release.zip == nil ? .download : Updater.route(app: app)
+    let alert = NSAlert()
+    alert.messageText = String(localized: "RemoveMacAI \(release.version) is available.")
+    switch route {
+    case .install:
+      alert.informativeText = String(localized: "You have \(appVersion). RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again.")
+      alert.addButton(withTitle: String(localized: "Install and Relaunch"))
+    case .homebrew:
+      alert.informativeText = String(localized: "You have \(appVersion), installed with Homebrew. To update it, run this in Terminal:") + "\n\n" + Updater.homebrewCommand
+      alert.addButton(withTitle: String(localized: "Copy Command"))
+    case .download:
+      alert.informativeText = String(localized: "You have \(appVersion). Download the new version from GitHub and replace this app with it.")
+      alert.addButton(withTitle: String(localized: "Download"))
+    }
+    alert.addButton(withTitle: String(localized: "Not Now"))
+    if route != .download { alert.addButton(withTitle: String(localized: "What's New")) }
+    switch (alert.runModal(), route) {
+    case (.alertFirstButtonReturn, .install): install(release, over: app)
+    case (.alertFirstButtonReturn, .homebrew):
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(Updater.homebrewCommand, forType: .string)
+    case (.alertFirstButtonReturn, .download), (.alertThirdButtonReturn, _): NSWorkspace.shared.open(release.page)
+    default: break
+    }
+  }
+
+  @MainActor private static var installing = false
+
+  @MainActor private static func install(_ release: Updates.Release, over app: URL) {
+    guard !installing else { return }
+    guard AppModel.shared?.run?.blocksDismissal != true else {
+      return message(String(localized: "The update wasn't installed."), String(localized: "Changes are still running. Wait for them to finish, then try again."))
+    }
+    installing = true
+    let panel = progressPanel(String(localized: "Installing RemoveMacAI \(release.version)…"))
+    Task { @MainActor in
+      defer { installing = false; panel.close() }
+      do {
+        let staging = try await Updater.install(release, over: app)
+        Updater.reopen(app, deleting: staging)
+        NSApp.terminate(nil)
+      } catch {
+        panel.close()
+        let alert = NSAlert()
+        alert.messageText = String(localized: "The update wasn't installed.")
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Download"))
+        if alert.runModal() == .alertSecondButtonReturn { NSWorkspace.shared.open(release.page) }
+      }
+    }
+  }
+
+  @MainActor private static func progressPanel(_ text: String) -> NSPanel {
+    let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 84), styleMask: [.titled], backing: .buffered, defer: false)
+    panel.isReleasedWhenClosed = false
+    panel.contentView = NSHostingView(rootView: VStack(alignment: .leading, spacing: 10) {
+      Text(verbatim: text)
+      ProgressView().progressViewStyle(.linear)
+    }.padding(20).frame(width: 340).environment(\.layoutDirection, AppStyle.direction))
+    panel.center()
+    panel.makeKeyAndOrderFront(nil)
+    return panel
   }
 
   /// Links the app's binary into /usr/local/bin, so the app from the zip gets

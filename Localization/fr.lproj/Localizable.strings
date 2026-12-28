@@ -639,3 +639,16 @@
 "See Pro Team" = "Voir Pro Team";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Les autres apps qui utilisent le modèle d'Apple sur l'appareil ne pourront plus s'en servir ensuite. Pour le laisser sur ce Mac, gardez une fonction qui en a besoin, comme Outils d'écriture.";
 "Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "Tout ce qui suit sera désactivé. Pour n’en désactiver qu’une partie, activez les fonctionnalités que vous voulez garder.";
+"The download didn't finish. Check your connection and try again." = "Le téléchargement ne s’est pas terminé. Vérifiez votre connexion et réessayez.";
+"The download didn't pass the signature check, so RemoveMacAI deleted it." = "Le téléchargement n’a pas passé la vérification de la signature, RemoveMacAI l’a donc supprimé.";
+"This version needs macOS %@ or later." = "Cette version nécessite macOS %@ ou une version ultérieure.";
+"The app couldn't be replaced. The version you have is still in place." = "L’app n’a pas pu être remplacée. Votre version actuelle est toujours en place.";
+"You have %@. RemoveMacAI downloads the new version from GitHub, checks its signature, replaces this app and opens again." = "Vous avez la version %@. RemoveMacAI télécharge la nouvelle version depuis GitHub, vérifie sa signature, remplace cette app et se rouvre.";
+"Install and Relaunch" = "Installer et relancer";
+"You have %@, installed with Homebrew. To update it, run this in Terminal:" = "Vous avez la version %@, installée avec Homebrew. Pour la mettre à jour, exécutez ceci dans Terminal :";
+"Copy Command" = "Copier la commande";
+"What's New" = "Nouveautés";
+"Changes are still running. Wait for them to finish, then try again." = "Des modifications sont encore en cours. Attendez qu’elles se terminent, puis réessayez.";
+"The update wasn't installed." = "La mise à jour n’a pas été installée.";
+"Installing RemoveMacAI %@…" = "Installation de RemoveMacAI %@…";
+"OK" = "OK";
