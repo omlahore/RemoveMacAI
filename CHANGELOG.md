@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New command: `removemacai scan` shows leftover model files and whether their downloads are blocked. It changes nothing (#143).
+- The app is now available in Traditional Chinese (#135).
 - Check for Updates can now install the new version and open it again (#132). It only installs a copy signed by the same developer and notarized by Apple. If you installed the app with Homebrew, it shows the Homebrew command instead.
 - The app now uses the accent color you chose in System Settings (#144). With Multicolor, it stays rose.
 - The Apple Intelligence page now says when everything is about to be turned off, and how to turn off only some of it (#145).
