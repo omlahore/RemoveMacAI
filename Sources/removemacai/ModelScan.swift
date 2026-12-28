@@ -72,7 +72,7 @@ struct ModelScan {
       guard let present = asset["isPresentOnDevice"] as? Bool else { return nil }
       if !present { continue }
       guard let meta = asset["metadata"] as? [String: Any],
-        let type = Models.assetType(meta), !type.isEmpty, type.rangeOfCharacter(from: .controlCharacters) == nil
+        let type = Models.assetType(meta), type.rangeOfCharacter(from: .controlCharacters) == nil
       else { return nil }
       result[type, default: Assets()].add(meta["com.apple.UnifiedAssetFramework.UnarchivedSize"] ?? meta["_UnarchivedSize"])
     }

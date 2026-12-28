@@ -136,6 +136,17 @@ func selfTest() -> Bool {
         && $0["possibleLeftovers"] is NSNull && $0["subscribers"] is NSNull
         && $0["folder"] as? String == "unknown" } == true,
       "scan JSON preserves unknown inventory, folder and subscription results")
+    for key in ["AssetType", "com.apple.UnifiedAssetFramework.AssetType"] {
+      let blank: [String: Any] = ["SystemAssets": [["isPresentOnDevice": true, "metadata": [key: "   "]]]]
+      let scan = ModelScan(info: blank, folder: { _ in .files }, block: { _ in .absent })
+      let json = try JSONSerialization.jsonObject(with: scan.json()) as? [String: Any]
+      let rows = json?["modelSets"] as? [[String: Any]]
+      check(Models.parseInventory(blank).bytes(for: foundation.assetType) == nil
+        && json?["otherAssetTypes"] is NSNull && rows?.isEmpty == false
+        && rows?.allSatisfy { $0["folder"] as? String == "files" && $0["assetCount"] is NSNull
+          && $0["trackedBytes"] is NSNull && $0["possibleLeftovers"] is NSNull } == true,
+        "a blank \(key) keeps counts unknown and does not flag files as leftovers")
+    }
     var amounts = ModelScan.Assets()
     amounts.add(Int64.max)
     amounts.add(1)
