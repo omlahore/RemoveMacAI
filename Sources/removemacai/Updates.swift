@@ -9,6 +9,14 @@ enum Updates {
   struct Release {
     let version: String
     let page: URL
+    var zip: URL? = nil
+  }
+
+  static func zip(in assets: Any?) -> URL? {
+    let match = (assets as? [[String: Any]])?.first { $0["name"] as? String == "RemoveMacAI.zip" }
+    guard let link = match?["browser_download_url"] as? String, link.hasPrefix("https://github.com/omlahore/RemoveMacAI/releases/download/")
+    else { return nil }
+    return URL(string: link)
   }
 
   /// The latest release that isn't a beta, or why it couldn't be read.
@@ -27,7 +35,7 @@ enum Updates {
       let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
       guard isVersion(version) else { throw UpdateError.notAVersion(tag) }
       let page = (json["html_url"] as? String).flatMap(URL.init(string:)) ?? releasesPage
-      return .success(Release(version: version, page: page))
+      return .success(Release(version: version, page: page, zip: zip(in: json["assets"])))
     } catch {
       return .failure(error)
     }
@@ -39,9 +47,9 @@ enum Updates {
 
     var errorDescription: String? {
       switch self {
-      case .status(403), .status(429): return "GitHub is limiting requests right now. Try again in a while."
-      case .status(let code): return "GitHub answered with HTTP \(code)."
-      case .notAVersion(let tag): return "The latest release is tagged \"\(tag)\", which isn't a version number."
+      case .status(403), .status(429): return String(localized: "GitHub is limiting requests right now. Try again in a while.")
+      case .status(let code): return String(localized: "GitHub answered with HTTP \(code).")
+      case .notAVersion(let tag): return String(localized: "The latest release is tagged \"\(tag)\", which isn't a version number.")
       }
     }
   }
@@ -51,8 +59,10 @@ enum Updates {
   static let label = "io.github.omlahore.removemacai.updates"
   static var weekly: Bool { FileManager.default.fileExists(atPath: Pro.agentPath(label)) }
 
-  static func setWeekly(_ on: Bool) {
-    if on { _ = Pro.install(label, arguments: ["updates"], weekly: true) } else { Pro.remove(label) }
+  static func setWeekly(_ on: Bool) -> String? {
+    let problem = on ? Pro.install(label, arguments: ["updates"], weekly: true) : nil
+    if !on || problem != nil { Pro.remove(label) }
+    return problem
   }
 
   /// Runs every Sunday: says once that a newer version is out.

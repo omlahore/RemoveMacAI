@@ -124,6 +124,10 @@ enum Catalog {
 
   static func feature(_ id: String) -> Feature? { features.first { $0.id == id } }
 
+  static func removesSharedModel(keeping kept: Set<String>) -> Bool {
+    setsToRemove(keeping: kept).contains(foundationModels)
+  }
+
   static func modelSet(_ name: String) -> ModelSet? { modelSets.first { $0.name == name } }
 
   /// The features this macOS has. The rest are hidden rather than offered with

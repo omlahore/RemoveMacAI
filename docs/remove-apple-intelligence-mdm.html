@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Apple Intelligence from managed Macs with Jamf or Intune</title>
+<meta name="description" content="Turn Apple Intelligence off on your company's Macs and delete its models with any MDM. A profile, a script that opens no windows, and the steps for Jamf Pro and Intune.">
+<link rel="canonical" href="https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html">
+<meta property="og:title" content="Remove Apple Intelligence from managed Macs with Jamf or Intune">
+<meta property="og:description" content="Turn Apple Intelligence off on your company's Macs and delete its models with any MDM. A profile, a script that opens no windows, and the steps for Jamf Pro and Intune.">
+<meta property="og:image" content="https://omlahore.github.io/RemoveMacAI/screens/og.png">
+<meta property="og:url" content="https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #fbfbfc; --ink: #0b0b12; --muted: #5d5d68; --line: #e7e7ec; --code: #f2f2f5;
+    --button: #0b0b12; --button-ink: #ffffff; --link: #0a64d6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b10; --ink: #f3f3f6; --muted: #a2a2ad; --line: #23232c; --code: #191921;
+      --button: #f3f3f6; --button-ink: #0b0b12; --link: #5aa9ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  h1, h2 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 { font-size: clamp(34px, 6vw, 52px); margin: 56px 0 20px; }
+  h2 { font-size: 27px; margin: 56px 0 12px; }
+  p, li { text-wrap: pretty; }
+  p { margin: 0 0 16px; }
+  ol, ul { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 8px; }
+  .lede { font-size: 20px; color: var(--muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); }
+  code { font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; }
+  .button { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; background: var(--button); color: var(--button-ink); }
+  .button:hover { text-decoration: none; opacity: 0.92; }
+  footer { margin-top: 88px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .scroll { overflow-x: auto; margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 20px; margin: 32px 0 8px; }
+  .note { font-size: 14px; color: var(--muted); }
+  .price { font-size: 27px; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./"><img src="screens/icon.png" alt="" width="30" height="30">RemoveMacAI</a>
+    <a href="https://github.com/omlahore/RemoveMacAI">GitHub</a>
+  </header>
+  <main>
+    <h1>Remove Apple Intelligence from managed Macs</h1>
+    <p class="lede">A configuration profile turns Apple Intelligence off, but the models that are already on a Mac stay on its disk. This guide does both with your MDM: one profile and one script. Nobody at the Mac has to click anything.</p>
+
+    <h2>What you need</h2>
+    <ul>
+      <li>Macs with Apple silicon on macOS 15.1 or later, enrolled in an MDM. The script skips Intel Macs and older versions of macOS.</li>
+      <li><a href="mdm/RemoveMacAI.mobileconfig" download>RemoveMacAI.mobileconfig</a>, the profile.</li>
+      <li><a href="mdm/removemacai-mdm.sh" download>removemacai-mdm.sh</a>, the script.</li>
+      <li>One Mac to try it on first.</li>
+    </ul>
+
+    <h2>1. Install the profile</h2>
+    <p>The profile locks the Apple Intelligence features off and stops macOS downloading their models. It goes first, because without it macOS can download the models again.</p>
+    <p>This copy turns everything off, Siri included, and was made on macOS 27.3.1. To leave some features on, export your own on a Mac with the newest macOS you manage:</p>
+    <pre><code>removemacai export RemoveMacAI.mobileconfig --keep siri,writing-tools</code></pre>
+    <p><code>removemacai features</code> lists the names. A model stays on the Mac if a feature you keep needs it.</p>
+
+    <h3>Jamf Pro</h3>
+    <ol>
+      <li>Sign the profile with your own certificate. Jamf Pro can leave out settings it doesn't recognize when a profile isn't signed.
+        <pre><code>security cms -S -N "Name of your certificate" -i RemoveMacAI.mobileconfig -o RemoveMacAI-signed.mobileconfig</code></pre></li>
+      <li>In <strong>Computers &gt; Configuration Profiles</strong>, click <strong>Upload</strong> and choose the signed file.</li>
+      <li>Set the scope to your test Mac and save.</li>
+    </ol>
+    <p>Jamf Pro refuses a profile with the same UUID as one it already has. If you export a new version later, give it a new UUID before you sign it:</p>
+    <pre><code>plutil -replace PayloadUUID -string "$(uuidgen)" RemoveMacAI.mobileconfig</code></pre>
+
+    <h3>Intune</h3>
+    <ol>
+      <li>In <strong>Devices &gt; macOS &gt; Configuration</strong>, create a policy from the <strong>Custom</strong> template.</li>
+      <li>Set the deployment channel to <strong>Device channel</strong>. You can't change it after you save.</li>
+      <li>Upload the profile and assign it to a group that holds your test Mac.</li>
+    </ol>
+
+    <h2>2. Run the script</h2>
+    <p>The script downloads the signed <code>removemacai</code> command from GitHub, checks its signature, deletes the models that the profile blocks, and removes the command again. It waits up to 10 minutes for the profile and for someone to log in.</p>
+    <p>Run it as root. Someone has to be logged in at the Mac, because macOS only offers the service that deletes models inside a login session. The script does the handover to that user itself.</p>
+
+    <h3>Jamf Pro</h3>
+    <ol>
+      <li>In <strong>Settings &gt; Computer management &gt; Scripts</strong>, add the script.</li>
+      <li>Create a policy that runs it at recurring check-in, once every week, with the same scope as the profile.</li>
+    </ol>
+
+    <h3>Intune</h3>
+    <ol>
+      <li>In <strong>Devices &gt; macOS</strong>, add a shell script and upload the file.</li>
+      <li>Set <strong>Run script as signed-in user</strong> to <strong>No</strong>.</li>
+      <li>Set the frequency to every week and the number of retries to 3.</li>
+    </ol>
+
+    <h3>Another MDM</h3>
+    <p>Install the profile for the whole device, then run the script as root on a weekly schedule. When there is nothing to delete, it finishes in a few seconds.</p>
+
+    <h2>3. Check the result</h2>
+    <p>The script tells your MDM how it went with its exit code, and writes one line that says why.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Code</th><th>What it means</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>The models are gone, or there was nothing to delete</td><td>Nothing</td></tr>
+        <tr><td>1</td><td>The download or its signature check failed</td><td>Check that the Mac can reach github.com</td></tr>
+        <tr><td>10</td><td>The profile isn't on the Mac yet</td><td>Check the profile's scope, then run it again</td></tr>
+        <tr><td>11</td><td>Nobody was logged in</td><td>It works on the next run with someone logged in</td></tr>
+        <tr><td>12</td><td>Some models are still there</td><td>Restart the Mac, then run it again</td></tr>
+        <tr><td>13</td><td>Apple's asset service didn't answer</td><td>Run it again later</td></tr>
+        <tr><td>14</td><td>This macOS has features the profile doesn't cover</td><td>Export a new profile on that version of macOS</td></tr>
+      </tbody>
+    </table></div>
+    <p>To look at one Mac yourself, run <code>removemacai status</code> on it. System Settings can keep counting the models for a while, because macOS deletes the files on its own schedule.</p>
+
+    <h2>After a macOS update</h2>
+    <p>The profile stays in place. A new version of macOS can bring Apple Intelligence features that the profile doesn't know yet, and the script then exits with code 14. Export a new profile on that version and replace the old one.</p>
+
+    <h2>Undo it</h2>
+    <p>Stop the script, then remove the profile from the Macs. The features unlock, and macOS downloads the models again when someone turns a feature on.</p>
+
+    <h2>What I tested</h2>
+    <p>I ran the script as a root background task on macOS 27.3.1, which is how an MDM runs scripts. I haven't run it through Jamf Pro or Intune yet, so start with one Mac. If something goes wrong, <a href="https://github.com/omlahore/RemoveMacAI/issues">open an issue</a> with the script's output.</p>
+
+    <h2>Pro Team</h2>
+    <p>The profile and the script are free. Some settings can't go in a profile, and a macOS update can reset them. RemoveMacAI Pro puts those back. Pro Team covers up to 10 Macs for $99 a year.</p>
+    <p><a class="button" href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site-mdm">Buy Pro Team</a></p>
+  </main>
+  <footer>RemoveMacAI is open source, and it isn't made by Apple. <a href="https://github.com/omlahore/RemoveMacAI">See the code</a></footer>
+</div>
+</body>
+</html>

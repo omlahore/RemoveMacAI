@@ -21,6 +21,10 @@ enum Profile {
 
   static func downloadKey(_ set: ModelSet) -> String { downloadKeyPrefix + set.assetType }
 
+  static func isDownloadBlock(_ url: String, forced: Bool) -> Bool {
+    forced && (url == blockedURL || url == retriedURL + "removemacai-blocked/")
+  }
+
   /// What the profile contains: Apple Intelligence off except the kept
   /// features (nil leaves Apple Intelligence alone), and the profile tweaks.
   struct Contents: Equatable {
@@ -118,6 +122,13 @@ enum Profile {
     var features: Set<String>? = nil
     /// Made before 1.3.4, with a download block that Software Update retries.
     var retries = false
+    /// Effective managed blocks, including on profiles without a feature list.
+    var blockedModels: Set<String> = []
+
+    var removableModels: [String] {
+      guard on, ai, !stale else { return [] }
+      return Catalog.setsToRemove(keeping: kept).filter { blockedModels.contains($0) }
+    }
 
     /// Made on an older macOS that lacked some of this one's features, so it
     /// leaves them on and has to be installed again.
@@ -127,24 +138,46 @@ enum Profile {
     }
 
     var contents: Contents? { on ? Contents(ai: ai && !stale && !retries ? kept : nil, tweaks: tweaks) : nil }
+
+    /// Matching choices alone cannot confirm that the download blocks took effect.
+    func matches(_ target: Contents) -> Bool {
+      guard contents == target, ai == (target.ai != nil) else { return false }
+      guard let kept = target.ai else { return true }
+      return blockedModels.isSuperset(of: Catalog.setsToRemove(keeping: kept))
+    }
   }
 
   /// Whether our profile is in force, and what it holds.
   static func installed() -> Installed {
     let domain = identifier as CFString
-    CFPreferencesAppSynchronize(domain)
-    guard CFPreferencesAppValueIsForced("installed" as CFString, domain) else { return Installed() }
-    func list(_ key: String) -> Set<String> {
-      let s = CFPreferencesCopyAppValue(key as CFString, domain) as? String ?? ""
+    let markerSynced = CFPreferencesAppSynchronize(domain)
+    guard CFPreferencesAppValueIsForced("installed" as CFString, domain),
+      CFPreferencesCopyAppValue("installed" as CFString, domain) as? Bool == true
+    else { return Installed() }
+    func list(_ key: String) -> Set<String>? {
+      guard let s = CFPreferencesCopyAppValue(key as CFString, domain) as? String else { return nil }
       return Set(s.split(separator: ",").map(String.init))
     }
-    let ai = CFPreferencesCopyAppValue("ai" as CFString, domain) as? Bool ?? true
-    let features = CFPreferencesCopyAppValue("features" as CFString, domain) == nil ? nil : list("features")
-    CFPreferencesAppSynchronize(downloadDomain as CFString)
-    let retries = Catalog.modelSets.contains {
-      (CFPreferencesCopyAppValue(downloadKey($0) as CFString, downloadDomain as CFString) as? String)?.hasPrefix(retriedURL) == true
+    let flag = CFPreferencesCopyAppValue("ai" as CFString, domain)
+    let ai = flag as? Bool ?? (flag == nil)
+    let features = CFPreferencesCopyAppValue("features" as CFString, domain) == nil ? nil : (list("features") ?? [])
+    let kept = list("kept")
+    let downloads = downloadDomain as CFString
+    let downloadsSynced = CFPreferencesAppSynchronize(downloads)
+    // Even the oldest profiles recorded an explicit kept list. Losing that
+    // reading must never grant permission to remove every model.
+    let choicesKnown = markerSynced && downloadsSynced && kept != nil
+      && CFPreferencesAppValueIsForced("kept" as CFString, domain)
+    var result = Installed(on: true, ai: ai, kept: kept ?? [], tweaks: list("tweaks") ?? [], features: features)
+    for set in Catalog.modelSets {
+      let key = downloadKey(set) as CFString
+      guard let url = CFPreferencesCopyAppValue(key, downloads) as? String else { continue }
+      if url.hasPrefix(retriedURL) { result.retries = true }
+      if choicesKnown && isDownloadBlock(url, forced: CFPreferencesAppValueIsForced(key, downloads)) {
+        result.blockedModels.insert(set.name)
+      }
     }
-    return Installed(on: true, ai: ai, kept: list("kept"), tweaks: list("tweaks"), features: features, retries: retries)
+    return result
   }
 
   /// Writes the profile and opens it, so System Settings shows it for approval.
@@ -153,5 +186,5 @@ enum Profile {
     NSWorkspace.shared.open(file)
   }
 
-  static func matches(_ contents: Contents) -> Bool { installed().contents == contents }
+  static func matches(_ contents: Contents) -> Bool { installed().matches(contents) }
 }

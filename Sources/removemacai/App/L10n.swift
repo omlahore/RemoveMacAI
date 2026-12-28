@@ -30,3 +30,14 @@ func localizedMessage(_ s: String) -> String {
   }
   return L(s)
 }
+
+enum StorageSelection {
+  static func summary(_ items: [StorageItem]) -> String {
+    let files = items.filter { $0.kind != .snapshots }
+    let count = items.filter { $0.kind == .snapshots }.reduce(0) { $0 + $1.count }
+    var parts: [String] = []
+    if !files.isEmpty { parts.append(UISize.of(files.reduce(0) { $0 + $1.bytes })) }
+    if count > 0 { parts.append(count == 1 ? L("1 snapshot") : String(localized: "\(count) snapshots")) }
+    return parts.joined(separator: ", ")
+  }
+}

@@ -13,7 +13,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens, and every change can be undone.
+Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens. Settings can be restored. Storage cleanup deletes snapshots and unavailable simulators right away.
 
 <p align="center">
   <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="Download for Mac" width="236" height="56"></a>
@@ -44,7 +44,7 @@ removemacai pro watch on
 removemacai pro clean on
 ```
 
-The key is checked with Polar once, when you activate it. A monthly key also asks you to press Confirm once a month, which checks it again. Apart from that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
+Activating a key sends the key and this Mac's name to Polar. A monthly key asks you to press Confirm once a month, which checks it again online. `removemacai pro deactivate` also needs the internet to free the activation for another Mac. The app keeps the activation's id in your login keychain, so reinstalling on the same Mac doesn't use another one. You can also remove old activations on [Polar](https://polar.sh/removemacai/portal). Pro's other features work offline.
 
 ## Install
 
@@ -56,9 +56,17 @@ Open Terminal (Applications > Utilities), paste this line and press Return:
 curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app
 ```
 
-It downloads the latest release, checks its SHA-256 checksum, puts RemoveMacAI in Applications and opens it.
+It downloads the latest release, checks its SHA-256 checksum and code signature, puts RemoveMacAI in Applications and opens it. Set `REMOVEMACAI_DEST` to install in another folder. Set `REMOVEMACAI_URL` to use another release folder, including a `file://` URL.
 
-To download it yourself instead, get `RemoveMacAI.zip` from the [latest release](https://github.com/omlahore/RemoveMacAI/releases/latest), unzip it and drag RemoveMacAI to Applications. The app is not notarized, so the first time you open it macOS says it can't verify it. Open System Settings > Privacy & Security, scroll down and click Open Anyway.
+To download it yourself instead, get `RemoveMacAI.zip` from the [latest release](https://github.com/omlahore/RemoveMacAI/releases/latest), unzip it and drag RemoveMacAI to Applications. Apple has notarized the app, so macOS opens it after you click Open once.
+
+With Homebrew:
+
+```sh
+brew install --cask removemacai
+```
+
+The cask also gives you the `removemacai` command.
 
 ### The command line
 
@@ -69,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.s
 This runs the command-line version from a temporary folder and installs nothing. With Homebrew:
 
 ```sh
-brew install omlahore/tap/removemacai
+brew install --cask removemacai
 ```
 
 The app and the command line are the same program and share the same undo history. If you installed the app from the zip, choose RemoveMacAI > Install Command Line Tool… to get the `removemacai` command too.
@@ -88,7 +96,7 @@ The app opens on Apple Intelligence alone. **Show More Tools** in the sidebar br
 | Section | What you can turn off or change |
 |---|---|
 | Apple Intelligence | Siri, Writing Tools, Genmoji, Image Playground, ChatGPT, summaries in Mail, Messages, Safari, Notes and notifications, inline predictions, Spatial Photos, Photos Clean Up, Xcode predictive completion. The models are deleted and blocked from downloading again. Keep any feature you use. |
-| Privacy | Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up suggestions, Safari search suggestions, Game Center, the personal knowledge graph |
+| Privacy | Mac Analytics, personalized ads, Improve Siri and Dictation, Improve Search, Spotlight internet results, Look Up suggestions, Safari search suggestions, Game Center. Viewing the personal knowledge graph count is free. Stopping the graph needs Pro. |
 | Annoyances | Clicking the wallpaper hiding every window, desktop widgets, the media keys, all Music launches (including AirPods; opt-in), iPhone Mirroring |
 | Apple apps | Apple Music in the Music app, the Book Store, unused Apple apps in the Dock |
 | Finder | File extensions, hidden files, the path and status bars, folders first, searching the current folder, the extension warning, `.DS_Store` files on network drives, emptying the Trash after 30 days, saving to your Mac instead of iCloud, the Library folder |
@@ -121,6 +129,7 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 | `removemacai background` | List other apps' background items; `off` or `on` with their labels |
 | `removemacai clean` | Show the space you can get back; name items to move them to the Trash |
 | `removemacai export <file>` | Write the configuration profile for an MDM |
+| `removemacai fleet` | Delete the models the profile blocks, from an MDM script |
 | `removemacai export <file> --for iphone\|ipad` | Write an iPhone or iPad profile |
 | `removemacai revert` | Undo everything RemoveMacAI changed |
 | `removemacai app` | Open the app |
@@ -147,6 +156,8 @@ removemacai export Privacy.mobileconfig --no-ai analytics personalized-ads spotl
 
 It holds the Apple Intelligence restrictions, the download block for removed models and the locked tweaks. Per-user tweaks such as Finder and Dock settings aren't in the profile; `removemacai apply` sets those on each Mac. `removemacai tweaks --json` reports the state of every tweak for compliance scripts.
 
+The profile turns features off and blocks the downloads, but models that are already on a Mac stay there. To delete them, run [removemacai-mdm.sh](docs/mdm/removemacai-mdm.sh) as root from your MDM. It opens no windows. The [guide for Mac admins](https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html) has the steps for Jamf Pro and Intune.
+
 ## iPhone and iPad
 
 `export --for iphone` or `export --for ipad` writes a profile for that device:
@@ -165,7 +176,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a folder that doesn't exist on Apple's own download server, so macOS can't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… or turn on the weekly check in the app, and to Polar when you activate a Pro key or confirm a monthly one.
+System Integrity Protection stays on, and nothing under `/System` is modified. RemoveMacAI has no analytics. It asks GitHub for the latest version number when you choose Check for Updates… or when the optional weekly check runs. If you then choose Install and Relaunch, it downloads the new version from GitHub. It contacts Polar to activate or deactivate a Pro key and to confirm a monthly key. Activation sends the key and this Mac's name to Polar.
 
 ## What it doesn't do
 
@@ -196,22 +207,22 @@ Reports so far point at two settings. In macOS 27 the Spotlight window runs as a
 In macOS 27 the Spotlight window runs as a process named Siri. Some system services also stay loaded; they are protected by System Integrity Protection.
 
 **What stops working when Apple Intelligence is off?**
-The features listed above, apps that use Apple's on-device models (the Foundation Models framework and the Use Model action in Shortcuts), Visual Intelligence and natural-language editing in Calendar.
+The features listed above, apps that use Apple's on-device models (the Foundation Models framework and the Use Model action in Shortcuts), Visual Intelligence and natural-language editing in Calendar. To leave the model for other apps, keep a feature that needs it, such as Writing Tools: `removemacai off --keep writing-tools`. That also keeps its files on your Mac.
 
 ## Requirements
 
-Apple silicon.
+macOS 15.1 or later on Apple silicon.
 
 | macOS | Status |
 |---|---|
 | 27 | Supported, tested on 27.0. On 27.0.1, use 0.2.3 or later. |
 | 26 | Runs since 1.1.0. Most of the testing has been on 27. |
-| 15.1 and later (Sequoia) | In testing, use [1.2.0-beta.1](https://github.com/omlahore/RemoveMacAI/releases/tag/v1.2.0-beta.1). Spatial Photos isn't on 15, so it's left out there. |
+| 15.1 and later (Sequoia) | Supported since 1.2.0. Spatial Photos isn't on 15, so it's left out there. |
 | 15.0 and earlier | Not supported, Apple Intelligence starts in 15.1 |
 
 ## Uninstall
 
-Run `removemacai revert` or click Undo Everything in the app, then delete the app or run `brew uninstall removemacai`.
+Run `removemacai revert` or click Undo Everything in the app, then delete the app or run `brew uninstall removemacai`. If you have Pro and won't use it on this Mac again, run `removemacai pro deactivate` first.
 
 ## Acknowledgements
 

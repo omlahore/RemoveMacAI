@@ -28,6 +28,8 @@ let usage = """
                                           write the profile for an MDM
         --for iphone|ipad                 write an iPhone (ios) or iPad (ipados) profile instead.
                                           It turns Apple Intelligence off. Models stay on the device.
+    removemacai fleet [--wait 10]         delete the models the profile blocks, from an MDM script.
+                                          It opens no windows and asks nothing
 
     removemacai revert          undo everything RemoveMacAI changed
     removemacai app             open the RemoveMacAI app
@@ -62,7 +64,7 @@ func unknownOption(in args: [String]) -> String? {
 }
 let knownCommands = [
   "status", "off", "on", "revert", "features", "tweaks", "apply", "undo",
-  "background", "clean", "export", "pro", "selftest", "app", "help", "version",
+  "background", "clean", "export", "fleet", "pro", "selftest", "app", "help", "version",
 ]
 func commandDistance(_ a: String, _ b: String) -> Int {
   let a = Array(a), b = Array(b)
@@ -118,7 +120,6 @@ if args.isEmpty && Bundle.main.bundleURL.pathExtension == "app" || args.first ==
 }
 
 guard args.first == "selftest" || supportedOS else { Term.fail("RemoveMacAI needs macOS 15.1 or newer") }
-if args.first != "selftest" { Pro.repairAgents() }
 
 switch args.first {
 case "status":
@@ -135,7 +136,7 @@ case "off", nil:
 case "revert":
   args.removeFirst()
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }
-  Commands.revert()
+  exit(Commands.revert() ? 0 : 1)
 case "on":
   args.removeFirst()
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }
@@ -182,6 +183,12 @@ case "export":
   if let bad = unknownOption(in: args) { Term.fail("unknown option \(bad)") }
   guard let path = args.first else { Term.fail("name the file to write, for example: removemacai export RemoveMacAI.mobileconfig") }
   TweakCommands.export(path: path, ids: Array(args.dropFirst()), preset: preset, keepAI: keep, noAI: noAI, device: device)
+case "fleet":
+  args.removeFirst()
+  let minutes = option("--wait").map { Double($0) ?? -1 } ?? Fleet.defaultWait
+  guard minutes >= 0, minutes <= 60 else { Term.fail("--wait needs a number of minutes from 0 to 60") }
+  if let extra = args.first { Term.fail("unexpected argument \(extra)") }
+  exit(Fleet.run(waitMinutes: minutes))
 case "updates":
   Updates.weeklyCheck()
 

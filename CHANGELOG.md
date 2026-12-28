@@ -1,7 +1,61 @@
 # Changelog
 
+## Unreleased
+
+- Check for Updates can now install the new version and open it again (#132). It only installs a copy signed by the same developer and notarized by Apple. If you installed the app with Homebrew, it shows the Homebrew command instead.
+- The app now uses the accent color you chose in System Settings (#144). With Multicolor, it stays rose.
+- The Apple Intelligence page now says when everything is about to be turned off, and how to turn off only some of it (#145).
+- Stopping the knowledge graph now also stops the process that may be rebuilding it at that moment (#146).
+
+## 1.6.0
+
+- New command for managed Macs: `removemacai fleet`. An MDM runs it as root, and it deletes the Apple Intelligence models that the profile blocks. It opens no windows and asks nothing, and its exit code tells the MDM what happened. Someone has to be logged in at the Mac, because macOS only deletes models while someone is.
+- [A guide for Mac admins](https://omlahore.github.io/RemoveMacAI/remove-apple-intelligence-mdm.html) with a script and a profile for Jamf Pro, Intune and other MDMs.
+
+## 1.5.3
+
+- Reinstalling RemoveMacAI on the same Mac no longer uses up another Pro activation. Open this version once before you uninstall, so it can save the one you have (#147).
+- If a Pro key has no activations left, the app says so and links to the page on Polar where you can remove old ones (#147).
+- Before you turn Apple Intelligence off, the app and `removemacai off` tell you that other apps lose Apple's on-device model too, and how to keep it (#145).
+- The text under the Siri switch was wrong. If you keep Siri, Apple's large on-device model stays on your Mac too, and the app now says that.
+
+## 1.5.2
+
+- On macOS 27, System Settings opens on Privacy & Security instead of the Full Disk Access list. The button is now called Open Privacy & Security and tells you to click Full Disk Access there (#133).
+
+## 1.5.1
+
+- System Settings lists RemoveMacAI's background items under its own name and icon again, not "Om Lahore" with a blank icon (#136).
+- `removemacai status` says counting the knowledge graph is free and stopping it is part of Pro (#133).
+- The Full Disk Access button opens the right page in System Settings on macOS 27.
+
+## 1.5.0
+
+- The whole app has a new design, in light and dark.
+- Overview shows how many conversations macOS has logged and which apps they came from. Bigger blocks mean more conversations.
+- The knowledge graph has its own page in the sidebar.
+- If RemoveMacAI can't read part of the knowledge graph, it says so.
+- You can cancel while RemoveMacAI is making changes. It finishes the step it's on first.
+- The first screen is shorter. It says Apple Intelligence is on and has one button to turn it off.
+- RemoveMacAI Pro shows the prices next to the Buy button.
+- Checking your settings and scanning storage now happen in the background, so the window doesn't freeze.
+- New for companies: a [monthly check of up to 25 Macs](https://omlahore.github.io/RemoveMacAI/teams.html).
+
+## 1.4.2
+
+- If a setting can't be put back, Undo now keeps it in the list so you can try again.
+- A change that failed or that you cancelled no longer shows up in Undo.
+- RemoveMacAI won't change anything if it can't save its undo history first.
+- If Pro can't put a setting back after a macOS update, it tries again at the next login.
+- The installer checks the new app before it replaces the old one, and keeps the old one if something goes wrong.
+- Storage only counts what it really moved to the Trash.
+- If your Pro subscription is paused, the app now shows a button to confirm it instead of asking you to buy it again.
+- The knowledge graph numbers update when you come back to the app.
+- Error messages about updates are now translated.
+
 ## 1.4.1
 
+- RemoveMacAI is now signed with an Apple Developer ID and notarized by Apple, so macOS doesn't stop you the first time you open it. If you're updating, macOS may ask for Full Disk Access one more time.
 - On the Apple Intelligence page, a warning shows when half or more of the features are switched on under "Keep anything you use". A switch that's on there keeps the feature, which is the opposite of the rest of the app (#127).
 
 ## 1.4.0
