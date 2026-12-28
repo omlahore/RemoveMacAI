@@ -1309,6 +1309,55 @@ func selfTest() -> Bool {
   check(Pro.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
 
   do {
+    let real = SavedProfile.path
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)").path
+    defer {
+      try? FileManager.default.removeItem(atPath: root)
+      SavedProfile.path = real
+    }
+    try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+    SavedProfile.path = root + "/portrait.db"
+    check(SavedProfile.read().status == .missing, "a Mac without the suggestions file isn't shown as having nothing saved")
+    FileManager.default.createFile(atPath: SavedProfile.path, contents: Data("not a database, only some text".utf8))
+    check(SavedProfile.read().status == .failed, "an unreadable suggestions file gives no counts")
+    try? FileManager.default.removeItem(atPath: SavedProfile.path)
+    FileManager.default.createFile(atPath: SavedProfile.path, contents: nil)
+    do {
+      let db = try KnowledgeGraph.Database(SavedProfile.path, write: true)
+      try db.run("""
+        PRAGMA journal_mode = WAL;
+        CREATE TABLE sources (id INTEGER PRIMARY KEY, bundle_id TEXT);
+        CREATE TABLE ne_records (name TEXT, lc_name TEXT, source_id INTEGER);
+        CREATE TABLE tp_records (topic_id TEXT, source_id INTEGER);
+        CREATE TABLE loc_records (cll_latitude_degrees REAL, cll_longitude_degrees REAL, clp_name TEXT, clp_locality TEXT, uuid BLOB, source_id INTEGER);
+        """)
+      check(SavedProfile.read().status == .empty, "an empty suggestions file is reported as empty")
+      try db.run("""
+        INSERT INTO sources VALUES (1,'sample.mail'),(2,'sample.mail'),(3,'sample.notes'),(4,''),(5,'sample.unused');
+        INSERT INTO ne_records VALUES ('Asha','asha',1),('Asha','asha',1),('ASHA','asha',2),('Ravi','ravi',3);
+        INSERT INTO tp_records VALUES ('Q1',1),('Q1',2),('Q2',4);
+        INSERT INTO loc_records VALUES (19.1,72.9,'Home',NULL,x'01',1),(19.1,72.9,'Home',NULL,x'02',3),(NULL,NULL,NULL,NULL,x'03',9),
+          (NULL,NULL,'Central','Pune',x'04',1),(NULL,NULL,'Central','Delhi',x'05',1),(NULL,NULL,'','Delhi',x'06',1),(NULL,NULL,'','',x'07',1);
+        """)
+      let report = SavedProfile.read()
+      check(report.status == .counted && report.names == 2 && report.topics == 2 && report.places == 6,
+        "repeated records of a name, topic or place count once")
+      check(report.items == 5 && report.apps.map(\.count) == [2, 1] && report.apps.first?.name == "mail",
+        "each item counts once for its app, and unused or unnamed sources aren't given to one")
+      check(report.topNames.map(\.name) == ["ASHA", "Ravi"] && report.topNames.map(\.count) == [2, 1],
+        "names are ranked by the items they came from, not by repeated records")
+      try db.run("ALTER TABLE loc_records RENAME TO moved")
+      let partial = SavedProfile.read()
+      check(partial.status == .partial && partial.unknown == [.places, .apps] && partial.names == 2 && partial.items == 0,
+        "a table macOS moved is unknown, never zero, and the other counts stay")
+      if getuid() != 0 {
+        chmod(SavedProfile.path, 0)
+        check(SavedProfile.read().status == .denied, "a file macOS won't open is reported as denied")
+      }
+    } catch { check(false, "the suggestions file self-test ran: \(error)") }
+  }
+
+  do {
     let real = (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService, Engine.folder, Pro.pause)
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)").path
     defer {

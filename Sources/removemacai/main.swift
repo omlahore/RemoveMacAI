@@ -9,6 +9,8 @@ let usage = """
     removemacai                 show what is on, then turn it off (asks first)
     removemacai status          show what is on and how much space the models take
     removemacai scan [--json]   inspect model files, download blocks and subscribers
+    removemacai saved [--names]
+                                count the names, topics and places macOS saved about you
     removemacai off [options]   turn it off without the overview
         --keep a,b              leave these features on (names: removemacai features)
         --dry-run               show what would change, change nothing
@@ -64,7 +66,7 @@ func unknownOption(in args: [String]) -> String? {
   args.first(where: { $0.hasPrefix("-") })
 }
 let knownCommands = [
-  "status", "scan", "off", "on", "revert", "features", "tweaks", "apply", "undo",
+  "status", "scan", "saved", "off", "on", "revert", "features", "tweaks", "apply", "undo",
   "background", "clean", "export", "fleet", "pro", "selftest", "app", "help", "version",
 ]
 func commandDistance(_ a: String, _ b: String) -> Int {
@@ -132,6 +134,11 @@ case "scan":
   let json = flag("--json")
   if let extra = args.first { Term.fail("unexpected argument \(extra)") }
   Commands.scan(json: json)
+case "saved":
+  args.removeFirst()
+  let names = flag("--names")
+  if let extra = args.first { Term.fail("unexpected argument \(extra)") }
+  exit(Commands.saved(names: names) ? 0 : 1)
 case "off", nil:
   if !args.isEmpty { args.removeFirst() }
   let keep = Set((option("--keep") ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })

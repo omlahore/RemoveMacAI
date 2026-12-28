@@ -7,6 +7,10 @@ enum Snapshots {
   static let graph = KnowledgeGraph.Scan(people: 240, interactions: 4_800, facts: 1_120,
     apps: [("Messages", 3_200), ("Mail", 960), ("FaceTime", 480)])
 
+  static let saved = SavedProfile.Report(status: .counted, names: 1_240, topics: 310, places: 24, items: 2_600,
+    apps: [("Mail", 1_700), ("Safari", 520), ("Messages", 260)],
+    topNames: [("Sample Person", 64), ("Example Company", 41), ("Sample City", 23)])
+
   static func seed(_ model: AppModel) {
     model.showingWelcome = false
     model.reviewing = false
@@ -16,6 +20,7 @@ enum Snapshots {
     model.sampleUpdatesAsked = true
     model.samplePro = Pro.State()
     model.sampleGraph = .init(status: .counted, scan: graph)
+    model.sampleSaved = saved
     model.snapshot = Snapshot(profile: .init(on: true, ai: true, features: Set(Catalog.availableFeatures.map(\.id))),
                               disabledServices: [], dockApps: [], knowledgeGraph: .notApplied)
     model.states = Dictionary(uniqueKeysWithValues: Tweaks.all.map { ($0.id, TweakState.notApplied) })
@@ -88,7 +93,7 @@ enum Snapshots {
       window.makeKeyAndOrderFront(nil)
       NSApp.activate(ignoringOtherApps: true)
       seed(model)
-      let pages: [(String, Page)] = [("overview", .overview), ("graph", .graph), ("intelligence", .intelligence)]
+      let pages: [(String, Page)] = [("overview", .overview), ("graph", .graph), ("saved", .saved), ("intelligence", .intelligence)]
         + TweakGroup.allCases.map { ($0.rawValue, .group($0)) }
         + [("background", .background), ("storage", .storage), ("undo", .changes), ("pro", .pro)]
       for (name, page) in pages {
@@ -104,6 +109,15 @@ enum Snapshots {
                                   unknown: status == .partial ? ["facts"] : [])
         if status == .stopped { model.samplePro?.key = "sample" }
         await save("graph-\(status)", window, dir)
+      }
+      for status in [SavedProfile.Status.loading, .denied, .missing, .failed, .partial, .empty] {
+        seed(model)
+        model.page = .saved
+        var report = status == .partial ? saved : .init(status: status)
+        report.status = status
+        if status == .partial { report.unknown = [.places, .apps] }
+        model.sampleSaved = report
+        await save("saved-\(status)", window, dir)
       }
       for count in [50, 200_000] {
         for sources in 0...4 {

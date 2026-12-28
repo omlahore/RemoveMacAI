@@ -22,12 +22,13 @@ function __removemacai_using
     contains -- "$words[2]" $argv
 end
 
-set -l commands status scan off on features tweaks apply undo background clean export fleet revert app
+set -l commands status scan saved off on features tweaks apply undo background clean export fleet revert app
 set -l top "not __fish_seen_subcommand_from $commands"
 
 complete -c removemacai -f
 complete -c removemacai -n $top -a status -d 'Show what is on and how much space the models take'
 complete -c removemacai -n $top -a scan -d 'Inspect model files, download blocks and subscribers'
+complete -c removemacai -n $top -a saved -d 'Count what macOS saved about you'
 complete -c removemacai -n $top -a off -d 'Turn Apple Intelligence off'
 complete -c removemacai -n $top -a on -d 'Turn Apple Intelligence back on, keep the other tweaks'
 complete -c removemacai -n $top -a features -d 'List the feature names'
@@ -49,6 +50,7 @@ complete -c removemacai -n '__removemacai_using off apply undo clean' -l dry-run
     -d 'Show what would change, change nothing'
 complete -c removemacai -n '__removemacai_using off apply undo background clean' -l yes -d 'Do not ask'
 complete -c removemacai -n '__removemacai_using scan features tweaks' -l json -d 'Print JSON for scripts'
+complete -c removemacai -n '__removemacai_using saved' -l names -d 'List the names saved most often'
 complete -c removemacai -n '__removemacai_using fleet' -l wait -x -d 'Minutes to wait for the profile and a login'
 complete -c removemacai -n '__removemacai_using export' -l no-ai -d 'Leave Apple Intelligence out'
 complete -c removemacai -n '__removemacai_using apply undo' -a '(__removemacai_tweaks)'

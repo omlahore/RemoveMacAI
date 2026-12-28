@@ -49,6 +49,7 @@ struct DetailView: View {
     switch page {
     case .overview: OverviewView()
     case .graph: KnowledgeGraphView()
+    case .saved: SavedProfileView()
     case .intelligence: IntelligenceView()
     case .group(let group): TweakGroupView(group: group)
     case .background: BackgroundView()
@@ -69,6 +70,7 @@ struct Sidebar: View {
     List(selection: $model.page) {
       row(.overview)
       row(.graph)
+      row(.saved)
       if model.showMoreTools {
         Section("Turn Off") {
           row(.intelligence, badge: model.aiPending ? Text("1") : nil)

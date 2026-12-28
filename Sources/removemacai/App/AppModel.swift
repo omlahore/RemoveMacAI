@@ -3,12 +3,13 @@ import Observation
 import SwiftUI
 
 enum Page: Hashable {
-  case overview, graph, intelligence, group(TweakGroup), background, storage, changes, pro
+  case overview, graph, saved, intelligence, group(TweakGroup), background, storage, changes, pro
 
   var title: String {
     switch self {
     case .overview: return "Overview"
     case .graph: return "Knowledge Graph"
+    case .saved: return "Saved About You"
     case .intelligence: return "Apple Intelligence"
     case .group(let g): return g.title
     case .background: return "Background Items"
@@ -22,6 +23,7 @@ enum Page: Hashable {
     switch self {
     case .overview: return "gauge.with.dots.needle.33percent"
     case .graph: return "rectangle.stack"
+    case .saved: return "person.text.rectangle"
     case .intelligence: return "apple.intelligence"
     case .group(let g): return g.symbol
     case .background: return "gearshape.2"
@@ -48,6 +50,8 @@ enum RunState: Equatable {
 final class AppModel {
   var page: Page? = .overview
   var sampleGraph: GraphInfo?
+  var sampleSaved: SavedProfile.Report? { didSet { sampleSavedID += 1 } }
+  private(set) var sampleSavedID = 0
   var samplePro: Pro.State?
   var sampleUpdatesAsked = true
   var cachedPro = Pro.State()
@@ -119,7 +123,7 @@ final class AppModel {
   func setMoreTools(_ on: Bool) {
     showMoreTools = on
     if !SampleMode.active { UserDefaults.standard.set(on, forKey: Self.moreToolsKey) }
-    if !on, let page, page != .overview, page != .graph, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
+    if !on, let page, page != .overview, page != .graph, page != .saved, page != .intelligence, page != .changes, page != .pro { self.page = .overview }
   }
 
   private var weeklyUpdatesEnabled = SampleMode.active ? false : Updates.weekly

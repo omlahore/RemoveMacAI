@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New page: Saved About You counts the names, topics and places macOS picked out of your apps for suggestions, and shows which apps they came from. Names stay hidden until you click Show Names. It is free, changes nothing and sends nothing. In Terminal: `removemacai saved`.
+
 ## 1.7.0
 
 - Check for Updates can now install the new version and open it again (#132). It only installs a copy signed by the same developer and notarized by Apple. If you installed the app with Homebrew, it shows the Homebrew command instead. To get 1.7.0 itself, you still have to download it by hand once.

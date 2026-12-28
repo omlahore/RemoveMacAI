@@ -26,6 +26,7 @@ _removemacai() {
   commands=(
     'status:show what is on and how much space the models take'
     'scan:inspect model files, download blocks and subscribers'
+    'saved:count what macOS saved about you'
     'off:turn Apple Intelligence off'
     'on:turn Apple Intelligence back on, keep the other tweaks'
     'features:list the feature names'
@@ -51,6 +52,7 @@ _removemacai() {
   case $words[1] in
     off) _arguments $keep $dry $yes ;;
     fleet) _arguments '--wait[minutes to wait for the profile and a login]:minutes:' ;;
+    saved) _arguments '--names[list the names saved most often]' ;;
     scan|features) _arguments '--json[print JSON for scripts]' ;;
     tweaks) _arguments '--json[print JSON for scripts]' ;;
     apply) _arguments $preset $dry $yes '*:tweak:_removemacai_tweaks' ;;

@@ -317,14 +317,7 @@ struct KnowledgeGraphView: View {
     case .denied:
       Text("Apple calls it the knowledge graph. macOS fills it from your messages, calls and photos, even with Apple Intelligence turned off, and System Settings has nothing that stops it.")
         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-      Label("To count it, RemoveMacAI needs Full Disk Access", systemImage: "lock.doc").font(.headline)
-      Divider()
-      VStack(alignment: .leading, spacing: 22) {
-        step(1, "Open Privacy & Security.")
-        step(2, "Click Full Disk Access, then turn on RemoveMacAI.")
-        step(3, "If macOS asks, choose Quit & Reopen, then come back here.")
-      }
-      Divider()
+      FullDiskAccessSteps()
       Text("Full Disk Access can allow access to all your files. This count reads only the graph's files. You can revoke access in System Settings.")
         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
       Text("Free. The count never leaves your Mac.").font(.caption).foregroundStyle(.secondary)
@@ -337,6 +330,19 @@ struct KnowledgeGraphView: View {
       Label("The graph could not be read. No counts are available.", systemImage: "exclamationmark.triangle")
       FullDiskAccessButton()
     }
+  }
+}
+
+struct FullDiskAccessSteps: View {
+  var body: some View {
+    Label("To count it, RemoveMacAI needs Full Disk Access", systemImage: "lock.doc").font(.headline)
+    Divider()
+    VStack(alignment: .leading, spacing: 22) {
+      step(1, "Open Privacy & Security.")
+      step(2, "Click Full Disk Access, then turn on RemoveMacAI.")
+      step(3, "If macOS asks, choose Quit & Reopen, then come back here.")
+    }
+    Divider()
   }
 
   func step(_ number: Int, _ title: LocalizedStringKey) -> some View {

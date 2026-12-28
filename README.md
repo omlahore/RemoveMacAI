@@ -120,6 +120,7 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 |---|---|
 | `removemacai` | Show the state of Apple Intelligence, then turn it off |
 | `removemacai status` | Show each Apple Intelligence feature and the size of its models |
+| `removemacai saved [--names]` | Count the names, topics and places macOS saved about you for suggestions, and the apps they came from. Reads only |
 | `removemacai scan [--json]` | Inspect model files, download blocks and subscribers without changing anything |
 | `removemacai off --keep <features>` | Turn Apple Intelligence off but leave the listed features on |
 | `removemacai on` | Turn Apple Intelligence back on and keep the other changes |
