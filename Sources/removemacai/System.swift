@@ -33,6 +33,11 @@ enum Models {
     func reportsPresent(_ type: String) -> Bool { sizes[type] != nil }
   }
 
+  /// macOS leaves AssetType out of some records and gives only the longer key.
+  static func assetType(_ metadata: [String: Any]) -> String? {
+    (metadata["AssetType"] ?? metadata["com.apple.UnifiedAssetFramework.AssetType"]) as? String
+  }
+
   /// A bad presence flag affects only its own type. If a possibly present
   /// record has no type, it could belong to any set. Keep positive evidence
   /// of presence in either case, without reporting partial totals.
@@ -44,7 +49,7 @@ enum Models {
       let present = asset?["isPresentOnDevice"] as? Bool
       if present == false { continue }
       guard let meta = asset?["metadata"] as? [String: Any],
-        let type = meta["AssetType"] as? String, !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let type = assetType(meta), !type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       else { result.unidentified = true; continue }
       guard present == true else { result.unknownTypes.insert(type); continue }
       let size = meta["com.apple.UnifiedAssetFramework.UnarchivedSize"] ?? meta["_UnarchivedSize"]

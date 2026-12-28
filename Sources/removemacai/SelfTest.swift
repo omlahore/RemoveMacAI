@@ -239,6 +239,10 @@ func selfTest() -> Bool {
   let absent: [String: Any] = ["isPresentOnDevice": false, "metadata": ["AssetType": "a"]]
   check(Models.parseInventory(["SystemAssets": [absent]]).bytes(for: "a") == 0,
     "a readable inventory with no assets present gives a known zero")
+  let longKey = Models.parseInventory(["SystemAssets": [absent, ["isPresentOnDevice": true,
+    "metadata": ["com.apple.UnifiedAssetFramework.AssetType": "b", "com.apple.UnifiedAssetFramework.UnarchivedSize": "7"]]]])
+  check(longKey.bytes(for: "a") == 0 && longKey.bytes(for: "b") == 7,
+    "an asset that names its type only under the longer key keeps every size known")
   let badInventories: [(String, [String: Any])] = [
     ("missing list", [:]),
     ("empty system list", ["SystemAssets": []]),
