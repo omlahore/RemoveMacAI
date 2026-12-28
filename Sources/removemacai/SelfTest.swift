@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import UAF
 
@@ -582,6 +583,14 @@ func selfTest() -> Bool {
     && !Updates.isVersion("latest") && !Updates.isVersion("1.2.") && !Updates.isNewer("", than: "1.2.0"),
     "an update check only accepts version numbers, and an empty one can't crash it")
   checkUpdater(in: toolFolder, check: check)
+  let accents: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .systemPink, .systemGray]
+  check(accents.allSatisfy { color in
+    [true, false].allSatisfy { dark in
+      let page = dark ? NSColor(srgbRed: 0.17, green: 0.17, blue: 0.18, alpha: 1) : NSColor(srgbRed: 0.95, green: 0.95, blue: 0.95, alpha: 1)
+      return AppStyle.contrast(AppStyle.readable(color, dark: dark), page) >= 4.5
+    }
+  } && AppStyle.chosenAccent(nil) == nil && AppStyle.chosenAccent(0) != nil,
+    "links stay readable in every accent color, and Multicolor keeps the app's own")
   check(Term.pad("abc", 5) == "abc  " && Term.pad("abcdef", 5) == "abcdef ", "columns never run together")
   check(Term.colorEnabled(env: [:], tty: true) && !Term.colorEnabled(env: [:], tty: false),
     "color follows the terminal when neither NO_COLOR nor CLICOLOR_FORCE is set")
