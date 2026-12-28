@@ -255,6 +255,10 @@ struct IntelligenceView: View {
           }
         }
         .toggleStyle(.switch)
+        if model.aiOff, Catalog.availableFeatures.allSatisfy({ !model.aiKept.contains($0.id) }) {
+          Label("Everything below turns off. To turn off only some of it, switch on the features you want to keep.", systemImage: "exclamationmark.triangle.fill")
+            .foregroundStyle(AppStyle.warning).fixedSize(horizontal: false, vertical: true)
+        }
         if model.aiOff, Catalog.removesSharedModel(keeping: model.aiKept) {
           Label("Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools.", systemImage: "info.circle")
             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

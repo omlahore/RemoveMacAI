@@ -637,3 +637,4 @@
 "Remove Old Activations" = "Eski Etkinleştirmeleri Kaldır";
 "See Pro Team" = "Pro Team'e bak";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Apple'ın aygıt üzerindeki modelini kullanan diğer uygulamalar bundan sonra onu kullanamaz. Modeli bu Mac'te bırakmak için Yazma Araçları gibi ona ihtiyaç duyan bir özelliği açık tutun.";
+"Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "Aşağıdakilerin hepsi kapatılır. Yalnızca bir kısmını kapatmak için tutmak istediğiniz özellikleri açın.";

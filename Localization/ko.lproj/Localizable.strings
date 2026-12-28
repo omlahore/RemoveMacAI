@@ -638,3 +638,4 @@
 "Remove Old Activations" = "이전 활성화 제거";
 "See Pro Team" = "Pro Team 보기";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Apple의 온디바이스 모델을 쓰는 다른 앱은 이후 그 모델을 쓸 수 없습니다. 이 Mac에 남겨 두려면 쓰기 도구처럼 모델이 필요한 기능을 유지하세요.";
+"Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "아래 기능이 모두 꺼집니다. 일부만 끄려면 유지할 기능을 켜세요.";

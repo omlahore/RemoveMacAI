@@ -637,3 +637,4 @@
 "Remove Old Activations" = "古いアクティベーションを削除";
 "See Pro Team" = "Pro Team を見る";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "Appleのオンデバイスモデルを使うほかのアプリは、この後モデルを使えなくなります。このMacに残すには、「文章の書き込みツール」など、モデルが必要な機能を残してください。";
+"Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "以下の機能はすべてオフになります。一部だけをオフにするには、残したい機能をオンにしてください。";

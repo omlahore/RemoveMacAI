@@ -635,3 +635,4 @@
 "Remove Old Activations" = "移除旧的激活";
 "See Pro Team" = "查看 Pro Team";
 "Other apps that use Apple's on-device model can't use it after this. To leave it on this Mac, keep a feature that needs it, such as Writing Tools." = "其他使用 Apple 设备端模型的 App 之后将无法使用该模型。若要将其留在这台 Mac 上，请保留需要它的功能，例如写作工具。";
+"Everything below turns off. To turn off only some of it, switch on the features you want to keep." = "下面的功能会全部关闭。如果只想关闭其中一部分，请打开要保留的功能。";

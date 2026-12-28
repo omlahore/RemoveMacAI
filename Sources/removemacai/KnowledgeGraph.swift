@@ -11,7 +11,7 @@ enum KnowledgeGraph {
   static var folder = NSHomeDirectory() + "/Library/IntelligencePlatform"
   static var entities = NSHomeDirectory() + "/Library/Biome/databases/IntelligencePlatform.Entity/IntelligencePlatform.Entity.sqlite3"
   static var stopServices = {
-    for name in ["BiomeAgent", "IntelligencePlatformComputeService", "intelligenceplatformd"] {
+    for name in ["knowledgeconstructiond", "BiomeAgent", "IntelligencePlatformComputeService", "intelligenceplatformd"] {
       _ = Shell.run("/usr/bin/pkill", ["-9", "-U", String(getuid()), "-x", name])
     }
   }

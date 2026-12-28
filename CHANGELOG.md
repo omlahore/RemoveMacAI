@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The Apple Intelligence page now says when everything is about to be turned off, and how to turn off only some of it (#145).
+- Stopping the knowledge graph now also stops the process that may be rebuilding it at that moment (#146).
+
 ## 1.6.0
 
 - New command for managed Macs: `removemacai fleet`. An MDM runs it as root, and it deletes the Apple Intelligence models that the profile blocks. It opens no windows and asks nothing, and its exit code tells the MDM what happened. Someone has to be logged in at the Mac, because macOS only deletes models while someone is.
