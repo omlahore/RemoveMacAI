@@ -96,11 +96,31 @@ struct ModelScan {
     return result
   }
 
+  var summaryLines: [String] {
+    guard !modelSets.isEmpty else { return ["No model sets were checked."] }
+    var lines: [String] = []
+    if modelSets.contains(where: { ($0.assets?.count ?? 0) > 0 }) {
+      lines.append("macOS still tracks models in the sets below.")
+    }
+    if modelSets.contains(where: { $0.possibleLeftovers == true }) {
+      lines.append("Some model folders may contain leftover files.")
+    }
+    if modelSets.contains(where: { $0.assets == nil }) {
+      lines.append("The model inventory is unavailable. This scan can't tell which models remain.")
+    } else if modelSets.contains(where: { $0.folder == .unknown }) {
+      lines.append("Some model folders couldn't be checked.")
+    }
+    return lines.isEmpty ? ["No Apple Intelligence models or leftover files found in the sets below."] : lines
+  }
+
   var otherAssetLines: [String] {
     let title = Term.bold("Other UAF assets outside the model catalog")
     guard let otherAssetTypes else { return [title + "  inventory unknown"] }
     guard !otherAssetTypes.isEmpty else { return [] }
-    return [title] + otherAssetTypes.map { "  \($0.type)  \($0.assets.summary)" }
+    return [title,
+      "  Other macOS features may need these files. RemoveMacAI leaves them alone.",
+      "  Don't delete them manually.",
+    ] + otherAssetTypes.map { "  \($0.type)  \($0.assets.summary)" }
   }
 
   func json() throws -> Data {
@@ -136,6 +156,8 @@ extension Commands {
     }
 
     header()
+    for line in report.summaryLines { print(Term.bold(line)) }
+    print()
     for row in report.modelSets {
       print(Term.bold(row.set.title) + "  " + (row.assets?.summary ?? "inventory unknown"))
       let note = row.possibleLeftovers == true ? " (possible leftovers)" : ""

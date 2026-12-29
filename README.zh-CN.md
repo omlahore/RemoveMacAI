@@ -56,6 +56,9 @@ RemoveMacAI 1.3.3 及更早版本安装的描述文件会导致这个问题：ma
 **删除模型后，“储存空间”里仍然显示 Apple Intelligence。**
 macOS 会按自己的安排删除这些文件，所以“储存空间”可能在一段时间内仍把它们计算在内。
 
+**为什么 `removemacai scan` 还列出了几 GB 的文件？**
+如果每组模型都显示 `0 tracked` 和 `Folder: empty`，说明扫描没有在这些模型组中发现模型文件。**Other UAF assets outside the model catalog** 下列出的文件可能供语音、翻译等其他 macOS 功能使用。RemoveMacAI 会保留这些文件，请勿手动删除。
+
 **听写还能用吗？**
 可以。听写是单独的设置，它的语音模型不会被删除。
 

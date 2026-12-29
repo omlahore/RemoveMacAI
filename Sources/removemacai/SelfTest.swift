@@ -117,7 +117,7 @@ func selfTest() -> Bool {
     let report = try JSONSerialization.jsonObject(with: encoded) as? [String: Any]
     let models = report?["modelSets"] as? [[String: Any]]
     let extras = report?["otherAssetTypes"] as? [[String: Any]]
-    check(models?.first?["trackedBytes"] as? Int == 125 && models?.first?["assetCount"] as? Int == 2
+    check(report?.count == 2 && models?.first?["trackedBytes"] as? Int == 125 && models?.first?["assetCount"] as? Int == 2
       && models?.first?["subscribers"] as? [String] == ["a", "z"] && extras?.first?["trackedBytes"] is NSNull
       && !String(decoding: encoded, as: UTF8.self).contains("group1"),
       "scan JSON contains counts and clients without the subscription identifiers")
@@ -128,6 +128,25 @@ func selfTest() -> Bool {
     check(unknown.otherAssetLines.count == 1 && unknown.otherAssetLines.first?.contains("inventory unknown") == true
       && empty.otherAssetLines.isEmpty && scan.otherAssetLines.last?.contains(extra) == true,
       "scan text distinguishes an unavailable inventory from an empty list of other UAF assets")
+    let otherOnly: [String: Any] = ["SystemAssets": [["isPresentOnDevice": true,
+      "metadata": ["AssetType": extra, "_UnarchivedSize": 1_400_000_000]]]]
+    let clear = ModelScan(info: otherOnly, folder: { _ in .empty }, block: { _ in .current })
+    let guidance = clear.otherAssetLines.joined(separator: "\n")
+    check(clear.summaryLines == empty.summaryLines && clear.summaryLines.first?.contains("No Apple Intelligence models") == true
+      && guidance.contains("Other macOS features") && guidance.contains("Don't delete") && guidance.contains(extra),
+      "other UAF assets get their own guidance and do not count as leftover models")
+    let files = ModelScan(info: otherOnly, folder: { _ in .files }, block: { _ in .current })
+    let unreadable = ModelScan(info: otherOnly, folder: { _ in .unknown }, block: { _ in .current })
+    let unverified = ModelScan(info: malformed, folder: { _ in .files }, block: { _ in .current })
+    check(files.summaryLines.first?.contains("may contain leftover files") == true
+      && unreadable.summaryLines.first?.contains("couldn't be checked") == true
+      && unknown.summaryLines.first?.contains("inventory") == true && unverified.summaryLines == unknown.summaryLines,
+      "scan distinguishes possible leftovers from unknown folders and inventory")
+    let tracked = ModelScan(info: ["SystemAssets": [["isPresentOnDevice": true,
+      "metadata": ["AssetType": foundation.assetType]]]], folder: { _ in .empty }, block: { _ in .absent })
+    check(tracked.summaryLines.first?.contains("still tracks") == true
+      && scan.summaryLines == tracked.summaryLines + files.summaryLines,
+      "scan reports tracked models even without a size or alongside possible leftovers")
     let data = try unknown.json()
     let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
     let rows = json?["modelSets"] as? [[String: Any]]
