@@ -150,6 +150,8 @@ Tab completion for zsh, bash and fish is in [completions](completions). Each scr
 
 If Storage still counts Apple Intelligence after removal, run `removemacai scan`. It compares the assets macOS tracks with entries in each model folder. Extra entries can be files awaiting cleanup. The scan never requests removal or changes a profile.
 
+If every model set shows `0 tracked` and `Folder: empty`, the scan found no model files in those sets. You may still see gigabytes under **Other UAF assets outside the model catalog**. Other macOS features such as speech and translation may use those files. RemoveMacAI leaves them in place. Avoid deleting them manually.
+
 `removemacai scan --json` writes one object for scripts. In `modelSets`, each row gives the set name, title, asset type, `assetCount`, `trackedBytes` and subscribing clients. A missing count, size or subscriber list is `null`. An empty list means no subscribers were reported. Client names can identify installed apps, so review them before sharing a scan.
 
 - `folder` is `empty` for a missing folder or just catalog files, `files` for other entries, or `unknown` when the check is inconclusive. `possibleLeftovers` is true when there are extra entries and zero tracked assets.
