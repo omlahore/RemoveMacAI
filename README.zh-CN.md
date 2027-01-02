@@ -26,13 +26,15 @@ curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.s
 brew install --cask removemacai
 ```
 
+使用 Homebrew 安装会同时提供应用和 `removemacai` 命令。如果你是从 zip 安装的应用，可以选择“RemoveMacAI” › “安装命令行工具…”来安装 `removemacai` 命令。
+
 ## 使用
 
 打开应用，点击“关闭 Apple Intelligence…”，查看更改列表，然后点击“应用”。macOS 会要求你在“系统设置” › “通用” › “设备管理”中安装一个描述文件，这一步只能由你自己点击。
 
 想保留某项功能（例如写作工具或 Siri），在 Apple Intelligence 页面把它打开即可。保留的功能会保留它需要的模型，因此腾出的空间会少一些。
 
-侧边栏的“显示更多工具”里还有：关闭分析数据和个性化广告、减少弹窗、调整访达和程序坞、关闭其他应用的后台项目、清理磁盘空间。
+侧边栏还提供免费查看“知识图谱”和“关于你的记录”统计；点击“显示更多工具”后，可关闭分析数据和个性化广告、减少弹窗、调整访达和程序坞、关闭其他应用的后台项目、清理磁盘空间。
 
 常用命令：
 
@@ -40,6 +42,7 @@ brew install --cask removemacai
 |---|---|
 | `removemacai` | 显示 Apple Intelligence 的状态，然后将其关闭 |
 | `removemacai status` | 显示每项功能的状态和模型大小 |
+| `removemacai saved [--names]` | 只读统计 macOS 为提供建议而保存的名称、话题、地点及来源应用 |
 | `removemacai scan [--json]` | 只读检查模型文件、下载限制和订阅客户端，可输出 JSON |
 | `removemacai off --keep writing-tools` | 关闭 Apple Intelligence，但保留写作工具 |
 | `removemacai on` | 重新打开 Apple Intelligence |
@@ -60,11 +63,11 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 可以。听写是单独的设置，它的语音模型不会被删除。
 
 **RemoveMacAI 会联网吗？**
-它不收集使用统计。点击“检查更新…”时，它会向 GitHub 查询最新版本号。开启每周检查后，它也会每周向 GitHub 查询版本号。激活 Pro 密钥时，它会把密钥和这台 Mac 的名称发送给 Polar。停用密钥和确认月度密钥也需要联网联系 Polar。Pro 的其他功能可以离线使用。
+它不收集使用统计。点击“检查更新…”或开启每周检查后，它会向 GitHub 查询最新版本号；如果你随后选择“安装并重新打开”，它会从 GitHub 下载新版本。激活 Pro 密钥时，它会把密钥和这台 Mac 的名称发送给 Polar；停用密钥和确认月度密钥也需要联网联系 Polar。Pro 的其他功能可以离线使用。
 
 ## RemoveMacAI Pro
 
-以上功能全部免费。Pro 会在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 $49，或每年 $19，或每月 $2.99，最多用于三台 Mac。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme-zh)
+以上功能全部免费。Pro 会停止并清空个人知识图谱（并在重启后保持停止）、在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 49 美元，或每年 19 美元，或每月 2.99 美元，最多用于三台 Mac（Pro Team 每年 99 美元，最多用于十台 Mac）。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme-zh)
 
 ## 系统要求
 
